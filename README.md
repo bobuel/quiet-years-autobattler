@@ -1,10 +1,30 @@
-# The Quiet Years · Millbrook Services · v0.2
+# The Quiet Years · Squad campaign · v0.3
 
 [**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/) · [Review the combat and artwork](review/README.md)
 
-A three-person squad shooter in Three.js. Watch the squad defend the forecourt, take over a survivor or hop between all three during a gunfight. The other two keep fighting.
+Three survivors, nine waves and one firing line. Let the squad fight on Auto, take over any shooter, then jump to a teammate while the first reloads. The new **Squad** camera widens as the survivors spread out. A gold arc underfoot marks the person you control. Use **Aim** for precision or switch to the close camera with **V**.
 
-[![The squad fighting in the rain at Millbrook](review/shoulder.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+[![Rosie firing from the centre with both teammates in frame](review/squad.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+
+## Pick a fight
+
+All three locations are available from the start. Pick a tab to see the battlefield, then tap **Start battle**. Each mission lasts three waves.
+
+| Mission | What to watch for |
+|---|---|
+| [Millbrook Services](review/battle.jpg) · Standard | Read the sniper’s sight line, crouch before impact and move when the captain breaks your cover. |
+| [Ashford Yard](review/yard.jpg) · Veteran | Gunners fire a three-round burst at one position. Stay down until the last round or roll out of the whole burst. |
+| [Blackwater Docks](review/docks.jpg) · Elite | Follow the mint line to the enemy medic. Pin him within 1.5 seconds to stop the heal. Shoot the Warden’s visor to bypass his body armour. The notch on his health bar marks the switch to five-round bursts. |
+
+[![The squad holding the railway yard by moonlight](review/yard.jpg)](review/yard.jpg)
+
+[![Dawn at Blackwater Docks](review/docks.jpg)](review/docks.jpg)
+
+### Between waves
+
+Pick one of three [supplies](review/supplies.jpg). **Hot rounds** adds 20% squad damage for the rest of the mission. Choose twice for 40%. **First aid** gives each living survivor up to 35 health. **Rally** refreshes everyone's abilities. After six seconds Auto takes First aid if the surviving squad is missing at least 65 health in total, or Hot rounds otherwise.
+
+A victory earns one star. Keep the whole team alive for another and land three headshots while controlling a survivor for the third. Assisted fire counts. Your best score on each mission stays in this browser when local storage is available. Supplies reset on each replay.
 
 ## Try the handoff
 
@@ -14,7 +34,10 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 
 | Action | Touch or mouse | Keyboard |
 |---|---|---|
+| Preview a location | Mission tab | Left or right arrow before starting |
 | Begin | Start battle | Space |
+| Change takeover camera | Camera in the field guide | V |
+| Pick supplies during a break | Supply card | 1, 2 or 3 |
 | Take control | Portrait | 1 Arthur, 2 Rosie, 3 Nathan |
 | Return the squad to AI | Auto | 0 |
 | Move | Drag the stick | WASD |
@@ -41,7 +64,7 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 | Rosie · Medic | SMG | 24 | 1.40 s | Heal restores up to 40 health to each surviving teammate | 12 s |
 | Nathan · Scout | Marksman rifle | 5 | 2.04 s | Volley hits each living raider for 32 damage | 10 s |
 
-Tap the speaker to hear the gun reports, reloads, near misses and cover impacts. The game starts muted. The field guide has graphics and motion controls. Landscape gives the closest over-the-shoulder view on a phone. Portrait widens the shot to keep all four target positions visible.
+Tap the speaker to hear the gun reports, reloads, near misses and cover impacts. The game starts muted. The field guide has graphics and motion controls. The default camera frames the whole squad in portrait and landscape. Switch to Shoulder in the field guide for a closer view of the selected survivor.
 
 ## Run locally
 
@@ -58,10 +81,12 @@ npm run review
 
 The build writes `docs/index.html`. The separate [replay viewer](review/README.md) freezes individual moments for inspection.
 
-- `battle.mjs` runs the 60 Hz simulation and the AI.
+- `battle.mjs` runs the 60 Hz simulation, enemy lineups and AI.
+- `campaign.mjs` handles supply choices, star awards and local records.
+- `framing.mjs` calculates the squad camera from the active formation.
 - `game.js` handles controls, camera, animation and combat feedback.
 - `gunfx.js` renders muzzle flashes, casings and impacts and synthesizes positional sound effects with Web Audio.
-- `actors.js`, `arena.js` and `cover.js` generate the articulated characters and the world.
+- `actors.js`, `arena.js`, `districts.js` and `cover.js` generate the articulated characters and the world.
 - `ui.html` and `hud.css` define the touch HUD and field guide.
 
 ## Publish changes

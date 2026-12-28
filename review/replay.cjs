@@ -47,6 +47,7 @@ async function inspect(){
      select(game.heroes[2]);start();toggleZoom();advance(36)
      const [x,y]=project(game.lock.x,1.67,game.lock.z)
      aimCursor={x,y}
+     hold.scene=1
      keys[" "]=true
      advance(state==="headshot"?16:5)
    }else if (state==="roll"||state==="flank"){
