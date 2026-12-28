@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>The Quiet Years · Millbrook</title>
+<style>
+@font-face{font-family:B;src:url(data:font/woff2;base64,FONTFILE)}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#162122;color:#f8f5df;font:700 16px B,Arial,sans-serif;--g:#ffca5c;--bg:#111d20ec;--br:1px solid #fff3;--u:clamp(11px, min(1.45vw,2.25vh),21px);font-size:var(--u)}
+#scene,.shade,#marks,#hud{position:fixed;inset:0;width:100%;height:100%}
+.shade{background:linear-gradient(#071516b5,transparent 25%,transparent 65%,#061011c9),radial-gradient(ellipse,transparent 48%,#09121659)}
+#hud,.shade,#marks{pointer-events:none}
+button{pointer-events:auto;font:inherit;text-transform:uppercase;letter-spacing:.045em;color:inherit;cursor:pointer;border:var(--br);background:var(--bg);border-radius:.28em;display:flex;align-items:center;justify-content:center;gap:.5em;padding:.68em 1em;box-shadow:0 4px 14px #06121533}
+button:hover,button:focus-visible{border-color:var(--g);color:var(--g)}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:.5em;align-items:center}
+.edge{position:absolute;left:max(3vw,env(safe-area-inset-left));right:max(3vw,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center}
+header{top:4%}footer{bottom:max(5%,env(safe-area-inset-bottom));align-items:flex-end!important}
+svg{height:1.28em;width:1.28em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.brand{letter-spacing:.2em;font-size:.85em;color:var(--g);text-shadow:0 1px 3px #111}
+h1,h2{margin:0;text-transform:uppercase;line-height:1;letter-spacing:.02em}
+h1{font-size:2.05em;text-shadow:0 2px 8px #0007}
+.ico{padding:0;width:2.7em;height:2.7em}
+#wave{padding-right:.6em;letter-spacing:.1em;text-shadow:0 2px 4px #000}
+#wave i{display:inline-block;width:1.7em;height:.25em;transform:skew(-25deg);margin:.35em .14em 0 0;background:#fff5}
+#team button{position:relative;justify-content:flex-start;text-align:left;width:9.6em;padding:0;overflow:hidden;height:4.4em;gap:.4em}
+#team img{height:100%;width:39%;object-fit:cover;background:#7c858155}
+#team span{flex:1;font-size:1.14em}
+small{display:block;font:.56em Arial,sans-serif;font-weight:bold;color:#cdd5d1;letter-spacing:.1em;margin-top:.2em}
+#team b{position:absolute;font-size:.68em;left:0;top:0;background:#111b;padding:.12em .4em}
+#team i{position:absolute;left:0;bottom:0;background:#83d8b2;height:.23em}
+#team .active,#auto.active{border-color:var(--g);color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.gold,.gold:hover{background:var(--g);color:#182327;border-color:#ffdf8a;font-size:1.25em;min-height:3.4em;padding:0 1.6em}
+#tip{position:absolute;bottom:calc(100% + .9em);text-shadow:0 1px 6px black;letter-spacing:.03em;display:flex;align-items:center;gap:.55em}
+#tip:before{content:'';width:.5em;height:.5em;transform:rotate(45deg);background:var(--g)}
+#manual{position:absolute;bottom:calc(100% + .8em);right:0}
+#manual button{height:3.7em;min-width:4.2em}
+#joy{pointer-events:auto;position:absolute;left:2em;bottom:6.4em;border:2px solid #fff6;background:#09151955;width:7.8em;height:7.8em;border-radius:50%;display:grid;place-items:center}
+#joy i{width:43%;height:43%;border-radius:50%;background:#fff9}
+#toast{position:absolute;top:19%;left:50%;transform:translateX(-50%);font-size:1.35em;background:#0c161bc9;padding:.4em .9em;border-left:3px solid var(--g);white-space:nowrap}
+#panel{pointer-events:auto;position:absolute;inset:0;background:#081213a8;display:grid;place-items:center}
+article{padding:1.7em;width:min(94vw,26em);background:var(--bg);border-top:3px solid var(--g);border-radius:.4em}
+h2{font-size:2.5em;margin:.15em 0}p{font:normal 1em/1.45 Arial;color:#d0d8d5}
+[hidden],#toast:empty{display:none!important}
+@media(max-aspect-ratio:1/1){body{--u:clamp(10px,3vw,15px)}footer{flex-direction:column-reverse;gap:1em;align-items:center!important}#team button{width:9.9em}#manual{bottom:11em}#joy{bottom:11em;left:0}#tip{bottom:10em}#wave{font-size:.9em}h1{font-size:1.7em}}
+</style>
+<canvas id=scene></canvas><div class=shade></div><canvas id=marks></canvas><div id=hud>
+<header class=edge><div><div class=brand>THE QUIET YEARS</div><h1>Millbrook Services</h1></div><div class=row><div id=wave></div><button class=ico id=sound aria-label="Toggle audio"></button><button class=ico id=help aria-label="How to play">?</button><button class=ico id=pause aria-label="Pause"></button></div></header>
+<div id=toast></div>
+<footer class=edge><div id=tip>Choose a survivor or let the squad fight on Auto</div><div id=team class=row></div>
+<div class=row><button id=auto>Auto</button><button id=go class=gold>Start battle</button><button id=skill hidden></button></div>
+<div id=manual class=row hidden><button id=target>Target</button><button id=fire class=gold>Fire</button></div><div id=joy hidden><i></i></div></footer>
+<div id=panel hidden><article><div class=brand>THE QUIET YEARS</div><h2 id=title></h2><p id=desc></p><div class=row><button class=gold id=resume>Resume</button><button id=restart>Restart</button></div></article></div>
+</div><script>SCRIPT</script></html>
