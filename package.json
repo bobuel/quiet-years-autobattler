@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "test": "node --test"
+    "test": "node --test",
+    "review": "node review/replay.cjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.1",
