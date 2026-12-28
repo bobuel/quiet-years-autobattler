@@ -166,17 +166,24 @@ const encounters = [
   [
     [233, "Rifle", "Captain", "Gunner", "Rifle"],
     [278, "Medic", "Gunner", "Captain", "Medic"],
-    [331, "Rifle", "Captain", "Captain", "Gunner"],
+    [331, "Spotter", "Captain", "Captain", "Gunner"],
   ],
   [
     [239, "Gunner", "Medic", "Gunner", "Rifle"],
-    [269, "Captain", "Rifle", "Medic", "Warden"],
+    [269, "Bulwark", "Rifle", "Medic", "Warden"],
     [315, "Medic", "Warden", "Warden", "Rifle"],
+  ],
+  [
+    [260, "Spotter", "Gunner", "Bulwark", "Rifle"],
+    [285, "Bulwark", "Medic", "Captain", "Gunner"],
+    [335, "Spotter", "Warden", "Bulwark", "Medic"],
   ],
 ];
 // Base damage increases by six each wave for single shots. Burst damage
 // is per round and scales more gently, as every round can hit independently.
 const troops = {
+  Spotter: { hp: 0.86, wind: 1.2, damage: 10, cover: 18, delay: 1.38 },
+  Bulwark: { hp: 1.17, wind: 1.14, damage: 17, cover: 40, delay: 1.12 },
   Raider: { hp: 1, wind: 1, damage: 12, cover: 19, delay: 1.13 },
   Rifle: { hp: 0.82, wind: 1.36, damage: 23, cover: 32, delay: 2.35 },
   Captain: { hp: 1.65, wind: 0.85, damage: 20, cover: 48, delay: 0.85 },
@@ -192,6 +199,55 @@ const troops = {
   Warden: { hp: 2.05, wind: 1.16, damage: 22, cover: 55, delay: 0.9 },
 };
 const barrage = { wind: 0.94, damage: 4, cover: 13, delay: 0.7, rounds: 5 };
+export const shieldRaised = (f) => f.role === "Bulwark" && f.hp > 0 && !f.mark;
+export const coordinating = (f) =>
+  f.role === "Spotter" && f.hp > 0 && !f.pinned;
+
+function attackStats(spec, wave, hard) {
+  return {
+    damage: Math.round(
+      (spec.damage + wave * (spec.rounds ? 2 : 6)) * (hard ? 1.2 : 1),
+    ),
+    wind: spec.wind,
+    rounds: spec.rounds ?? 1,
+    cover: spec.cover,
+  };
+}
+// The briefing and deployment share the same wave and difficulty scaling.
+// Wind-up times here exclude live changes from Spotters, rage and Disruptor.
+export function enemyIntel(mission, wave, hard = false) {
+  const [health, ...roles] = encounters[mission][wave - 1];
+  return roles.map((role) => ({
+    role,
+    hp: Math.round(health * troops[role].hp * (hard ? 1.25 : 1)),
+    ...attackStats(troops[role], wave, hard),
+  }));
+}
+
+// While paused, show the attack already committed (including remaining
+// rounds), or the next attack given the current support and rage states.
+export function liveIntel(game, f) {
+  if (f.mark) {
+    const { damage, rounds, cover, duration } = f.mark;
+    return { damage, rounds, cover, wind: duration };
+  }
+  const next = attackStats(
+    f.enraged ? barrage : troops[f.role],
+    game.wave,
+    game.hard,
+  );
+  if (game.foes.some((a) => a !== f && coordinating(a))) next.wind *= 0.8;
+  return next;
+}
+const priorities = {
+  medic: ["Medic", "Spotter"],
+  heavy: ["Captain", "Warden", "Gunner", "Bulwark"],
+};
+export const orders = ["auto", ...Object.keys(priorities), "assist"];
+export const validLanes = (lanes) =>
+  Array.isArray(lanes) &&
+  lanes.length === kit.length &&
+  kit.every((_, i) => lanes.includes(i));
 export const height = (f) =>
   f.role === "Warden" ? 1.14 : f.role === "Captain" ? 1.09 : 1;
 export const center = (f) => (1.29 - 0.77 * f.duck) * height(f);
@@ -290,10 +346,18 @@ export class Battle {
     this.send = send;
     this.mission = mission;
     this.hard = hard;
+    // Lane assignments change the opening formation, never survivor identity.
+    const lanes = kit.map((_, i) => loadouts[i]?.lane);
+    const valid = validLanes(lanes);
     this.heroes = kit.map((_, i) => {
-      const k = buildKit(i, loadouts[i]);
+      const k = buildKit(i, loadouts[i] ?? {});
+      const lane = valid ? lanes[i] : i;
+      const { x, z } = barriers[lane];
+      const order = loadouts[i]?.order;
       return {
-        ...unit(i, barriers[i].x, barriers[i].z + 0.8, k.hp),
+        ...unit(i, x, z + 0.8, k.hp),
+        lane,
+        order: orders.includes(order) ? order : "auto",
         kit: k,
         ammo: k.mag,
         specialty: false,
@@ -335,11 +399,10 @@ export class Battle {
   }
   deploy() {
     this.elapsed = 0;
-    const [health, ...roles] = encounters[this.mission][this.wave - 1];
+    const intel = enemyIntel(this.mission, this.wave, this.hard);
     this.foes.forEach((f, j) => {
-      const role = roles[j];
-      const max = Math.round(health * troops[role].hp * (this.hard ? 1.25 : 1));
-      Object.assign(f, unit(f.i, f.home, f.start, max), {
+      const { role, hp } = intel[j];
+      Object.assign(f, unit(f.i, f.home, f.start, hp), {
         role,
         cd: [1.55, 0.55, 2.12, 1.04][j],
         turn: 0,
@@ -362,6 +425,7 @@ export class Battle {
     if (a && !a.hp) return;
     if (a && a !== this.player && this.mode === "play") this.stats.reliefs++;
     this.player = a;
+    for (const h of this.heroes) if (h.order !== "auto") h.think = 0;
     this.lock = a ? this.preferred(a) : null;
     if (a) a.focus = this.lock;
     this.send("switch", a);
@@ -445,9 +509,11 @@ export class Battle {
     const defence =
       h.i < 3 && this.shield > 0
         ? 0.2
-        : h.role === "Warden" && !s.head
-          ? 0.6
-          : 1;
+        : shieldRaised(h) && !s.head
+          ? 0.4
+          : h.role === "Warden" && !s.head
+            ? 0.6
+            : 1;
     let damage = s.damage;
     if (h.i < 3 && this.shield > 0) {
       this.heroes[0].specialty = true;
@@ -662,7 +728,20 @@ export class Battle {
           : clamp(dz * 3, -1, 1),
         dt,
       );
-      if (!h.think || !h.focus?.hp || h.focus.pinned) {
+      // Assist tracks a live manual retarget immediately. Other orders narrow
+      // the normal threat assessment to exposed targets in that category.
+      const assist = h.order === "assist" && this.player && this.lock;
+      if (assist?.hp && !assist.pinned && assist.duck <= 0.55) {
+        h.focus = assist;
+        h.think = 0;
+      } else if (!h.think || !h.focus?.hp || h.focus.pinned) {
+        const choices = living(this.foes);
+        const roles = priorities[h.order];
+        const preferred =
+          roles &&
+          choices.filter(
+            (f) => !f.pinned && f.duck <= 0.55 && roles.includes(f.role),
+          );
         const firepower = (f) =>
           (f.pinned || f.duck > 0.55 ? -200 : 0) +
           (f.mark ? 22 : 0) +
@@ -672,7 +751,7 @@ export class Battle {
           (f.hp < 48 ? 22 : 0) -
           Math.abs(f.x - h.x) * 5 +
           (f === h.focus ? 5 : 0);
-        h.focus = living(this.foes).sort(
+        h.focus = (preferred?.length ? preferred : choices).sort(
           (a, b) => firepower(b) - firepower(a),
         )[0];
         h.think = 0.43 + 0.09 * h.i;
@@ -868,24 +947,27 @@ export class Battle {
       }
     }
     const choices = living(this.heroes);
-    const target = !f.turn && f.i === 4 ? this.heroes[1] : null;
+    const target =
+      !f.turn && f.i === 4 ? this.heroes.find((h) => h.lane === 1) : null;
     const h = target?.hp
       ? target
       : choices[Math.floor(this.random() * choices.length)];
     // Snapshot the attack so crossing the Warden's threshold never changes
     // a warning or the damage of a round already in flight.
     const spec = f.enraged ? barrage : troops[f.role];
+    const attack = attackStats(spec, this.wave, this.hard);
+    const supported = this.foes.some(
+      (ally) => ally !== f && coordinating(ally),
+    );
+    const duration = attack.wind * (supported ? 0.8 : 1);
     f.mark = {
       ...checkpoint(h),
       target: h,
-      duration: spec.wind,
-      left: spec.wind,
-      damage: Math.round(
-        (spec.damage + this.wave * (spec.rounds ? 2 : 6)) *
-          (this.hard ? 1.2 : 1),
-      ),
-      rounds: spec.rounds ?? 1,
-      cover: spec.cover,
+      duration,
+      left: duration,
+      damage: attack.damage,
+      rounds: attack.rounds,
+      cover: attack.cover,
       delay: spec.delay,
       guard: f.role === "Rifle" || f.role === "Warden" || this.random() < 0.27,
     };

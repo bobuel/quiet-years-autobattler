@@ -19,6 +19,64 @@ const integer = (n, cap = 1000000) =>
   Number.isSafeInteger(n) && n >= 0 ? Math.min(n, cap) : 0;
 const victories = new WeakMap();
 
+import { orders, validLanes } from "./battle.mjs";
+function cleanPlan(raw, members) {
+  if (!Array.isArray(raw) || raw.length !== ids.length) return null;
+  const lanes = raw.map((x) => x?.lane);
+  return ids.map((id, i) => {
+    const opts = raw[i];
+    const plan = {
+      lane: validLanes(lanes) ? lanes[i] : i,
+      order: orders.includes(opts?.order) ? opts.order : "auto",
+    };
+    for (const slot of Object.keys(slots))
+      plan[slot] = unlocked(members[id], slot, opts?.[slot]) ? opts[slot] : 0;
+    return plan;
+  });
+}
+function applyPlan(profile, plan) {
+  ids.forEach((id, i) => Object.assign(profile.members[id], plan[i]));
+}
+function snapshot(profile) {
+  return cleanPlan(
+    ids.map((id) => profile.members[id]),
+    profile.members,
+  );
+}
+// Only positions, orders and equipped items are per-plan. Experience and
+// earned cosmetics are shared by the same survivor across all three.
+export function switchPlan(profile, index) {
+  if (
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index > 2 ||
+    index === profile.active
+  )
+    return false;
+  const current = snapshot(profile);
+  profile.plans[profile.active] = current;
+  profile.active = index;
+  applyPlan(profile, profile.plans[index] ?? current);
+  persist(profile);
+  return true;
+}
+export function setLane(profile, i, lane) {
+  const member = profile.members[ids[i]],
+    other = ids.map((id) => profile.members[id]).find((m) => m.lane === lane);
+  if (!member || !other) return false;
+  other.lane = member.lane;
+  member.lane = lane;
+  persist(profile);
+  return true;
+}
+export function setOrder(profile, i, order) {
+  const member = profile.members[ids[i]];
+  if (!member || !orders.includes(order)) return false;
+  member.order = order;
+  persist(profile);
+  return true;
+}
+
 export function unlocked(member, slot, n) {
   return (
     Number.isInteger(n) &&
@@ -68,15 +126,25 @@ export function restore(stars) {
     dry: valid ? integer(data.dry, 2) : 0,
     stored,
   };
+  profile.active = valid && [0, 1, 2].includes(data.active) ? data.active : 0;
+  profile.plans = [0, 1, 2].map((i) =>
+    valid ? cleanPlan(data.plans?.[i], profile.members) : null,
+  );
+  // The current member equipment is authoritative for legacy v1.0 saves.
+  const saved = ids.map((id) => (valid ? data.members?.[id] : null));
+  const current = cleanPlan(saved, profile.members);
+  applyPlan(profile, current);
+  profile.plans[profile.active] = current;
   if (!valid) persist(profile);
   return profile;
 }
 export function persist(profile) {
   try {
-    const { version, members, hardStars, wins, dry } = profile;
+    const { version, members, hardStars, wins, dry, active, plans } = profile;
+    plans[active] = snapshot(profile);
     localStorage.setItem(
       profileKey,
-      JSON.stringify({ version, members, hardStars, wins, dry }),
+      JSON.stringify({ version, members, hardStars, wins, dry, active, plans }),
     );
     profile.stored = true;
   } catch {
@@ -88,6 +156,8 @@ export function loadouts(profile) {
   return ids.map((id) => {
     const member = profile.members[id];
     return {
+      lane: member.lane,
+      order: member.order,
       level: levelOf(member.xp),
       ...Object.fromEntries(Object.keys(slots).map((s) => [s, member[s]])),
     };

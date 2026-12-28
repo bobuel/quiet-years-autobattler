@@ -1,3 +1,6 @@
+import { buildWhitecliff } from "./whitecliff.js";
+import { createOps } from "./operations.js";
+import { workbench } from "./workbench.js";
 import { buildFrontier } from "./frontier.js";
 import { createArmoury, finishes } from "./armoury.js";
 import {
@@ -10,6 +13,11 @@ import {
 } from "./progress.mjs";
 import {
   missions,
+  route,
+  regionOf,
+  regions,
+  nextSite,
+  regionStatus,
   supplies,
   decisionTime,
   offer,
@@ -27,6 +35,8 @@ import { buildArena } from "./arena.js";
 import { buildCover } from "./cover.js";
 import {
   Battle,
+  shieldRaised,
+  coordinating,
   center,
   height,
   sight,
@@ -61,11 +71,13 @@ function locationScene(index) {
   if (!maps[index]) {
     const stage = new T.Scene();
     const update =
-      index >= 3
-        ? buildFrontier(stage, R, index)
-        : index
-          ? buildDistrict(stage, R, index)
-          : buildArena(stage, R);
+      index === 5
+        ? buildWhitecliff(stage, R)
+        : index >= 3
+          ? buildFrontier(stage, R, index)
+          : index
+            ? buildDistrict(stage, R, index)
+            : buildArena(stage, R);
     maps[index] = { stage, update };
   }
   const { stage, update } = maps[index];
@@ -127,6 +139,16 @@ for (const rig of rigs) {
   S.add(rig.g, rig.shadow);
 }
 const icons = {
+  regions: "M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15M16 6v15",
+  orders:
+    "M6 21v-3a6 6 0 0 1 12 0v3M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 18v-2a5 5 0 0 1 4-5M3 5a3 3 0 0 0 1 5M22 18v-2a5 5 0 0 0-4-5M21 5a3 3 0 0 1-1 5",
+  intel: "M2 12Q12 -4 22 12Q12 28 2 12ZM16 12a4 4 0 1 0-8 0a4 4 0 1 0 8 0Z",
+  back: "M20 12H3m8-8-8 8 8 8",
+  turn: "M7 14c-3-1-5-2-5-4 0-5 20-5 20 0 0 2-2 3-6 4m4 3-5-3 4-4",
+  check: "M4 12l5 5L20 6",
+  coast:
+    "M4 21h16M8 21L10 9h4l2 12M9 9V5l3-3 3 3v4ZM6 5l-4-2M6 8l-4 2M18 5l4-2M18 8l4 2",
+
   north: "M2 19l6-11 4 7m-2-4 4-8 8 16H2M13 9l2 2 2-2",
   forge: "M2 21V10l7-4v5l7-5v5l4 1V3h2v18H2zm4-6h2m3 0h2m3 0h2",
   difficulty: "M4 18l8-6 8 6M4 12l8-6 8 6",
@@ -209,18 +231,28 @@ function outfit() {
 outfit();
 let returnMission = 0,
   returnPlayer;
-const armoury = createArmoury(R, profile, cards, () => {
+let room,
+  editingSquad = false;
+const studio = () => (room ??= workbench(R));
+const armoury = createArmoury(studio, profile, cards, () => {
   armoury.hide();
   document.querySelector("main").hidden = false;
   $("marks").hidden = $("shade").hidden = false;
   reset(returnMission, returnPlayer);
+  if (editingSquad) {
+    editingSquad = false;
+    openOps(
+      "orders",
+      Number($("crew").querySelector("[aria-pressed=true]").dataset.hero),
+    );
+  }
 });
 function inspectKit(i = game.player?.i ?? 0, slot = "weapon", item) {
   if (!["won", "lost", "ready"].includes(game.mode)) return;
   const end = game.mode !== "ready";
   returnMission =
     game.mode === "won"
-      ? Math.min(game.mission + 1, missions.length - 1)
+      ? (nextSite(game.mission) ?? game.mission)
       : game.mission;
   returnPlayer = end ? undefined : game.player?.i;
   paused = true;
@@ -246,22 +278,49 @@ function starsHTML(n) {
     )
     .join("");
 }
-const locations = missions.map((m, i) => {
-  const button = document.createElement("button");
-  button.innerHTML =
-    svg(["station", "yard", "docks", "north", "forge"][i]) +
-    "<span><b>" +
-    m.name +
-    "</b><strong>" +
-    m.short +
-    '</strong><span class="rating"></span></span>';
-  button.onclick = () => {
-    if (!paused && game.mode === "ready" && i !== game.mission)
-      reset(i, game.player?.i);
-  };
-  $("missions").append(button);
-  return button;
+const ops = createOps({
+  renderer: R,
+  studio,
+  cards,
+  svg,
+  starsHTML,
+  profile,
+  stars,
+  finish({ what, site, hard: difficulty, selected, live }) {
+    document.querySelector("main").hidden = false;
+    $("marks").hidden = $("shade").hidden = false;
+    if (live) {
+      resume();
+      return;
+    }
+    hard = difficulty;
+    reset(site, game.player?.i);
+    if (what === "gear") {
+      editingSquad = true;
+      inspectKit(selected);
+    }
+  },
 });
+function openOps(tab, i = game.player?.i ?? 0) {
+  const live = game.mode === "play";
+  if (!live && game.mode !== "ready") return;
+  if (live && tab !== "intel") return;
+  paused = true;
+  clear();
+  document.querySelector("main").hidden = true;
+  $("marks").hidden = $("shade").hidden = $("panel").hidden = true;
+  ops.open(tab, game.mission, hard, i, live ? game : null);
+}
+for (const [id, name] of Object.entries({
+  regions: "Regions",
+  orders: "Squad",
+  intel: "Enemy intel",
+})) {
+  const b = $(id + "Btn");
+  b.innerHTML = svg(id) + "<span>" + name + "</span>";
+  b.onclick = () => openOps(id);
+}
+$("recon").onclick = () => openOps("intel");
 function campaignHeader() {
   const ready = game.mode === "ready";
   $("missions").hidden = $("hard").hidden = $("squad").hidden = !ready;
@@ -284,19 +343,11 @@ function campaignHeader() {
     ? "The Quiet Years"
     : missions[game.mission].name;
   if (!ready) return;
-  locations.forEach((button, i) => {
-    button.setAttribute("aria-pressed", String(i === game.mission));
-    button.setAttribute(
-      "aria-label",
-      missions[i].name +
-        ", " +
-        missions[i].level +
-        ", " +
-        scores[i] +
-        " of 3 stars",
-    );
-    button.querySelector(".rating").innerHTML = starsHTML(scores[i]);
-  });
+  $("location").textContent = missions[game.mission].name;
+  const zone = regions[regionOf(game.mission)];
+  $("regionsBtn").title =
+    zone.name + " · " + regionStatus(zone, scores).total + " / 6 stars (M)";
+  cards.forEach((el, i) => (el.style.order = game.heroes[i].lane));
 }
 const supplyButtons = supplies.map(({ name, detail, icon }, i) => {
   const button = document.createElement("button");
@@ -378,6 +429,7 @@ function resize() {
   cam.aspect = aspect;
   camera(1, true);
   if (armoury.active) armoury.fit();
+  ops.fit();
 }
 function quality(useLow, scale = 1) {
   low = useLow;
@@ -755,6 +807,7 @@ function panel(end = false) {
   $("rewards").hidden = $("equipReward").hidden = !end;
   $("drop").inert = true;
   $("guide").hidden = end;
+  $("recon").hidden = end || game.mode !== "play";
   $("resume").hidden = end;
   document.querySelector("main").inert = true;
   const m = missions[game.mission];
@@ -762,7 +815,7 @@ function panel(end = false) {
     (game.hard ? "Hard  /  " : "The Quiet Years  /  ") + m.name;
   $("title").textContent = end
     ? won
-      ? game.mission === missions.length - 1
+      ? game.mission === route.at(-1)
         ? "Foundry held"
         : "Mission clear"
       : "Squad down"
@@ -773,16 +826,29 @@ function panel(end = false) {
     "Pin medics to stop healing. Shoot the Warden’s visor to bypass body armour. At half health he switches to five-round bursts.",
     "Stop the medics in wave two. Save intact barriers for the captains.",
     "Pin the medic and concentrate on one Warden. Roll clear of the second Warden’s burst.",
+    "Pin the Spotter before the other enemies aim. The Bulwark lowers the shield when aiming.",
   ][game.mission];
   $("result").hidden = $("medals").hidden = !end;
   $("options").hidden = $("view").hidden = end;
-  const next = won && game.mission < missions.length - 1;
+  const next = won && nextSite(game.mission) != null;
   $("nextMission").hidden = !next;
   if (end) {
     const st = game.stats,
       alive = living(game.heroes).length;
     if (won && !game.hard) save(stars, game);
     results();
+    if (won) {
+      const region = regions[regionOf(game.mission)];
+      const status = regionStatus(region, hard ? profile.hardStars : stars);
+      $("chapter").textContent =
+        (hard ? "Hard · " : "") +
+        region.name +
+        "  /  " +
+        status.title +
+        " · " +
+        status.total +
+        "/6 stars";
+    }
     $("medals").innerHTML = starsHTML(score(game));
     $("result").textContent =
       game.kills +
@@ -812,7 +878,7 @@ function panel(end = false) {
         : m.tip);
     if (next)
       $("nextMission").innerHTML =
-        "Next · " + missions[game.mission + 1].short + svg("go");
+        "Next · " + missions[nextSite(game.mission)].short + svg("go");
   }
   $("restart").textContent = end ? (next ? "Replay" : "Play again") : "Restart";
   $("restart").classList.toggle("primary", end && !next);
@@ -829,7 +895,7 @@ function resume() {
 }
 $("pause").onclick = $("help").onclick = () => panel();
 $("restart").onclick = () => reset(game.mission);
-$("nextMission").onclick = () => reset(game.mission + 1);
+$("nextMission").onclick = () => reset(nextSite(game.mission));
 function reset(index, selected) {
   locationScene(index);
   game = new Battle(event, index, loadouts(profile), hard);
@@ -991,6 +1057,24 @@ window.onkeydown = (e) => {
     if (!e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) armoury.key(k);
     return;
   }
+  if (ops.active) {
+    if (!e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) ops.key(k);
+    return;
+  }
+  if (
+    !e.repeat &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    ["m", "i", "g"].includes(k)
+  ) {
+    if (
+      (!paused && game.mode === "ready") ||
+      (k === "i" && game.mode === "play")
+    )
+      openOps({ m: "regions", i: "intel", g: "orders" }[k]);
+    return;
+  }
   if (
     k === "b" &&
     !paused &&
@@ -1015,8 +1099,11 @@ window.onkeydown = (e) => {
   if (game.mode === "ready" && (k === "arrowleft" || k === "arrowright")) {
     e.preventDefault();
     return reset(
-      (game.mission + (k === "arrowleft" ? missions.length - 1 : 1)) %
-        missions.length,
+      route[
+        (route.indexOf(game.mission) +
+          (k === "arrowleft" ? route.length - 1 : 1)) %
+          route.length
+      ],
       game.player?.i,
     );
   }
@@ -1057,6 +1144,7 @@ function position(a, dt) {
   r.pitch = a.pitch;
   r.lean = a.lean;
   r.role = a.role;
+  r.shieldRaised = shieldRaised(a);
   r.enraged = a.enraged;
   r.aid = a.aid;
   r.hit = a.hit;
@@ -1287,20 +1375,30 @@ function markers() {
                   ? w > 750
                     ? "WARDEN · FURY"
                     : "FURY"
-                  : f.role === "Rifle"
-                    ? "SNIPER"
-                    : f.role.toUpperCase()),
+                  : f.role === "Bulwark"
+                    ? shieldRaised(f)
+                      ? "SHIELDED"
+                      : "EXPOSED"
+                    : coordinating(f)
+                      ? "SPOTTER"
+                      : f.role === "Rifle"
+                        ? "SNIPER"
+                        : f.role.toUpperCase()),
         x,
         top - size,
         f.tag > 0
           ? gold
-          : f.aid
-            ? mint
-            : aim || f.enraged
-              ? "#ff9076"
-              : marked
-                ? gold
-                : white,
+          : shieldRaised(f)
+            ? "#93dcff"
+            : coordinating(f)
+              ? "#ffcf4b"
+              : f.aid
+                ? mint
+                : aim || f.enraged
+                  ? "#ff9076"
+                  : marked
+                    ? gold
+                    : white,
         size,
         true,
       );
@@ -1435,6 +1533,10 @@ function tick() {
   if (game.mode === "won" || game.mode === "lost") panel(true);
 }
 function draw(dt) {
+  if (ops.active) {
+    ops.draw(dt, reduced);
+    return;
+  }
   if (armoury.active) {
     armoury.draw(dt, reduced);
     return;
@@ -1452,7 +1554,7 @@ let last = performance.now(),
 function loop(now) {
   const delta = (now - last) / 1000;
   last = now;
-  if (armoury.active) draw(Math.min(delta, 0.1));
+  if (armoury.active || ops.active) draw(Math.min(delta, 0.1));
   else if (!paused) {
     track(delta);
     acc += Math.min(delta, 0.2);

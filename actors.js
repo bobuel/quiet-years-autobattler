@@ -392,7 +392,7 @@ function face(i, parent) {
 
 // Enemy loadouts can change between waves without rebuilding a skeleton.
 function raiderKit(head, torso, arms) {
-  const hood = part(head, "rifleHood", (loft, oval, slab) => {
+  const hood = part(head, "rifleHood", (loft, oval, slab, pipe) => {
     loft(
       0x8b3628,
       0,
@@ -408,6 +408,122 @@ function raiderKit(head, torso, arms) {
       12,
     );
     slab(red, 0, 0.071, -0.101, 0.311, 0.053, 0.207, 0.1);
+    // An offset range glass and a stitched edge wrapping the hood.
+    for (const s of sides) {
+      slab(
+        0x9b4933,
+        s * 0.141,
+        0.021,
+        -0.092,
+        0.069,
+        0.214,
+        0.102,
+        0.011,
+        0.1,
+        -0.164 * s,
+      );
+      for (let j = 0; j < 3; j++)
+        slab(
+          tan,
+          s * (0.135 + 0.004 * j),
+          0.018 - 0.027 * j,
+          -0.144,
+          0.045,
+          0.009,
+          0.01,
+          0,
+          0,
+          s * 0.27,
+        );
+    }
+    pipe(coal, 0.051, 0.005, -0.185, 0.129, 0.119, axial);
+    pipe(steel, 0.051, 0.005, -0.235, 0.134, 0.024, axial);
+    pipe(iron, 0.051, 0.005, -0.249, 0.119, 0.011, axial);
+    pipe(0x982b13, 0.051, 0.005, -0.257, 0.105, 0.008, axial);
+    slab(iron, -0.071, 0.009, -0.181, 0.124, 0.078, 0.02);
+    for (let j = 0; j < 3; j++)
+      slab(steel, 0, -0.067 - j * 0.024, -0.177, 0.076, 0.011, 0.015);
+  });
+  const glint = part(
+    head,
+    "sharpshooterOptic",
+    (_, oval, slab, pipe) => {
+      pipe(0xff451e, 0.051, 0.005, -0.261, 0.078, 0.009, axial);
+      pipe(0xffeb97, 0.062, 0.019, -0.269, 0.036, 0.009, axial);
+      slab(0xff6719, -0.071, 0.013, -0.192, 0.091, 0.012, 0.009);
+    },
+    lamps,
+  );
+  const mantle = part(torso, "scrim", (loft, oval, slab) => {
+    const colors = [0x953722, 0x754031, 0xc7753a, 0x694537, 0x622418];
+    for (const s of sides) {
+      // Strips of scavenged camouflage sewn into a cape.
+      slab(
+        colors[1],
+        s * 0.27,
+        0.422,
+        -0.008,
+        0.247,
+        0.168,
+        0.365,
+        0,
+        0,
+        -s * 0.4,
+      );
+      for (let j = 0; j < 9; j++) {
+        const t = j * 0.414;
+        const x = 0.21 + 0.129 * Math.sin(t),
+          z = -0.195 * Math.cos(t);
+        slab(
+          colors[(j * 3 + (s === 1 ? 1 : 0)) % 5],
+          s * x,
+          0.437 + 0.028 * Math.cos(t * 5),
+          z,
+          0.098,
+          0.219 + (j % 3) * 0.042,
+          0.103,
+          0.393 * Math.cos(t),
+          0.27 * j,
+          -s * (0.36 + 0.31 * Math.sin(t)),
+        );
+      }
+      slab(
+        colors[0],
+        s * 0.154,
+        0.386,
+        -0.174,
+        0.229,
+        0.185,
+        0.07,
+        0,
+        0,
+        -s * 0.304,
+      );
+      slab(
+        colors[2],
+        s * 0.151,
+        0.46,
+        -0.221,
+        0.217,
+        0.052,
+        0.023,
+        0,
+        0,
+        -s * 0.326,
+      );
+      slab(
+        colors[4],
+        s * 0.096,
+        0.221,
+        0.447,
+        0.215,
+        0.368,
+        0.037,
+        0,
+        0,
+        -s * 0.159,
+      );
+    }
   });
   const rifle = part(
     arms,
@@ -417,10 +533,17 @@ function raiderKit(head, torso, arms) {
       pipe(steel, 0, 0.102, -0.456, 0.101, 0.074, Math.PI / 2);
       pipe(0xff8051, 0, 0.102, -0.492, 0.073, 0.014, Math.PI / 2);
       pipe(coal, 0, 0, -0.974, 0.048, 0.247, Math.PI / 2);
+      pipe(iron, 0, 0, -0.986, 0.078, 0.213, axial);
+      for (let j = 0; j < 3; j++) {
+        pipe(steel, 0, 0, -0.902 - 0.074 * j, 0.08, 0.012, axial);
+        pipe(tan, 0, 0, -0.551 - 0.028 * j, 0.106, 0.021, axial);
+      }
+      pipe(brass, 0, 0.102, -0.414, 0.099, 0.024, axial);
+      slab(steel, 0, 0.102, -0.331, 0.105, 0.062, 0.072);
     },
     gunmetal,
   );
-  const helmet = part(head, "captainHelmet", (loft, oval, slab) => {
+  const helmet = part(head, "captainHelmet", (loft, oval, slab, pipe) => {
     loft(
       red,
       0,
@@ -436,6 +559,61 @@ function raiderKit(head, torso, arms) {
       12,
     );
     slab(iron, 0, 0.058, -0.151, 0.334, 0.032, 0.177, 0.07);
+    slab(brass, 0, 0.074, -0.158, 0.342, 0.015, 0.172, 0.078);
+    for (const s of sides) {
+      slab(
+        0x7d1816,
+        0.111 * s,
+        0.139,
+        -0.065,
+        0.044,
+        0.171,
+        0.184,
+        0,
+        0.23 * s,
+        -s * 0.09,
+      );
+      slab(
+        brass,
+        s * 0.092,
+        0.114,
+        -0.163,
+        0.086,
+        0.019,
+        0.053,
+        0,
+        -s * 0.27,
+        s * 0.249,
+      );
+      pipe(iron, 0.14 * s, 0.011, 0, 0.156, 0.077, 0, axial);
+      pipe(brass, 0.182 * s, 0.011, 0, 0.084, 0.015, 0, axial);
+      slab(
+        iron,
+        s * 0.068,
+        -0.056,
+        -0.123,
+        0.103,
+        0.081,
+        0.074,
+        0,
+        -0.235 * s,
+        -0.33 * s,
+      );
+      slab(
+        brass,
+        s * 0.067,
+        -0.039,
+        -0.167,
+        0.113,
+        0.018,
+        0.016,
+        0,
+        -0.235 * s,
+        -0.24 * s,
+      );
+    }
+    for (let j = -2; j <= 2; j++)
+      slab(steel, 0.017 * j, -0.089, -0.173, 0.007, 0.061, 0.011);
     slab(
       0xffc359,
       0,
@@ -449,8 +627,53 @@ function raiderKit(head, torso, arms) {
       Math.PI / 4,
     );
   });
-  const armor = part(torso, "captainArmor", (_, oval, slab) => {
+  const commanderEyes = part(
+    head,
+    "captainVisor",
+    (_, oval, slab) => {
+      for (const s of sides)
+        slab(
+          0xffbf3c,
+          0.049 * s,
+          0.004,
+          -0.18,
+          0.089,
+          0.018,
+          0.012,
+          0,
+          0,
+          s * 0.16,
+        );
+    },
+    lamps,
+  );
+  const armor = part(torso, "captainArmor", (_, oval, slab, pipe) => {
     slab(iron, 0, 0.259, -0.149, 0.427, 0.298, 0.168);
+    // Mantle, braided metal epaulettes and paired campaign bars.
+    slab(0x801819, 0, 0.253, 0.444, 0.393, 0.416, 0.072);
+    slab(0xb22e1f, 0, 0.447, 0.354, 0.427, 0.099, 0.246);
+    for (let j = -1; j <= 1; j++)
+      slab(brass, 0, 0.287 + 0.055 * j, 0.481, 0.176, 0.023, 0.015);
+    for (const s of sides) {
+      const tilt = -s * 0.4;
+      slab(brass, s * 0.26, 0.493, -0.015, 0.236, 0.061, 0.401, 0, 0, tilt);
+      slab(0x86171b, s * 0.266, 0.471, -0.217, 0.227, 0.081, 0.02, 0, 0, tilt);
+      for (let j = -1; j <= 1; j++)
+        slab(
+          brass,
+          s * (0.264 + 0.054 * j),
+          0.464 - 0.023 * j,
+          -0.229,
+          0.032,
+          0.053,
+          0.011,
+          0,
+          0,
+          tilt,
+        );
+      slab(brass, s * 0.167, 0.351, -0.235, 0.076, 0.036, 0.014);
+      pipe(brass, s * 0.177, 0.149, -0.234, 0.027, 0.013, axial);
+    }
     for (let s of sides) {
       slab(
         red,
@@ -491,119 +714,406 @@ function raiderKit(head, torso, arms) {
         );
     }
   });
+  for (const mesh of [hood, glint, mantle, rifle, helmet, armor, commanderEyes])
+    mesh.visible = false;
   return {
-    hood, rifle, helmet, armor,
+    armor,
     role: null,
     baseMask: head.userData.face,
-    sets: Object.create(null),
+    sets: Object.assign(Object.create(null), {
+      Rifle: { parts: [hood, glint, mantle, rifle], base: true },
+      Captain: { parts: [commanderEyes, helmet, armor], base: true },
+    }),
   };
 }
 
-// The three specialists replace the whole mask and keep the same head joint.
+// The specialists replace the whole mask and keep the same head joint.
 // Their lenses sit on the eye line used by the headshot test. A shared unlit
 // material keeps this small target legible under both yard and dawn lighting.
-const lamps = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-const mint = 0x93ffe6, teal = 0x118573, ochre = 0xf5aa26, brass = 0xf4c071;
+const lamps = new T.MeshBasicMaterial({
+  vertexColors: true,
+  toneMapped: false,
+});
+const mint = 0x93ffe6,
+  teal = 0x118573,
+  ochre = 0xf5aa26,
+  brass = 0xf4c071;
 function medicKit({ head, torso, support }) {
   const hood = part(head, "surgeon", (loft, oval, slab, pipe) => {
-    loft(teal, 0, 0, 0.032, [
-      [-0.186, 0.407, 0.34, 0.03, 0.42],
-      [-0.073, 0.324, 0.306],
-      [0.103, 0.338, 0.344],
-      [0.18, 0.241, 0.279, 0.018],
-      [0.204, 0.145, 0.202, 0.018],
-    ], 12);
+    loft(
+      teal,
+      0,
+      0,
+      0.032,
+      [
+        [-0.186, 0.407, 0.34, 0.03, 0.42],
+        [-0.073, 0.324, 0.306],
+        [0.103, 0.338, 0.344],
+        [0.18, 0.241, 0.279, 0.018],
+        [0.204, 0.145, 0.202, 0.018],
+      ],
+      12,
+    );
     slab(coal, 0, -0.002, -0.114, 0.292, 0.123, 0.108);
     slab(0xb7edd7, 0, -0.082, -0.12, 0.228, 0.117, 0.107, 0.11);
     for (const s of sides) {
       pipe(iron, 0.063 * s, 0.001, -0.159, 0.118, 0.048, Math.PI / 2);
       pipe(teal, 0.105 * s, -0.095, -0.156, 0.065, 0.057, Math.PI / 2);
     }
+    for (const s of sides) {
+      pipe(iron, 0.105 * s, -0.095, -0.183, 0.049, 0.013, axial);
+      slab(0x1b695b, 0.036 * s, -0.091, -0.175, 0.014, 0.059, 0.012, 0.11);
+    }
     slab(mint, 0, 0.086, -0.1, 0.307, 0.044, 0.097);
     pipe(iron, 0, 0.097, -0.151, 0.079, 0.034, Math.PI / 2);
   });
-  const lenses = part(head, "surgeonLights", (_, oval, slab, pipe) => {
-    for (const s of sides)
-      pipe(mint, 0.063 * s, 0.001, -0.183, 0.088, 0.012, Math.PI / 2);
-    pipe(0xfff6d2, 0, 0.097, -0.173, 0.051, 0.012, Math.PI / 2);
-  }, lamps);
+  const lenses = part(
+    head,
+    "surgeonLights",
+    (_, oval, slab, pipe) => {
+      for (const s of sides) {
+        pipe(mint, 0.063 * s, 0.001, -0.183, 0.088, 0.012, axial);
+        pipe(0x186b62, s * 0.063, 0.001, -0.192, 0.05, 0.008, axial);
+        pipe(0xe6ffdf, s * 0.063 + 0.011, 0.009, -0.197, 0.026, 0.005, axial);
+      }
+      pipe(0xfff6d2, 0, 0.097, -0.173, 0.051, 0.012, Math.PI / 2);
+    },
+    lamps,
+  );
   const vest = part(torso, "fieldVest", (_, oval, slab, pipe) => {
     slab(teal, 0, 0.268, -0.144, 0.481, 0.356, 0.139);
     for (const s of sides) {
-      slab(teal, s * 0.273, 0.427, -0.023, 0.209, 0.226, 0.341, 0, 0, -s * 0.27);
+      slab(
+        teal,
+        s * 0.273,
+        0.427,
+        -0.023,
+        0.209,
+        0.226,
+        0.341,
+        0,
+        0,
+        -s * 0.27,
+      );
       slab(mint, s * 0.292, 0.391, -0.023, 0.212, 0.066, 0.35, 0, 0, -s * 0.27);
       // Canisters rise outside the hood, readable from down the firing lane.
       pipe(0x1b695b, s * 0.256, 0.399, 0.236, 0.137, 0.49);
       pipe(mint, s * 0.256, 0.612, 0.236, 0.141, 0.067);
       pipe(iron, s * 0.256, 0.674, 0.236, 0.083, 0.068);
     }
+    for (const s of sides) {
+      slab(
+        0x21554d,
+        s * 0.273,
+        0.446,
+        -0.201,
+        0.124,
+        0.133,
+        0.023,
+        0,
+        0,
+        -s * 0.27,
+      );
+      slab(
+        mint,
+        s * 0.273,
+        0.446,
+        -0.216,
+        0.091,
+        0.027,
+        0.011,
+        0,
+        0,
+        -s * 0.27,
+      );
+      slab(
+        mint,
+        s * 0.273,
+        0.446,
+        -0.216,
+        0.027,
+        0.095,
+        0.011,
+        0,
+        0,
+        -s * 0.27,
+      );
+      pipe(steel, s * 0.256, 0.24, 0.236, 0.15, 0.042);
+      pipe(steel, s * 0.256, 0.49, 0.236, 0.15, 0.036);
+      slab(mint, s * 0.256, 0.358, 0.304, 0.034, 0.17, 0.013);
+    }
+    slab(teal, 0, 0.212, 0.443, 0.313, 0.293, 0.058);
+    slab(mint, 0, 0.212, 0.474, 0.213, 0.062, 0.013);
+    slab(mint, 0, 0.212, 0.474, 0.062, 0.211, 0.013);
     slab(0x0c4e4c, 0, 0.233, -0.211, 0.254, 0.212, 0.068);
     slab(mint, 0, 0.233, -0.25, 0.16, 0.048, 0.012);
     slab(mint, 0, 0.233, -0.25, 0.048, 0.16, 0.012);
   });
   // The same hand IK that supports a rifle lifts the kit into view during aid.
-  const caseMesh = part(support, "fieldCase", (_, oval, slab) => {
-    slab(teal, 0, 0.084, -0.077, 0.228, 0.19, 0.121);
-    slab(0x153432, 0, 0.084, -0.077, 0.239, 0.191, 0.041);
-    slab(mint, 0, 0.084, -0.142, 0.143, 0.042, 0.014);
-    slab(mint, 0, 0.084, -0.142, 0.042, 0.143, 0.014);
-  }, lamps);
+  const caseMesh = part(
+    support,
+    "fieldCase",
+    (_, oval, slab) => {
+      slab(teal, 0, 0.084, -0.077, 0.228, 0.19, 0.121);
+      slab(0x153432, 0, 0.084, -0.077, 0.239, 0.191, 0.041);
+      slab(mint, 0, 0.084, -0.142, 0.143, 0.042, 0.014);
+      slab(mint, 0, 0.084, -0.142, 0.042, 0.143, 0.014);
+    },
+    lamps,
+  );
   return { parts: [hood, lenses, vest, caseMesh], caseMesh };
 }
 function heavyKit({ head, torso, arms }, boss) {
   const id = boss ? "warden" : "gunner";
   const paint = boss ? 0x4b6070 : ochre;
-  const helm = part(head, id + "Mask", (loft, oval, slab, pipe) => {
-    loft(coal, 0, 0, 0, [
-      [-0.164, 0.16, 0.161, -0.052],
-      [-0.068, 0.282, 0.295],
-      [0.076, 0.271, 0.292],
-    ], 10, 0.62);
-    loft(paint, 0, 0, 0.007, [
-      [0.03, 0.364, 0.366, 0, 0.51],
-      [0.065, 0.362, 0.377],
-      [0.148, 0.315, 0.339],
-      [0.199, 0.235, 0.254],
-      [0.211, 0.13, 0.167],
-    ], 12, boss ? 0.49 : 1);
-    slab(coal, 0, 0, -0.14, 0.298, 0.106, 0.093);
-    slab(iron, 0, -0.093, -0.135, 0.17, 0.109, 0.088, 0.21);
-    for (let j = -2; j <= 2; j++)
-      slab(steel, 0.026 * j, -0.096, -0.18, 0.011, 0.065, 0.011, 0.21);
-    for (const s of sides) {
-      slab(paint, 0.127 * s, -0.061, -0.094, 0.073, 0.169, 0.132, 0, 0, -s * 0.27);
-      if (boss) {
-        // Crown fins frame the clear centre seam of the visor.
-        slab(0x922818, 0.131 * s, 0.133, 0.004, 0.049, 0.233, 0.229, 0.27, 0, -s * 0.22);
-        slab(brass, 0.084 * s, 0.069, -0.174, 0.193, 0.054, 0.057, 0, 0, s * 0.183);
-      } else {
-        pipe(iron, s * 0.152, -0.008, 0.021, 0.134, 0.06, 0, Math.PI / 2);
-        slab(coal, 0.042 * s, 0.138, -0.016, 0.029, 0.158, 0.32, 0.128);
-      }
-    }
-    if (!boss) slab(ochre, 0, 0.049, -0.124, 0.367, 0.03, 0.207);
-  }, gunmetal);
-  const lens = part(head, id + "Lens", (_, oval, slab) => {
-    if (boss) {
+  const helm = part(
+    head,
+    id + "Mask",
+    (loft, oval, slab, pipe) => {
+      loft(
+        coal,
+        0,
+        0,
+        0,
+        [
+          [-0.164, 0.16, 0.161, -0.052],
+          [-0.068, 0.282, 0.295],
+          [0.076, 0.271, 0.292],
+        ],
+        10,
+        0.62,
+      );
+      loft(
+        paint,
+        0,
+        0,
+        0.007,
+        [
+          [0.03, 0.364, 0.366, 0, 0.51],
+          [0.065, 0.362, 0.377],
+          [0.148, 0.315, 0.339],
+          [0.199, 0.235, 0.254],
+          [0.211, 0.13, 0.167],
+        ],
+        12,
+        boss ? 0.49 : 1,
+      );
+      slab(coal, 0, 0, -0.14, 0.298, 0.106, 0.093);
+      slab(iron, 0, -0.093, -0.135, 0.17, 0.109, 0.088, 0.21);
+      for (let j = -2; j <= 2; j++)
+        slab(steel, 0.026 * j, -0.096, -0.18, 0.011, 0.065, 0.011, 0.21);
       for (const s of sides) {
-        slab(0xff4515, 0.061 * s, 0.005, -0.191, 0.135, 0.06, 0.011, 0, 0, s * 0.19);
-        slab(0xffd359, 0.061 * s, 0.01, -0.198, 0.108, 0.018, 0.009, 0, 0, s * 0.19);
+        slab(
+          paint,
+          0.127 * s,
+          -0.061,
+          -0.094,
+          0.073,
+          0.169,
+          0.132,
+          0,
+          0,
+          -s * 0.27,
+        );
+        if (boss) {
+          // Crown fins frame the clear centre seam of the visor.
+          if (s === 1)
+            slab(0x972218, 0, 0.164, -0.071, 0.064, 0.129, 0.197, -0.19);
+          slab(
+            brass,
+            s * 0.045,
+            0.14,
+            -0.141,
+            0.033,
+            0.095,
+            0.056,
+            0.11,
+            0,
+            -s * 0.48,
+          );
+          pipe(brass, s * 0.169, -0.021, -0.026, 0.079, 0.042, 0, axial);
+          slab(
+            0x922818,
+            0.131 * s,
+            0.133,
+            0.004,
+            0.049,
+            0.233,
+            0.229,
+            0.27,
+            0,
+            -s * 0.22,
+          );
+          slab(
+            brass,
+            0.084 * s,
+            0.069,
+            -0.174,
+            0.193,
+            0.054,
+            0.057,
+            0,
+            0,
+            s * 0.183,
+          );
+        } else {
+          pipe(iron, s * 0.152, -0.008, 0.021, 0.134, 0.06, 0, Math.PI / 2);
+          slab(coal, 0.042 * s, 0.138, -0.016, 0.029, 0.158, 0.32, 0.128);
+        }
       }
-    } else slab(0xff9d25, 0, 0.001, -0.189, 0.196, 0.035, 0.017);
-  }, lamps);
+      if (!boss) {
+        slab(ochre, 0, 0.049, -0.124, 0.367, 0.03, 0.207);
+        for (const s of sides) {
+          pipe(ochre, s * 0.188, -0.008, 0.021, 0.091, 0.017, 0, axial);
+          slab(iron, s * 0.13, -0.069, -0.151, 0.048, 0.042, 0.023);
+          pipe(brass, s * 0.13, -0.069, -0.164, 0.022, 0.009, axial);
+        }
+      }
+    },
+    gunmetal,
+  );
+  const lens = part(
+    head,
+    id + "Lens",
+    (_, oval, slab) => {
+      if (boss) {
+        for (const s of sides) {
+          slab(
+            0xff4515,
+            0.061 * s,
+            0.005,
+            -0.191,
+            0.135,
+            0.06,
+            0.011,
+            0,
+            0,
+            s * 0.19,
+          );
+          slab(
+            0xffd359,
+            0.061 * s,
+            0.01,
+            -0.198,
+            0.108,
+            0.018,
+            0.009,
+            0,
+            0,
+            s * 0.19,
+          );
+        }
+      } else {
+        for (let j = -2; j <= 2; j++)
+          slab(
+            j === 0 ? 0xfffddd : 0xffa423,
+            0.046 * j,
+            0.001,
+            -0.189,
+            0.036,
+            0.049,
+            0.017,
+          );
+      }
+    },
+    lamps,
+  );
   const vest = part(torso, id + "Vest", (_, oval, slab, pipe) => {
     slab(iron, 0, 0.238, -0.144, 0.479, 0.389, 0.152);
     for (const s of sides) {
       const tilt = -s * 0.33;
       slab(coal, s * 0.306, 0.445, -0.026, 0.224, 0.23, 0.383, 0, 0, tilt);
       slab(paint, s * 0.303, 0.501, -0.026, 0.241, 0.162, 0.398, 0, 0, tilt);
-      slab(boss ? brass : ochre, s * 0.33, 0.414, -0.026, 0.233, 0.036, 0.406, 0, 0, tilt);
+      slab(
+        boss ? brass : ochre,
+        s * 0.33,
+        0.414,
+        -0.026,
+        0.233,
+        0.036,
+        0.406,
+        0,
+        0,
+        tilt,
+      );
       if (boss) {
         slab(0x152635, s * 0.32, 0.5, -0.21, 0.214, 0.148, 0.049, 0, 0, tilt);
         slab(0x95271c, s * 0.327, 0.572, -0.021, 0.243, 0.13, 0.34, 0, 0, tilt);
-        slab(coal, s * 0.11, 0.262, -0.227, 0.226, 0.293, 0.058, 0, 0, s * 0.25);
+        slab(
+          coal,
+          s * 0.11,
+          0.262,
+          -0.227,
+          0.226,
+          0.293,
+          0.058,
+          0,
+          0,
+          s * 0.25,
+        );
         for (let j = 0; j < 3; j++)
-          slab(paint, s * 0.11, 0.356 - j * 0.093, -0.222, 0.236, 0.083, 0.073, 0, 0, s * 0.25);
+          slab(
+            paint,
+            s * 0.11,
+            0.356 - j * 0.093,
+            -0.222,
+            0.236,
+            0.083,
+            0.073,
+            0,
+            0,
+            s * 0.25,
+          );
+      }
+    }
+    // Folded chest feed on the gunner, heat sinks on the Warden.
+    for (const s of sides) {
+      const tilt = -s * 0.33;
+      if (boss) {
+        for (let j = 0; j < 3; j++)
+          slab(
+            0x71352a,
+            s * 0.32,
+            0.544 - j * 0.044,
+            -0.233,
+            0.186,
+            0.029,
+            0.012,
+            0,
+            0,
+            tilt,
+          );
+        for (const j of [-1, 1])
+          pipe(
+            brass,
+            s * 0.318 + j * 0.09,
+            0.483 + j * 0.027 * -s,
+            -0.239,
+            0.022,
+            0.018,
+            axial,
+          );
+        slab(0x681713, s * 0.221, 0.311, 0.312, 0.178, 0.592, 0.177);
+        for (let j = 0; j < 5; j++)
+          slab(iron, s * 0.221, 0.228 + 0.065 * j, 0.408, 0.157, 0.037, 0.041);
+        slab(brass, s * 0.221, 0.565, 0.31, 0.183, 0.04, 0.191);
+      } else {
+        for (let j = -1; j <= 1; j++)
+          slab(
+            coal,
+            s * (0.31 + j * 0.061),
+            0.505 - j * 0.022,
+            -0.226,
+            0.028,
+            0.121,
+            0.019,
+            0,
+            0,
+            -s * 0.75,
+          );
+        pipe(iron, s * 0.221, 0.296, 0.332, 0.139, 0.328);
+        for (const j of [-1, 1])
+          pipe(ochre, s * 0.221, 0.296 + j * 0.114, 0.332, 0.147, 0.049);
       }
     }
     if (!boss) {
@@ -613,49 +1123,431 @@ function heavyKit({ head, torso, arms }, boss) {
     }
   });
   // Box, chain and barrel move with the receiver and share one draw.
-  const heavy = part(arms, "beltFed", (_, oval, slab, pipe) => {
-    const axial = Math.PI / 2;
-    slab(iron, 0, 0.006, -0.383, 0.125, 0.144, 0.287);
-    slab(web, 0.042, -0.139, -0.382, 0.196, 0.173, 0.163);
-    slab(0xab7022, 0.042, -0.172, -0.382, 0.202, 0.026, 0.172);
-    for (let j = 0; j < 10; j++) {
-      const t = j * 0.345;
-      pipe(brass, 0.062 + 0.129 * Math.sin(t), -0.052 + 0.093 * Math.cos(t), -0.392, 0.034, 0.119, axial);
-    }
-    pipe(iron, 0, 0, -0.774, 0.091, 0.408, axial);
-    for (let j = 0; j < 5; j++)
-      pipe(coal, 0, 0, -0.671 - 0.052 * j, 0.104, 0.022, axial);
-    pipe(steel, 0, 0, -0.999, 0.103, 0.114, axial);
-    pipe(coal, 0, 0, -1.06, 0.068, 0.012, axial);
-  }, gunmetal);
+  const heavy = part(
+    arms,
+    id + "BeltFed",
+    (_, oval, slab, pipe) => {
+      slab(iron, 0, 0.006, -0.383, 0.125, 0.144, 0.287);
+      slab(web, 0.042, -0.139, -0.382, 0.196, 0.173, 0.163);
+      slab(0xab7022, 0.042, -0.172, -0.382, 0.202, 0.026, 0.172);
+      for (let j = 0; j < 10; j++) {
+        const t = j * 0.345;
+        pipe(
+          brass,
+          0.062 + 0.129 * Math.sin(t),
+          -0.052 + 0.093 * Math.cos(t),
+          -0.392,
+          0.034,
+          0.119,
+          axial,
+        );
+      }
+      pipe(iron, 0, 0, -0.774, 0.091, 0.408, axial);
+      for (let j = 0; j < 5; j++)
+        pipe(coal, 0, 0, -0.671 - 0.052 * j, 0.104, 0.022, axial);
+      const accent = boss ? red : ochre;
+      pipe(accent, 0, 0, -0.908, 0.103, 0.037, axial);
+      pipe(accent, 0, 0, -0.933, 0.103, 0.012, axial);
+      slab(accent, 0, 0.073, -0.333, 0.119, 0.022, 0.166);
+      if (boss) {
+        for (const s of sides)
+          slab(0x7a261e, 0.047 * s, 0.019, -0.745, 0.039, 0.062, 0.262);
+        slab(iron, 0, 0.076, -0.826, 0.034, 0.101, 0.058);
+        slab(brass, 0, 0.121, -0.826, 0.039, 0.028, 0.061);
+      }
+      pipe(steel, 0, 0, -0.999, 0.103, 0.114, axial);
+      pipe(coal, 0, 0, -1.06, 0.068, 0.012, axial);
+    },
+    gunmetal,
+  );
   const parts = [helm, lens, vest, heavy];
   if (!boss) return { parts };
-  const vents = part(torso, "wardenHeat", (_, oval, slab) => {
-    for (const s of sides) {
-      for (let j = 0; j < 3; j++) {
-        slab(0xff4524, s * 0.32, 0.544 - j * 0.044, -0.237, 0.178, 0.027, 0.013, 0, 0, -s * 0.33);
-        slab(0xff7633, s * 0.089, 0.315 - j * 0.093, -0.263, 0.19, 0.028, 0.014, 0, 0, s * 0.25);
+  const vents = part(
+    torso,
+    "wardenHeat",
+    (_, oval, slab) => {
+      for (const s of sides) {
+        for (let j = 0; j < 3; j++) {
+          slab(
+            0xff4524,
+            s * 0.32,
+            0.544 - j * 0.044,
+            -0.237,
+            0.178,
+            0.027,
+            0.013,
+            0,
+            0,
+            -s * 0.33,
+          );
+          slab(
+            0xff7633,
+            s * 0.089,
+            0.315 - j * 0.093,
+            -0.263,
+            0.19,
+            0.028,
+            0.014,
+            0,
+            0,
+            s * 0.25,
+          );
+        }
       }
-    }
-  }, lamps);
+    },
+    lamps,
+  );
   parts.push(vents);
   return { parts, vents, lens };
 }
+// The observer carries his transmitter above the shoulder so the silhouette
+// stays recognisable over a high barricade. Paired lenses mark the eye line.
+const bronze = 0x996237,
+  signal = 0xffd442,
+  peat = 0x40482f;
+function spotterKit({ head, torso }) {
+  const hood = part(head, "observer", (loft, oval, slab, pipe) => {
+    loft(
+      peat,
+      0,
+      0,
+      0.017,
+      [
+        [-0.161, 0.16, 0.18, -0.035],
+        [-0.079, 0.263, 0.271],
+        [0.116, 0.278, 0.264],
+        [0.163, 0.147, 0.174],
+      ],
+      12,
+    );
+    // Padded ear cups, a yellow watch cap and folding binoculars.
+    loft(
+      ochre,
+      0,
+      0,
+      0.008,
+      [
+        [0.054, 0.288, 0.301],
+        [0.142, 0.313, 0.328],
+        [0.202, 0.21, 0.216, 0.048],
+        [0.222, 0.094, 0.109, 0.069],
+      ],
+      12,
+    );
+    pipe(signal, 0, 0.088, 0.008, 0.338, 0.073);
+    slab(iron, 0, 0.001, -0.128, 0.342, 0.067, 0.047);
+    slab(iron, 0, -0.098, -0.108, 0.224, 0.079, 0.068);
+    for (const s of sides) {
+      pipe(coal, 0.147 * s, 0.001, 0.019, 0.158, 0.085, 0, axial);
+      pipe(bronze, 0.191 * s, 0.001, 0.019, 0.123, 0.026, 0, axial);
+      pipe(signal, 0.205 * s, 0.001, 0.019, 0.078, 0.008, 0, axial);
+      pipe(coal, 0.073 * s, 0.002, -0.164, 0.139, 0.118, axial);
+      pipe(ochre, 0.073 * s, 0.002, -0.211, 0.145, 0.054, axial);
+      pipe(coal, 0.073 * s, 0.002, -0.238, 0.123, 0.02, axial);
+      pipe(steel, 0.073 * s, 0.002, -0.153, 0.142, 0.018, axial);
+    }
+    slab(coal, 0, 0.062, -0.176, 0.113, 0.036, 0.095);
+    for (let j = -2; j <= 2; j++)
+      slab(steel, 0.027 * j, -0.099, -0.143, 0.011, 0.042, 0.012);
+    // Headset boom
+    slab(iron, 0.159, -0.082, -0.066, 0.019, 0.021, 0.218, -0.223);
+    slab(iron, 0.107, -0.106, -0.169, 0.127, 0.021, 0.017);
+    slab(coal, 0.066, -0.106, -0.169, 0.063, 0.045, 0.041);
+  });
+  const eyes = part(
+    head,
+    "observerEyes",
+    (_, oval, slab, pipe) => {
+      for (const s of sides) {
+        pipe(signal, 0.073 * s, 0.002, -0.251, 0.097, 0.01, axial);
+        pipe(0x62411c, 0.073 * s, 0.002, -0.257, 0.062, 0.005, axial);
+        pipe(0xfff6cc, 0.073 * s + 0.016, 0.014, -0.26, 0.032, 0.004, axial);
+      }
+    },
+    lamps,
+  );
+  const webbing = part(torso, "observerRig", (_, oval, slab, pipe) => {
+    slab(peat, 0, 0.283, -0.147, 0.484, 0.343, 0.115);
+    for (const s of sides) {
+      slab(peat, s * 0.271, 0.415, 0, 0.201, 0.239, 0.341, 0, 0, -s * 0.32);
+      slab(ochre, s * 0.267, 0.481, 0, 0.209, 0.101, 0.36, 0, 0, -s * 0.32);
+      slab(signal, s * 0.296, 0.405, 0, 0.209, 0.027, 0.355, 0, 0, -s * 0.32);
+      slab(
+        leather,
+        s * 0.149,
+        0.289,
+        -0.197,
+        0.057,
+        0.343,
+        0.043,
+        0,
+        0,
+        -s * 0.27,
+      );
+      slab(brass, s * 0.18, 0.394, -0.22, 0.065, 0.043, 0.029, 0, 0, -s * 0.27);
+      const base = s === 1 ? 0.899 : 0.674;
+      pipe(iron, s * 0.24, 0.391, 0.301, 0.089, 0.203);
+      pipe(
+        coal,
+        s * 0.24,
+        0.5 + (base - 0.5) * 0.5,
+        0.301,
+        0.023,
+        base - 0.457,
+      );
+      pipe(ochre, s * 0.24, base, 0.301, 0.044, 0.094);
+      pipe(coal, s * 0.24, base + 0.066, 0.301, 0.033, 0.046);
+    }
+    // A pocket signal meter with an inset dial and ridged speaker grille.
+    slab(iron, 0, 0.288, -0.219, 0.191, 0.191, 0.059);
+    slab(signal, 0, 0.327, -0.248, 0.148, 0.059, 0.012);
+    slab(coal, 0.016, 0.327, -0.257, 0.009, 0.059, 0.007, 0, 0, -0.43);
+    for (let j = 0; j < 3; j++)
+      slab(steel, 0, 0.226 + 0.024 * j, -0.249, 0.134, 0.01, 0.012);
+    slab(peat, 0, 0.243, 0.442, 0.357, 0.415, 0.118);
+    slab(iron, 0, 0.326, 0.501, 0.307, 0.158, 0.024);
+    slab(signal, 0.043, 0.34, 0.517, 0.16, 0.072, 0.012);
+    pipe(steel, -0.084, 0.33, 0.527, 0.067, 0.038, axial);
+    for (let j = 0; j < 4; j++)
+      slab(coal, 0, 0.1 + j * 0.033, 0.506, 0.219, 0.016, 0.012);
+    slab(signal, 0, 0.447, 0.446, 0.362, 0.038, 0.124);
+  });
+  return { parts: [hood, eyes, webbing] };
+}
+
+const blue = 0x2475a0,
+  ivory = 0xdddabe,
+  ice = 0x8ff2ff;
+function bulwarkKit({ head, torso }) {
+  const helm = part(
+    head,
+    "bulwarkHelm",
+    (loft, oval, slab, pipe) => {
+      loft(
+        blue,
+        0,
+        0,
+        0,
+        [
+          [-0.146, 0.22, 0.23, 0],
+          [-0.065, 0.302, 0.302, 0.019],
+          [0.064, 0.33, 0.34],
+          [0.121, 0.325, 0.313],
+          [0.173, 0.227, 0.197],
+          [0.186, 0.129, 0.137],
+        ],
+        12,
+        0.61,
+      );
+      slab(iron, 0, -0.014, -0.149, 0.347, 0.167, 0.111);
+      slab(0x184057, 0, -0.018, -0.195, 0.308, 0.108, 0.026);
+      slab(blue, 0, -0.097, -0.136, 0.186, 0.094, 0.122, 0.27);
+      slab(ivory, 0, 0.085, -0.109, 0.364, 0.051, 0.231, 0.027);
+      slab(ivory, 0, 0.142, 0, 0.059, 0.101, 0.333);
+      for (let j = -2; j <= 2; j++)
+        slab(coal, j * 0.026, -0.107, -0.195, 0.013, 0.055, 0.024, 0.27);
+      for (const s of sides) {
+        pipe(iron, s * 0.156, 0.012, 0, 0.17, 0.068, 0, axial);
+        pipe(ivory, s * 0.19, 0.012, 0, 0.094, 0.015, 0, axial);
+        slab(blue, s * 0.138, -0.079, -0.111, 0.056, 0.114, 0.147);
+      }
+    },
+    gunmetal,
+  );
+  const visor = part(
+    head,
+    "bulwarkVisor",
+    (_, oval, slab) => {
+      slab(ice, 0, 0.001, -0.211, 0.262, 0.039, 0.013);
+      slab(0x3084bf, 0, -0.035, -0.211, 0.158, 0.013, 0.011);
+    },
+    lamps,
+  );
+  const vest = part(torso, "bulwarkVest", (_, oval, slab, pipe) => {
+    slab(blue, 0, 0.255, -0.14, 0.449, 0.349, 0.162);
+    for (let j = 0; j < 4; j++)
+      slab(iron, 0, 0.141 + 0.071 * j, -0.226, 0.367, 0.063, 0.047);
+    slab(blue, 0, 0.258, 0.431, 0.343, 0.374, 0.067);
+    slab(ivory, 0, 0.327, 0.467, 0.317, 0.08, 0.013);
+    for (const s of sides) {
+      const tilt = -s * 0.27;
+      slab(blue, s * 0.302, 0.429, -0.013, 0.224, 0.234, 0.406, 0, 0, tilt);
+      slab(ivory, s * 0.292, 0.484, -0.013, 0.236, 0.096, 0.422, 0, 0, tilt);
+      slab(iron, s * 0.331, 0.344, -0.013, 0.227, 0.045, 0.413, 0, 0, tilt);
+      pipe(steel, s * 0.294, 0.484, -0.227, 0.063, 0.014, axial);
+    }
+  });
+  // Hinged to the left gauntlet. The top edge sits below the visor when
+  // braced. The face turns outward when the shooter lines up a shot.
+  const shield = part(
+    torso,
+    "bulwarkShield",
+    (_, oval, slab, pipe) => {
+      slab(iron, 0, 0, 0, 0.65, 0.649, 0.094);
+      slab(blue, 0, 0, -0.047, 0.559, 0.614, 0.049);
+      slab(coal, 0, 0.219, -0.063, 0.473, 0.103, 0.046);
+      slab(0x457f9a, 0, 0.219, -0.085, 0.369, 0.054, 0.015);
+      slab(ice, 0, 0.233, -0.094, 0.352, 0.009, 0.005);
+      slab(iron, 0, 0.059, 0.09, 0.06, 0.233, 0.103);
+      for (const s of sides) {
+        slab(
+          ivory,
+          s * 0.125,
+          -0.048,
+          -0.079,
+          0.294,
+          0.081,
+          0.019,
+          0,
+          0,
+          -s * 0.461,
+        );
+        slab(
+          ice,
+          s * 0.125,
+          -0.134,
+          -0.079,
+          0.281,
+          0.024,
+          0.019,
+          0,
+          0,
+          -s * 0.461,
+        );
+        slab(coal, s * 0.276, 0, -0.039, 0.07, 0.547, 0.079);
+        for (const edge of sides)
+          pipe(steel, s * 0.276, edge * 0.214, -0.079, 0.029, 0.012, axial);
+      }
+      for (let j = -3; j <= 3; j++)
+        slab(iron, 0.061 * j, -0.265, -0.065, 0.038, 0.091, 0.033);
+    },
+    gunmetal,
+  );
+  return { parts: [helm, visor, vest, shield], shield };
+}
+
+// Place the left palm on the rear strap, then solve the wrist and elbow
+// against that contact in the same space as the weapon grip.
+function braceShield(a, duck, display = false) {
+  const mesh = a.kit.active.shield;
+  const up = display || a.shieldRaised !== false;
+  if (up) {
+    mesh.position.set(-0.121, 0.227, -0.482);
+    mesh.rotation.set(-0.067, 0.116, 0);
+  } else {
+    mesh.position.set(-0.426, 0.034, -0.23);
+    mesh.rotation.set(0.04, 1.07, 0.048);
+  }
+  if (duck) {
+    // Counter-rotate the shield as the carrier bends at the hips.
+    const fold = fade(duck, 0, 0.72);
+    inverse.copy(a.torso.quaternion).invert();
+    mesh.position.lerp(
+      P.set(-0.083, 0.079, -0.669).applyQuaternion(inverse),
+      fold,
+    );
+    mesh.quaternion.slerp(inverse, fold);
+  }
+}
+
+// The basic raider fights in a patched respirator with a single red filter.
+function scavengerKit({ head, torso }) {
+  const mask = part(head, "scavengerMask", (loft, oval, slab, pipe) => {
+    pipe(0xa32d21, 0, 0.067, 0.018, 0.377, 0.069);
+    slab(0xe8905e, 0, 0.067, -0.167, 0.071, 0.042, 0.019);
+    slab(iron, 0, 0.067, -0.177, 0.043, 0.019, 0.011);
+    for (const s of sides) {
+      pipe(iron, s * 0.105, -0.073, -0.137, 0.102, 0.068, axial);
+      pipe(
+        s === 1 ? red : steel,
+        s * 0.105,
+        -0.073,
+        -0.169,
+        0.098,
+        0.047,
+        axial,
+      );
+      pipe(coal, s * 0.105, -0.073, -0.195, 0.063, 0.008, axial);
+      for (let j = -1; j <= 1; j++)
+        slab(steel, s * 0.105 + 0.016 * j, -0.073, -0.2, 0.007, 0.037, 0.008);
+    }
+    for (let j = -1; j <= 1; j++)
+      slab(steel, 0, -0.086 + j * 0.017, -0.174, 0.065, 0.007, 0.012);
+  });
+  const lens = part(
+    head,
+    "scavengerLens",
+    (_, oval, slab) => {
+      slab(0xff512c, 0, 0.006, -0.182, 0.171, 0.02, 0.008);
+      slab(0xffd799, 0.051, 0.006, -0.188, 0.022, 0.021, 0.008);
+    },
+    lamps,
+  );
+  const vest = part(torso, "scavengerVest", (_, oval, slab, pipe) => {
+    slab(0x84251f, -0.252, 0.434, 0, 0.227, 0.181, 0.383, 0, 0, 0.26);
+    slab(steel, -0.274, 0.417, 0, 0.253, 0.061, 0.401, 0, 0, 0.26);
+    for (let j = -1; j <= 1; j++)
+      pipe(
+        coal,
+        -0.274 + j * 0.061,
+        0.417 + j * 0.016,
+        -0.199,
+        0.023,
+        0.02,
+        axial,
+      );
+    slab(leather, 0, 0.268, -0.184, 0.098, 0.513, 0.042, 0, 0, 0.733);
+    for (let j = -2; j <= 2; j++)
+      slab(
+        j === 1 ? tan : iron,
+        0.049 * j,
+        0.264 - 0.054 * j,
+        -0.21,
+        0.109,
+        0.063,
+        0.044,
+        0,
+        0,
+        0.733,
+      );
+    slab(0x9d302c, -0.128, 0.109, 0.441, 0.079, 0.173, 0.05);
+    slab(tan, -0.128, 0.106, 0.461, 0.048, 0.048, 0.012, 0, 0, 0.785);
+  });
+  return { parts: [mask, lens, vest], base: true };
+}
+// Match the leg silhouette to the weight and trim of the issued kit.
+const gaiters = {
+  Raider: [1, 0xe26448, 0x7f3026],
+  Rifle: [1, 0xc18456, 0x74372a],
+  Medic: [1, mint, teal],
+  Spotter: [1, signal, peat],
+  Captain: [2, brass, 0xb7301f],
+  Warden: [2, red, 0x4b6070],
+  Gunner: [2, ochre, 0x444443],
+  Bulwark: [2, ivory, blue],
+};
 function equip(a) {
   const k = a.kit;
   if (k.role === a.role) return;
   if (k.active) for (const m of k.active.parts) m.visible = false;
   const heavy = a.role === "Gunner" || a.role === "Warden";
+  if (a.role === "Raider") k.sets.Raider ??= scavengerKit(a);
   if (heavy) k.sets[a.role] ??= heavyKit(a, a.role === "Warden");
   if (a.role === "Medic") k.sets.Medic ??= medicKit(a);
+  if (a.role === "Spotter") k.sets.Spotter ??= spotterKit(a);
+  if (a.role === "Bulwark") k.sets.Bulwark ??= bulwarkKit(a);
   k.active = k.sets[a.role];
   k.role = a.role;
   if (k.active) for (const m of k.active.parts) m.visible = true;
-  k.baseMask.visible = !k.active;
-  k.hood.visible = k.rifle.visible = a.role === "Rifle";
-  k.helmet.visible = k.armor.visible = a.role === "Captain";
+  k.baseMask.visible = !k.active || !!k.active.base;
+
+  const pattern = gaiters[a.role];
+  if (pattern) {
+    const geometry = shape("gaiters" + a.role, shinBody(3, ...pattern));
+    for (const leg of a.legs) leg.shin.geometry = geometry;
+  }
   a.magazine.visible = !heavy;
-  a.muzzle.position.z = heavy ? -1.066 : k.rifle.visible ? -1.098 : -0.86;
+  a.muzzle.position.z = heavy ? -1.066 : a.role === "Rifle" ? -1.098 : -0.86;
 }
 
 export function actor(index, x, z) {
@@ -1039,6 +1931,15 @@ function loadMagazine(a, phase, reload) {
     pack.rotation.y = Math.sin(a.g.rotation.y) * 1.14;
     pack.scale.setScalar(raised);
   }
+  if (a.kit?.active?.shield) {
+    const shield = a.kit.active.shield;
+    support.position
+      .set(0, 0.04, 0.107)
+      .applyQuaternion(shield.quaternion)
+      .add(shield.position)
+      .sub(arms.position)
+      .applyQuaternion(inverse.copy(arms.quaternion).invert());
+  }
   // Receiver follows the right shoulder. Solve both elbows after updating
   // the support hand so it stays on the magazine all the way to the belt.
   for (const { s, upper, lower } of a.sleeves) {
@@ -1063,6 +1964,7 @@ export function pose(a, time, dt, move, duck, aim) {
       kit.lens.scale.y = enraged ? 1.55 : 1;
     }
     if (a.kit.armor.visible || a.role === "Gunner") width *= 1.13;
+    if (a.role === "Bulwark") width *= 1.075;
     if (a.role === "Warden") width *= 1.21;
   }
   const r = a.rollPhase ?? 0,
@@ -1182,6 +2084,12 @@ export function pose(a, time, dt, move, duck, aim) {
     -0.012 + 0.66 * reload + 0.135 * duck - 0.26 * lean,
     "YXZ",
   );
+  if (a.kit?.active?.shield) {
+    braceShield(a, duck);
+    // The primary arm bears the carbine beside the raised shield.
+    arms.position.x += 0.129;
+    if (a.shieldRaised !== false && !fold) arms.rotation.y = -0.143;
+  }
   loadMagazine(a, load, reload);
   for (const { s, thigh, shin, foot } of legs) {
     const t = a.phase + (s === 1 ? Math.PI : 0);
@@ -1502,7 +2410,7 @@ function magazineBody(i, alt, mod, finish) {
 const piping = [0x61c7d8, 0xffc444, 0xadde8e],
   binding = [0x15526a, 0xb5531b, 0x355834];
 const plating = [0x35566d, 0x81422e, 0x53694c];
-function shinBody(i, armour = 0) {
+function shinBody(i, armour = 0, accent = piping[i], paint = plating[i]) {
   return (loft, oval, slab, pipe) => {
     const pants = i === 1 ? 0x444045 : 0x293439;
     loft(pants, 0, 0, 0, [
@@ -1516,9 +2424,8 @@ function shinBody(i, armour = 0) {
     oval(iron, 0, 0, -0.042, 0.151, 0.156, 0.159);
     pipe(leather, 0, -0.344, 0, 0.164, 0.144);
     if (!armour) return;
-    const accent = piping[i];
     if (armour === 1) {
-      pipe(binding[i], 0, -0.238, 0, 0.179, 0.064);
+      pipe(i === 3 ? paint : binding[i], 0, -0.238, 0, 0.179, 0.064);
       pipe(accent, 0, -0.254, 0, 0.182, 0.016);
       slab(tan, 0, -0.223, 0.083, 0.065, 0.036, 0.016);
       return;
@@ -1527,7 +2434,7 @@ function shinBody(i, armour = 0) {
     pipe(web, 0, -0.197, 0, 0.191, 0.079);
     pipe(steel, 0, -0.219, 0, 0.196, 0.022);
     loft(
-      plating[i],
+      paint,
       0,
       -0.003,
       -0.081,
@@ -1542,12 +2449,13 @@ function shinBody(i, armour = 0) {
       0.51,
     );
     slab(iron, 0, -0.008, -0.094, 0.184, 0.182, 0.096);
-    slab(plating[i], 0, -0.008, -0.124, 0.146, 0.149, 0.057);
+    slab(paint, 0, -0.008, -0.124, 0.146, 0.149, 0.057);
     slab(accent, 0, 0.032, -0.151, 0.116, 0.021, 0.012);
     for (const side of sides)
       pipe(brass, side * 0.053, -0.043, -0.153, 0.018, 0.01, axial);
   };
 }
+
 function armourBody(i, armour) {
   return (loft, oval, slab, pipe) => {
     const accent = piping[i],
@@ -1991,4 +2899,27 @@ export function dress(
   }
   attach("armourMesh", armour, armourBody);
   attach("packMesh", gear, backpack);
+}
+
+// Keep the display rig facing the same way as the armoury survivors.
+export function enemyDisplayPose(rig, role, time = 0) {
+  rig.role = role;
+  displayPose(rig, time);
+  // Vary the carry angle and sway by the weight of the weapon.
+  const swell = Math.sin(time * 2.62 + rig.i * 1.72);
+  if (role === "Rifle") {
+    rig.arms.position.set(0.292, 0.161 + 0.011 * swell, -0.174);
+    rig.arms.rotation.set(0.452, 0.97, -0.14, "YXZ");
+  } else if (role === "Gunner" || role === "Warden") {
+    rig.arms.position.set(0.319, 0.168 + 0.009 * swell, -0.181);
+    rig.arms.rotation.set(0.276, 0.941, -0.1, "YXZ");
+  } else if (role === "Medic" || role === "Spotter") {
+    rig.arms.position.set(0.288, 0.174 + 0.01 * swell, -0.145);
+    rig.arms.rotation.set(-0.208, 1.016, -0.107, "YXZ");
+  } else if (role === "Bulwark") {
+    braceShield(rig, 0, true);
+    rig.arms.position.set(0.296, 0.171 + 0.008 * swell, -0.104);
+    rig.arms.rotation.set(0.913, -0.391, 0.07, "YXZ");
+  } else return;
+  loadMagazine(rig, 0, 0);
 }

@@ -1,4 +1,3 @@
-import { workbench } from "./workbench.js";
 import { buildKit, kit } from "./battle.mjs";
 import {
   progress,
@@ -136,7 +135,7 @@ function options(slot, i, level) {
   return ["weapon", "mod"].includes(slot) ? items[slot][i] : items[slot];
 }
 
-export function createArmoury(renderer, profile, cards, back) {
+export function createArmoury(studio, profile, cards, back) {
   let bench,
     selected = 0,
     slot = "weapon",
@@ -153,6 +152,7 @@ export function createArmoury(renderer, profile, cards, back) {
       '"><span>' +
       kit[i].name +
       "<small></small></span>";
+    b.dataset.hero = i;
     b.onclick = () => choose(i);
     $("crew").append(b);
     return b;
@@ -309,7 +309,7 @@ export function createArmoury(renderer, profile, cards, back) {
       return !layer.hidden;
     },
     open(i, category = "weapon", item) {
-      bench ||= workbench(renderer);
+      bench ||= studio();
       layer.hidden = false;
       slot = category;
       choose(i);

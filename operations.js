@@ -1,0 +1,574 @@
+import * as T from "three";
+import { actor, enemyDisplayPose } from "./actors.js";
+import {
+  kit,
+  buildKit,
+  orders,
+  enemyIntel,
+  liveIntel,
+  coordinating,
+  shieldRaised,
+} from "./battle.mjs";
+import { loadouts, setLane, setOrder, switchPlan } from "./progress.mjs";
+import {
+  regions,
+  regionOf,
+  regionStatus,
+  missions,
+  route,
+} from "./campaign.mjs";
+import { paintAtlas } from "./atlas.js";
+
+const $ = (id) => document.getElementById(id);
+const files = {
+  Raider: [
+    "Raider",
+    "Line infantry",
+    "Fires a single shot at a fixed position.",
+    "Duck as the warning ring fills or move out of the line of fire.",
+  ],
+  Rifle: [
+    "Sniper",
+    "Long rifle",
+    "A long wind-up ends in a high-damage shot. Your squad takes cover when targeted.",
+    "Line up a headshot during the wind-up to interrupt the shot.",
+  ],
+  Gunner: [
+    "Gunner",
+    "Suppressive fire",
+    "Fires three rounds at the same position. Each blocked round chips your cover.",
+    "Roll clear of the burst or stay down until all three rounds have landed.",
+  ],
+  Captain: [
+    "Captain",
+    "Cover breaker",
+    "Each blocked shot takes 48 points off a barrier. Fresh cover can withstand only three.",
+    "Pin the Captain or dodge sideways to preserve the barrier.",
+  ],
+  Medic: [
+    "Medic",
+    "Field support",
+    "Treats a wounded ally. A green line shows who will recover health.",
+    "Pin the Medic during the 1.5s treatment to interrupt it.",
+  ],
+  Warden: [
+    "Warden",
+    "Armoured commander",
+    "40% less body damage. Fires five-round bursts below half health.",
+    "Aim at the visor. Roll clear when health crosses the notch.",
+  ],
+  Bulwark: [
+    "Bulwark",
+    "Shield infantry",
+    "The shield cuts body damage by 60% and drops while aiming.",
+    "Shoot the head or wait for the shield to drop.",
+  ],
+  Spotter: [
+    "Spotter",
+    "Fire control",
+    "The yellow goggles signal a 20% cut to allies’ aim time.",
+    "Pin the Spotter to slow new attacks. Existing shots keep their timing.",
+  ],
+};
+const orderInfo = {
+  auto: ["Balanced", "Choose targets by threat, range and health."],
+  medic: ["Support", "Prioritise enemy medics and spotters."],
+  heavy: ["Heavies", "Hunt captains, wardens, gunners and bulwarks."],
+  assist: ["Assist", "Help your shooter focus fire. Balanced on full Auto."],
+};
+const tabs = { regions: "Regions", orders: "Squad", intel: "Enemy intel" };
+const lanes = ["Left", "Centre", "Right"],
+  planNames = ["Alpha", "Bravo", "Charlie"];
+const emblems = ["station", "docks", "north"];
+const siteEmblems = ["station", "yard", "docks", "north", "forge", "coast"];
+function portraits(renderer) {
+  const scene = new T.Scene(),
+    cam = new T.PerspectiveCamera(28, 1, 0.02, 10);
+  const r = actor(3, 0, 0),
+    key = new T.DirectionalLight(0xffdda6, 3.2),
+    rim = new T.DirectionalLight(0x66e8ff, 3.8);
+  key.position.set(3, 4, -3);
+  rim.position.set(-3, 2, 2);
+  scene.add(r.g, new T.HemisphereLight(0xe4f2ff, 0x887466, 1.83), key, rim);
+  cam.position.set(-0.55, 1.68, -1.42);
+  cam.lookAt(0, 1.6, 0);
+  const size = renderer.getSize(new T.Vector2()),
+    pr = renderer.getPixelRatio(),
+    images = {};
+  renderer.setPixelRatio(1);
+  renderer.setSize(120, 120, false);
+  for (const role of Object.keys(files)) {
+    enemyDisplayPose(r, role, 0);
+    renderer.render(scene, cam);
+    images[role] = renderer.domElement.toDataURL();
+  }
+  renderer.setPixelRatio(pr);
+  renderer.setSize(size.x, size.y, false);
+  return images;
+}
+
+export function createOps({
+  renderer,
+  studio,
+  cards,
+  svg,
+  starsHTML,
+  profile,
+  stars,
+  finish,
+}) {
+  const root = $("ops"),
+    body = $("briefBody"),
+    foot = $("briefFoot"),
+    bar = $("opsTabs");
+  let seen = false,
+    tab,
+    site = 0,
+    hard = false,
+    selected = 0,
+    wave = 1,
+    opponent = 0,
+    live = null,
+    images,
+    angle = -0.25,
+    drag = null,
+    t = 0;
+  function btn(parent, html, fn, active, id) {
+    const b = document.createElement("button");
+    if (id) b.id = id;
+    b.innerHTML = html;
+    if (active != null) b.setAttribute("aria-pressed", String(active));
+    b.onclick = fn;
+    parent.append(b);
+    return b;
+  }
+  const heading = (over, title) =>
+    '<small class="over">' + over + "</small><h2>" + title + "</h2>";
+  const row = (id, label) => {
+    const e = document.createElement("div");
+    e.id = id;
+    e.className = "optRow";
+    e.setAttribute("role", "group");
+    e.setAttribute("aria-label", label);
+    body.append(e);
+    return e;
+  };
+  const stats = (values) =>
+    '<div class="numbers">' +
+    values
+      .map(
+        ([key, value]) =>
+          "<div><small>" + key + "</small><b>" + value + "</b></div>",
+      )
+      .join("") +
+    "</div>";
+  function exit(what = "back") {
+    root.hidden = true;
+    drag = null;
+    finish({ what, site, hard, selected, live });
+  }
+  $("opsBack").innerHTML = svg("back") + "<span>Back</span>";
+  $("opsBack").onclick = () => exit();
+  $("opsMode").onclick = () => {
+    if (live) return;
+    hard = !hard;
+    refresh();
+  };
+  $("spin").innerHTML = svg("turn") + "Turn";
+  $("spin").onclick = () => {
+    angle += Math.PI;
+  };
+  function openTab(key) {
+    if (live && key !== "intel") return;
+    tab = key;
+    if (tab === "intel" && !live) {
+      wave = 1;
+      opponent = 0;
+    }
+    $("brief").scrollTop = 0;
+    refresh();
+  }
+  function pickMission(i) {
+    site = i;
+    wave = 1;
+    opponent = 0;
+    refresh();
+  }
+  function drawMap() {
+    if (!seen) {
+      paintAtlas($("atlas"));
+      seen = true;
+    }
+    const rIndex = regionOf(site),
+      region = regions[rIndex],
+      scores = hard ? profile.hardStars : stars;
+    const flags = $("flags");
+    flags.replaceChildren();
+    regions.forEach((r, i) => {
+      const a = regionStatus(r, scores);
+      const b = btn(
+        flags,
+        svg(emblems[i]) +
+          "<span>" +
+          r.name +
+          "<small>" +
+          a.title +
+          " · " +
+          a.total +
+          "/6</small></span>",
+        () =>
+          pickMission(
+            i === rIndex
+              ? site
+              : (r.sites.find((k) => !scores[k]) ?? r.sites[0]),
+          ),
+        i === rIndex,
+      );
+      b.dataset.region = i;
+    });
+    const a = regionStatus(region, scores);
+    body.innerHTML =
+      heading(
+        "Region 0" + (rIndex + 1) + "  /  03  ·  " + a.title,
+        region.name,
+      ) +
+      '<p class="story">' +
+      region.story +
+      "</p>";
+    const sites = row("sites", "Select mission");
+    for (const i of region.sites) {
+      const m = missions[i];
+      const b = btn(
+        sites,
+        svg(siteEmblems[i]) +
+          "<span><small>0" +
+          (route.indexOf(i) + 1) +
+          "  /  " +
+          m.level +
+          "</small>" +
+          m.name +
+          '</span><span class="rating">' +
+          starsHTML(scores[i]) +
+          "</span>",
+        () => pickMission(i),
+        site === i,
+      );
+      b.dataset.mission = i;
+    }
+    body.insertAdjacentHTML(
+      "beforeend",
+      '<p class="note">' + missions[site].tip + "</p>",
+    );
+    btn(foot, svg("intel") + "Intel", () => openTab("intel"), null, "mapIntel");
+    btn(
+      foot,
+      "Select mission " + svg("go"),
+      () => exit(),
+      null,
+      "pickSite",
+    ).className = "primary";
+  }
+  function drawSquad() {
+    const builds = loadouts(profile),
+      b = builds[selected],
+      k = buildKit(selected, b);
+    studio().formation(builds, selected);
+    const strip = $("lineup");
+    strip.replaceChildren();
+    for (let n = 0; n < 3; n++) {
+      const i = builds.findIndex((m) => m.lane === n);
+      const el = btn(
+        strip,
+        '<img alt="" src="' +
+          cards[i].querySelector("img").src +
+          '"><span>' +
+          kit[i].name +
+          "<small>" +
+          orderInfo[builds[i].order][0] +
+          "</small></span>",
+        () => {
+          selected = i;
+          refresh();
+        },
+        i === selected,
+      );
+      el.dataset.hero = i;
+    }
+    $("legend").innerHTML =
+      "<small>Formation &nbsp; / &nbsp; " +
+      planNames[profile.active] +
+      "</small>";
+    body.innerHTML =
+      heading(k.role + " · Level " + k.level, k.name) +
+      '<span class="subhead">' +
+      k.weapon +
+      " &nbsp; / &nbsp; " +
+      k.ability +
+      "</span>";
+    body.insertAdjacentHTML(
+      "beforeend",
+      stats([
+        ["Health", k.hp],
+        ["Damage", +k.damage.toFixed(2)],
+        ["Rounds", k.mag],
+        ["Reload", k.load + "s"],
+      ]) +
+        "<h3>Squad plan <span>" +
+        (profile.stored ? "Auto-saved" : "Session only") +
+        "</span></h3>",
+    );
+    const plans = row("plans", "Squad plan");
+    planNames.forEach(
+      (name, i) =>
+        (btn(
+          plans,
+          name,
+          () => {
+            switchPlan(profile, i);
+            refresh();
+          },
+          i === profile.active,
+        ).title = "Switch saved equipment, formation and orders"),
+    );
+    body.insertAdjacentHTML(
+      "beforeend",
+      "<h3>Starting position <span>Centre draws fire</span></h3>",
+    );
+    const positions = row("positions", "Starting position");
+    lanes.forEach((name, i) =>
+      btn(
+        positions,
+        name,
+        () => {
+          setLane(profile, selected, i);
+          refresh();
+        },
+        i === b.lane,
+      ),
+    );
+    body.insertAdjacentHTML("beforeend", "<h3>Auto targeting</h3>");
+    const priority = row("priority", "Auto targeting");
+    orders.forEach(
+      (key) =>
+        (btn(
+          priority,
+          orderInfo[key][0],
+          () => {
+            setOrder(profile, selected, key);
+            refresh();
+          },
+          key === b.order,
+        ).dataset.order = key),
+    );
+    body.insertAdjacentHTML(
+      "beforeend",
+      '<p class="note">' + orderInfo[b.order][1] + "</p>",
+    );
+    btn(foot, svg("armoury") + "Armoury", () => exit("gear"), null, "planGear");
+    btn(
+      foot,
+      "Done " + svg("check"),
+      () => exit(),
+      null,
+      "planDone",
+    ).className = "primary";
+  }
+  function intel() {
+    images ??= portraits(renderer);
+    const lineup = enemyIntel(site, wave, hard),
+      enemy = lineup[opponent];
+    const [name, type, behavior, counter] = files[enemy.role];
+    studio().enemy(enemy.role);
+    const active = wave === live?.wave ? live.foes[opponent] : null;
+    const action = !active
+      ? type
+      : !active.hp
+        ? "Down"
+        : active.pinned
+          ? "Pinned"
+          : active.aid
+            ? "Healing"
+            : active.mark
+              ? "Aiming at " + kit[active.mark.target.i].name
+              : shieldRaised(active)
+                ? "Shield raised"
+                : coordinating(active)
+                  ? "Directing fire"
+                  : active.enraged
+                    ? "Fury"
+                    : "Holding position";
+    $("legend").innerHTML = "<small>" + action + "</small><b>" + name + "</b>";
+    body.innerHTML = heading(
+      (hard ? "Hard" : "Normal") + "  /  Enemy intel",
+      missions[site].name,
+    );
+    const waves = row("waves", "Choose enemy wave");
+    for (let j = 1; j <= 3; j++)
+      btn(
+        waves,
+        "Wave 0" + j,
+        () => {
+          wave = j;
+          opponent = 0;
+          refresh();
+        },
+        wave === j,
+      );
+    const targets = row("hostiles", "Enemy firing line");
+    lineup.forEach(({ role }, i) => {
+      const b = btn(
+        targets,
+        '<img src="' +
+          images[role] +
+          '" alt=""><span>' +
+          files[role][0] +
+          "</span>",
+        () => {
+          opponent = i;
+          angle = -0.25;
+          refresh();
+        },
+        i === opponent,
+      );
+      b.dataset.enemy = role;
+      b.setAttribute(
+        "aria-label",
+        "Position " + (i + 1) + ", " + files[role][0],
+      );
+    });
+    const hp = active ? active.hp + " / " + enemy.hp : enemy.hp;
+    const buff =
+      !active && lineup.some((f, i) => f.role === "Spotter" && i !== opponent);
+    const attack = active ? liveIntel(live, active) : enemy;
+    body.insertAdjacentHTML(
+      "beforeend",
+      stats([
+        ["Health", hp],
+        [
+          "Damage",
+          attack.rounds > 1
+            ? attack.damage + " × " + attack.rounds
+            : attack.damage,
+        ],
+        [active ? "Aim" : "Base aim", +attack.wind.toFixed(2) + "s"],
+        ["Cover hit", attack.cover],
+      ]) +
+        "<h3>" +
+        name +
+        " <span>" +
+        action +
+        "</span></h3><p>" +
+        behavior +
+        '</p><p class="note">' +
+        counter +
+        "</p>" +
+        (buff
+          ? '<small class="buff">An active Spotter cuts aim time by 20%.</small>'
+          : ""),
+    );
+    if (!live) btn(foot, svg("orders") + "Squad", () => openTab("orders"));
+    btn(
+      foot,
+      (live ? "Return to fight" : "Done") + " " + svg("check"),
+      () => exit(),
+      null,
+      "intelDone",
+    ).className = "primary";
+  }
+  function refresh() {
+    const isMap = tab === "regions";
+    root.dataset.page = tab;
+    $("chart").hidden = !isMap;
+    $("display").hidden = isMap;
+    $("spin").hidden = tab !== "intel";
+    $("lineup").hidden = tab !== "orders";
+    $("opsMode").innerHTML = svg("difficulty") + (hard ? "Hard" : "Normal");
+    $("opsMode").disabled = !!live;
+    $("opsMode").setAttribute("aria-pressed", String(hard));
+    bar.replaceChildren();
+    for (const [key, name] of Object.entries(tabs)) {
+      if (live && key !== "intel") continue;
+      btn(bar, svg(key) + name, () => openTab(key), tab === key).dataset.tab =
+        key;
+    }
+    body.scrollTop = 0;
+    foot.replaceChildren();
+    if (isMap) drawMap();
+    else if (tab === "orders") drawSquad();
+    else intel();
+    fit();
+  }
+  function fit() {
+    if (!root.hidden && tab !== "regions")
+      studio().fit($("displayBox").getBoundingClientRect());
+  }
+  const pad = $("displayBox");
+  pad.onpointerdown = (e) => {
+    if (tab === "intel") {
+      drag = { id: e.pointerId, x: e.clientX, angle };
+      pad.setPointerCapture(e.pointerId);
+    } else {
+      const bounds = pad.getBoundingClientRect();
+      const lane = Math.min(
+        2,
+        Math.max(0, Math.floor(((e.clientX - bounds.left) / bounds.width) * 3)),
+      );
+      selected = loadouts(profile).findIndex((m) => m.lane === lane);
+      refresh();
+    }
+  };
+  pad.onpointermove = (e) => {
+    if (drag?.id === e.pointerId)
+      angle = drag.angle + (e.clientX - drag.x) * 0.014;
+  };
+  pad.onlostpointercapture = () => (drag = null);
+  return {
+    get active() {
+      return !root.hidden;
+    },
+    open(key, mission, difficulty, hero = 0, battle = null) {
+      site = mission;
+      hard = difficulty;
+      live = battle;
+      selected = hero;
+      wave = live?.wave ?? 1;
+      angle = -0.25;
+      opponent = live?.lock?.hp ? live.foes.indexOf(live.lock) : 0;
+      root.hidden = false;
+      openTab(key);
+      $("opsBack").focus({ preventScroll: true });
+    },
+    fit,
+    draw(dt, reduced) {
+      if (tab !== "regions") {
+        if (!reduced) t += dt;
+        studio().draw(angle, t);
+      }
+    },
+    key(k) {
+      if (k === "escape") return exit();
+      const page = { i: "intel", g: "orders", m: "regions" }[k];
+      if (page) return page === tab ? exit() : openTab(page);
+      if (tab === "orders" && /^[123]$/.test(k)) {
+        selected = +k - 1;
+        refresh();
+      }
+      if (tab === "intel" && /^[1234]$/.test(k)) {
+        opponent = +k - 1;
+        refresh();
+      }
+      if (k === "arrowleft" || k === "arrowright") {
+        const d = k === "arrowleft" ? -1 : 1;
+        if (tab === "regions")
+          pickMission(
+            route[(route.indexOf(site) + d + route.length) % route.length],
+          );
+        if (tab === "intel") angle += d * 0.35;
+        if (tab === "orders") {
+          selected = (selected + d + 3) % 3;
+          refresh();
+        }
+      }
+    },
+  };
+}

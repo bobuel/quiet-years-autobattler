@@ -1,7 +1,7 @@
 import * as T from "three";
-import { actor, dress, displayPose } from "./actors.js";
+import { actor, dress, displayPose, enemyDisplayPose } from "./actors.js";
 
-// Build only on the first visit. Reuse one renderer, one camera and three rigs.
+// Build only on the first visit. Reuse one renderer, one camera and a roster of rigs.
 export function workbench(renderer) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(31, 1, 0.05, 70);
@@ -21,7 +21,11 @@ export function workbench(renderer) {
     paint = new T.MeshLambertMaterial();
   const block = new T.BoxGeometry(),
     drum = new T.CylinderGeometry(1, 1, 1, 72);
-  const batches = new Map();
+  const room = new Map(),
+    podium = new Map(),
+    turning = new T.Group();
+  scene.add(turning);
+  let batches = room;
   function piece(color, x, y, z, w, h, d, geo = block, mat = paint, angle = 0) {
     if (!batches.has(mat)) batches.set(mat, new Map());
     const parts = batches.get(mat);
@@ -110,6 +114,7 @@ export function workbench(renderer) {
       );
     piece(0xffbe57, s * 1.86, 0.84, 1.34, 0.31, 0.075, 0.068, block, flat);
   }
+  batches = podium;
   for (const [radius, y, height, color] of [
     [0.91, -0.1, 0.064, 0x10181c],
     [0.892, -0.063, 0.029, 0x414349],
@@ -134,15 +139,19 @@ export function workbench(renderer) {
       angle,
     );
   }
-  for (const [mat, group] of batches)
-    for (const [geo, parts] of group) {
-      const m = new T.InstancedMesh(geo, mat, parts.length);
-      parts.forEach(([matrix, color], i) => {
-        m.setMatrixAt(i, matrix);
-        m.setColorAt(i, new T.Color(color));
-      });
-      scene.add(m);
-    }
+  for (const [items, parent] of [
+    [room, scene],
+    [podium, turning],
+  ])
+    for (const [mat, group] of items)
+      for (const [geo, parts] of group) {
+        const m = new T.InstancedMesh(geo, mat, parts.length);
+        parts.forEach(([matrix, color], i) => {
+          m.setMatrixAt(i, matrix);
+          m.setColorAt(i, new T.Color(color));
+        });
+        parent.add(m);
+      }
   const cv = document.createElement("canvas");
   cv.width = cv.height = 128;
   const ctx = cv.getContext("2d"),
@@ -188,28 +197,88 @@ export function workbench(renderer) {
   contact.position.y = 0.009;
   scene.add(contact);
   const rigs = [0, 1, 2].map((i) => actor(i, 0, 0));
-  let rig = rigs[0];
-  scene.add(rig.g);
+  let rig = rigs[0],
+    opponent,
+    role,
+    group = false;
+  const discs = [0, 1, 2].map((i) => {
+    const obj = new T.Group(),
+      paint = new T.MeshBasicMaterial({ color: 0x89999b });
+    for (const [r, y, height, material] of [
+      [0.65, -0.049, 0.098, new T.MeshLambertMaterial({ color: 0x162127 })],
+      [0.64, 0.008, 0.017, paint],
+      [0.61, 0.024, 0.022, new T.MeshLambertMaterial({ color: 0x1d2b34 })],
+    ]) {
+      const m = new T.Mesh(drum, material);
+      m.scale.set(r, height, r);
+      m.position.y = y;
+      obj.add(m);
+    }
+    const s = contact.clone();
+    s.position.y = 0.037;
+    obj.add(s);
+    obj.position.x = (1 - i) * 1.18;
+    obj.scale.set(0.87, 1, 0.87);
+    scene.add(obj);
+    return { obj, paint };
+  });
+  function solo(model) {
+    group = false;
+    turning.visible = true;
+    for (const d of discs) d.obj.visible = false;
+    scene.remove(...rigs.map((r) => r.g), rig.g);
+    rig = model;
+    scene.add(rig.g);
+    rig.p.set(0, 0, 0);
+    contact.visible = true;
+  }
   return {
     show(i, params) {
-      if (rig !== rigs[i]) {
-        scene.remove(rig.g);
-        rig = rigs[i];
-        scene.add(rig.g);
-      }
+      solo(rigs[i]);
       dress(rig, params);
+    },
+    enemy(type) {
+      opponent ??= actor(3, 0, 0);
+      role = type;
+      solo(opponent);
+    },
+    formation(builds, selected) {
+      group = true;
+      turning.visible = false;
+      if (opponent) scene.remove(opponent.g);
+      contact.visible = false;
+      for (const [i, r] of rigs.entries()) {
+        const b = builds[i],
+          d = discs[b.lane];
+        d.obj.visible = true;
+        d.obj.position.z = i === selected ? -0.25 : 0.15;
+        d.paint.color.setHex(i === selected ? 0xffbc47 : 0x568194);
+        dress(r, b);
+        scene.add(r.g);
+        r.p.set(d.obj.position.x, 0.034, d.obj.position.z);
+        r.g.rotation.set(0, (b.lane - 1) * 0.18 - 0.15, 0);
+      }
     },
     fit(box) {
       const w = box.width,
         h = box.height;
       if (!w || !h) return;
-      camera.position.set(0, 1.31, -4.35 * Math.max(1, (0.74 * h) / w));
-      camera.lookAt(0, 0.915, 0);
+      const width = group ? 1.63 : 0.74;
+      camera.position.set(
+        0,
+        group ? 1.57 : 1.31,
+        -(group ? 4.67 : 4.35) * Math.max(1, (width * h) / w),
+      );
+      camera.lookAt(0, group ? 0.875 : 0.915, 0);
       camera.setViewOffset(w, h, -box.left, -box.top, innerWidth, innerHeight);
     },
     draw(angle, time) {
-      rig.g.rotation.set(0, angle, 0);
-      displayPose(rig, time);
+      if (group) rigs.forEach((r, i) => displayPose(r, time + i * 0.92));
+      else {
+        rig.g.rotation.set(0, angle, 0);
+        if (rig === opponent) enemyDisplayPose(rig, role, time);
+        else displayPose(rig, time);
+      }
       renderer.render(scene, camera);
     },
   };

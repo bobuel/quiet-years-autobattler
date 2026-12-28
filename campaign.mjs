@@ -31,7 +31,53 @@ export const missions = [
     level: "Finale",
     tip: "Focus on one Warden at a time.",
   },
+  {
+    name: "Whitecliff Battery",
+    short: "Whitecliff",
+    level: "Coastal assault",
+    tip: "Silence the Spotter to slow incoming fire.",
+  },
 ];
+
+// Keep mission IDs stable for saves even when the campaign route changes.
+export const regions = [
+  {
+    name: "The Lowlands",
+    sites: [0, 1],
+    story: "Clear the service road and reclaim the rail line through Ashford.",
+  },
+  {
+    name: "Channel Coast",
+    sites: [2, 5],
+    story:
+      "Break through the docks and retake the gun battery above the Channel.",
+  },
+  {
+    name: "Iron North",
+    sites: [3, 4],
+    story: "Secure the radar station before the final push into the foundry.",
+  },
+];
+export const route = regions.flatMap((r) => r.sites);
+export const regionOf = (i) => regions.findIndex((r) => r.sites.includes(i));
+export const nextSite = (i) => route[route.indexOf(i) + 1];
+export function regionStatus(region, stars) {
+  const counts = region.sites.map((i) => stars[i] || 0),
+    total = counts[0] + counts[1],
+    wins = counts.filter(Boolean).length;
+  return {
+    total,
+    wins,
+    title:
+      total === 6
+        ? "Mastered"
+        : wins === 2
+          ? "Secured"
+          : wins === 1
+            ? "In progress"
+            : "Uncleared",
+  };
+}
 
 export const supplies = [
   { name: "Hot rounds", detail: "+20% squad damage", icon: "fire" },

@@ -2294,3 +2294,865 @@ body.precision #scene {
     padding-top: 0.72em;
   }
 }
+
+/* The campaign bar leaves the centre of the firing line clear. */
+#missions button {
+  font-size: 1.05em;
+  gap: 0.65em;
+  padding: 0.75em 1.16em;
+  min-height: 44px;
+}
+#missions button > svg {
+  display: block;
+  width: 1.55em;
+}
+#missions #regionsBtn {
+  color: var(--g);
+  border-color: #ffca668c;
+}
+#recon {
+  width: 100%;
+  margin-top: 1em;
+  color: var(--g);
+}
+@media (max-width: 940px) {
+  #missions button {
+    font-size: 1em;
+    padding: 0.65em 0.7em;
+    gap: 0.4em;
+  }
+}
+@media (max-width: 750px) {
+  #missions button {
+    padding: 0.5em 0.1em;
+  }
+  #missions button > svg {
+    width: 1.32em;
+  }
+}
+@media (max-width: 610px) {
+  #missions {
+    gap: 4px;
+  }
+  #missions button {
+    font-size: clamp(11px, 3vw, 15px);
+  }
+  #brand div {
+    font-size: clamp(15px, 4.58vw, 23px);
+  }
+  #brand small {
+    font-size: clamp(9px, 2.4vw, 12px);
+  }
+}
+@media (max-width: 750px) and (max-height: 470px) {
+  #missions button {
+    font-size: 12px;
+  }
+  #missions {
+    width: min(65%, 396px);
+  }
+}
+@media (max-width: 360px) {
+  #missions button > svg {
+    display: none;
+  }
+  #brand svg {
+    display: none;
+  }
+}
+
+/* Regional command screen. Squads and dossiers share the armoury renderer. */
+#ops {
+  --space: clamp(12px, min(2.2vw, 3.25vh), 42px);
+  --op: clamp(14px, min(1.37vw, 2.4vh), 23px);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(42%, 780px);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: max(env(safe-area-inset-top), var(--space))
+    max(env(safe-area-inset-right), var(--space))
+    max(env(safe-area-inset-bottom), var(--space))
+    max(env(safe-area-inset-left), var(--space));
+  gap: var(--space);
+  font-size: var(--op);
+  background:
+    linear-gradient(90deg, #0616262b, transparent 35%, #061524e6 71%),
+    linear-gradient(#04121fca, transparent 31% 70%, #030a14c9);
+}
+#ops[data-page="regions"] {
+  background: radial-gradient(
+    ellipse at 23% 22%,
+    #243e48,
+    #09151f 67%,
+    #040b13
+  );
+}
+.opsbar {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.6em;
+}
+#opsBack {
+  justify-self: start;
+}
+#opsMode {
+  justify-self: end;
+}
+#opsMode[aria-pressed="true"] {
+  border-color: #ff9974;
+  color: #ff9974;
+}
+#opsTabs {
+  display: flex;
+  gap: 0.5em;
+}
+.opsbar button,
+#briefFoot button,
+#spin {
+  min-height: max(44px, 3em);
+  padding: 0.62em 1em;
+}
+#opsTabs button {
+  min-width: 9.1em;
+}
+#ops button[aria-pressed="true"]:not(#opsMode),
+#ops button:not(:disabled):hover:not(.primary) {
+  color: var(--g);
+  border-color: var(--g);
+  background: linear-gradient(135deg, #483a25, #1a2226);
+  box-shadow:
+    inset 0 -2px var(--g),
+    0 3px 12px #0004;
+}
+#chart,
+#display {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+#display {
+  display: flex;
+  flex-direction: column;
+}
+#chart {
+  border: 1px solid #97b6b963;
+  border-radius: 0.6em;
+  box-shadow: 0 9px 33px #0006;
+  background: #133145;
+  overflow: hidden;
+}
+#atlas,
+#flags {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#flags {
+  box-shadow: inset 0 0 4em #020d1cc4;
+}
+#flags button {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 1.12em;
+  background: linear-gradient(145deg, #142c39, #06111bed);
+  border-color: #bdd2d670;
+  box-shadow: 0 5px 13px #02080ec2;
+  padding: 0.68em 0.9em;
+  gap: 0.75em;
+  text-align: left;
+  white-space: nowrap;
+}
+#flags button[data-region="0"] {
+  top: 65%;
+  left: 26.6%;
+}
+#flags button[data-region="1"] {
+  top: 76%;
+  left: 69.6%;
+}
+#flags button[data-region="2"] {
+  top: 28%;
+  left: 44.3%;
+}
+#flags button svg {
+  width: 1.63em;
+  height: 1.63em;
+}
+#flags button small {
+  display: block;
+  font-size: 0.7em;
+  letter-spacing: 0.09em;
+  color: #d4e5eb;
+  margin-top: 0.4em;
+}
+#flags button[aria-pressed="true"] small {
+  color: var(--g);
+}
+#displayBox {
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+}
+#legend {
+  position: absolute;
+  top: 2%;
+  left: 2%;
+  text-transform: uppercase;
+  pointer-events: none;
+  text-shadow: 0 2px 6px #030910;
+}
+#legend small,
+.over {
+  display: block;
+  font-size: 0.87em;
+  color: var(--g);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+#legend b {
+  display: block;
+  font-size: clamp(28px, 3.8vw, 74px);
+  margin-top: 0.14em;
+}
+#spin {
+  position: absolute;
+  bottom: 2%;
+  left: 1%;
+  border-radius: 2em;
+}
+#ops[data-page="orders"] #displayBox {
+  cursor: pointer;
+}
+#lineup {
+  display: flex;
+  gap: 0.62em;
+  width: 100%;
+  justify-content: center;
+}
+#lineup button {
+  flex: 1;
+  max-width: 12.5em;
+  text-align: left;
+  padding: 0;
+  overflow: hidden;
+  justify-content: start;
+  gap: 0.65em;
+  height: 4.6em;
+}
+#lineup img {
+  height: 100%;
+  width: 36%;
+  object-fit: cover;
+  background: linear-gradient(120deg, #546f7d, #1b2f3c);
+}
+#lineup span {
+  font-size: 1.15em;
+}
+#lineup small {
+  display: block;
+  font-size: 0.7em;
+  color: #bcd4df;
+  margin-top: 0.36em;
+}
+#brief {
+  min-height: 0;
+  min-width: 0;
+  align-self: center;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.65em;
+  background: linear-gradient(155deg, #1a303efb, #091520fc 84%);
+  box-shadow: 0 9px 36px #02081299;
+  border: var(--line);
+  padding: 1.38em 1.5em 1.2em;
+}
+#briefBody {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c6a263 #192f3a;
+  display: flex;
+  flex-direction: column;
+  gap: 0.83em;
+  padding: 2px;
+}
+#briefBody > * {
+  flex-shrink: 0;
+}
+#brief button {
+  touch-action: pan-y;
+}
+#brief h2,
+#brief h3,
+#brief p {
+  margin: 0;
+}
+#brief h2 {
+  text-transform: uppercase;
+  font-size: 2.22em;
+  letter-spacing: 0.01em;
+  margin-top: -0.2em;
+}
+#brief h3 {
+  display: flex;
+  text-transform: uppercase;
+  font-size: 1em;
+  letter-spacing: 0.06em;
+  color: #ecf4f6;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+#brief h3 span,
+#brief .subhead {
+  font-size: 0.87em;
+  letter-spacing: 0.04em;
+  color: #abc5d4;
+  text-transform: uppercase;
+}
+#brief .subhead {
+  font-size: 1em;
+  color: #cfdfe5;
+  margin-top: -0.55em;
+}
+#brief p {
+  font-size: 1.05em;
+  line-height: 1.32;
+  color: #d0dfe6;
+  text-wrap: pretty;
+}
+#brief .note {
+  color: #ffdf9c;
+  background: #f1bf5110;
+  border-left: 0.2em solid #f7c665;
+  padding: 0.54em 0.8em;
+}
+#brief .buff {
+  font-size: 0.9em;
+  color: #b8dbe9;
+}
+#brief .optRow,
+#briefFoot,
+.numbers {
+  display: flex;
+  gap: 0.46em;
+}
+#brief .optRow button,
+#briefFoot button {
+  flex: 1;
+  min-width: 0;
+}
+#brief .optRow button {
+  font-size: 0.96em;
+  min-height: max(44px, 2.75em);
+  padding: 0.5em 0.28em;
+  letter-spacing: 0.027em;
+}
+#briefFoot {
+  justify-content: space-between;
+  padding-top: 1em;
+  margin-top: 1em;
+  border-top: 1px solid #ffffff29;
+}
+#briefFoot .primary {
+  flex: 1.6;
+}
+#brief #sites {
+  flex-direction: column;
+  gap: 0.71em;
+  margin: 0.47em 0;
+}
+#brief #sites button {
+  gap: 0.82em;
+  min-height: 4.63em;
+  font-size: 1.16em;
+  padding: 0.82em 0.91em;
+  text-align: left;
+}
+#sites button > svg {
+  width: 1.78em;
+  height: 1.78em;
+}
+#sites button > span:first-of-type {
+  flex: 1;
+}
+#sites button small {
+  display: block;
+  font-size: 0.65em;
+  color: #b5c9d3;
+  margin-bottom: 0.4em;
+  letter-spacing: 0.085em;
+}
+#sites .rating {
+  margin: 0;
+  gap: 0.1em;
+}
+#sites .rating svg {
+  height: 0.89em;
+  width: 0.89em;
+}
+.numbers {
+  padding: 0.7em 0;
+  border-block: 1px solid #b4cede38;
+}
+.numbers div {
+  flex: 1;
+  text-align: center;
+  border-right: 1px solid #b4cede38;
+}
+.numbers div:last-child {
+  border: none;
+}
+.numbers small {
+  color: #bcd0dc;
+  font-size: 0.76em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.numbers b {
+  display: block;
+  font-size: 1.26em;
+  margin-top: 0.25em;
+}
+#brief #hostiles button {
+  flex-direction: column;
+  gap: 0.33em;
+  padding: 0 0 0.5em;
+  overflow: hidden;
+}
+#hostiles img {
+  height: 3.72em;
+  width: 100%;
+  object-fit: contain;
+  background: linear-gradient(120deg, #5a4440cc, #141b25);
+}
+#hostiles span {
+  font-size: 0.91em;
+}
+@media (max-width: 1100px), (max-height: 700px) {
+  #ops {
+    --space: 14px;
+    grid-template-columns: minmax(0, 1fr) 46%;
+  }
+  #brief {
+    padding: 1em;
+  }
+  #briefBody {
+    gap: 0.63em;
+  }
+  #brief h2 {
+    font-size: 1.92em;
+  }
+  #briefFoot {
+    margin-top: 0.72em;
+    padding-top: 0.73em;
+  }
+  #brief #sites button {
+    font-size: 1.1em;
+    padding: 0.6em;
+  }
+  #opsTabs button {
+    min-width: 7em;
+  }
+  #flags button {
+    font-size: 1em;
+    padding: 0.6em 0.7em;
+  }
+}
+@media (orientation: portrait) {
+  #ops {
+    --space: clamp(8px, 1.45vh, 16px);
+    --op: clamp(14px, 2.16vw, 18px);
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: linear-gradient(#03121de3, transparent 20% 39%, #08131c 60%);
+  }
+  .opsbar {
+    gap: 4px;
+  }
+  #brief {
+    align-self: end;
+    max-height: 57vh;
+    padding: 0.8em;
+  }
+  #brief h2 {
+    font-size: 1.75em;
+  }
+  #brief h3 {
+    font-size: 0.98em;
+  }
+  #briefBody {
+    gap: 0.49em;
+  }
+  #brief p {
+    font-size: 1em;
+  }
+  #brief .over {
+    font-size: 0.78em;
+  }
+  #brief .numbers {
+    padding: 0.6em 0;
+  }
+  #brief #sites button {
+    min-height: 4em;
+  }
+  #briefFoot {
+    margin-top: 0.64em;
+    padding-top: 0.62em;
+  }
+  #ops[data-page="orders"] #legend {
+    display: none;
+  }
+  #lineup {
+    gap: 0.36em;
+  }
+  #lineup button {
+    gap: 0.32em;
+    height: 3.48em;
+  }
+  #lineup span {
+    font-size: 0.98em;
+  }
+  #flags button {
+    font-size: clamp(11px, 3vw, 16px);
+  }
+  #legend b {
+    font-size: 1.7em;
+  }
+  #legend small {
+    font-size: 0.72em;
+  }
+  #spin {
+    font-size: 0.85em;
+  }
+}
+@media (max-width: 740px) {
+  .opsbar {
+    gap: 0.32em;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  #opsTabs {
+    justify-content: center;
+    gap: 0.3em;
+  }
+  #opsTabs button {
+    flex: 1;
+    min-width: 0;
+    max-width: 11em;
+    font-size: 0.96em;
+    padding: 0.54em 0.25em;
+    letter-spacing: 0.02em;
+  }
+  #opsBack {
+    padding: 0;
+  }
+  #opsBack span {
+    display: none;
+  }
+  #opsMode {
+    padding: 0.6em;
+    font-size: 0.9em;
+  }
+}
+@media (max-width: 520px) {
+  #opsTabs button {
+    font-size: clamp(11px, 3.35vw, 15px);
+    white-space: nowrap;
+  }
+  #opsTabs button svg,
+  #opsMode svg {
+    display: none;
+  }
+  #opsMode {
+    font-size: 12px;
+  }
+  #flags button {
+    gap: 0.42em;
+  }
+  #brief .optRow button {
+    font-size: 0.94em;
+  }
+  #hostiles img {
+    height: 3.25em;
+  }
+}
+@media (max-width: 380px) {
+  #flags button svg {
+    display: none;
+  }
+  #lineup img {
+    display: none;
+  }
+  #lineup button {
+    justify-content: center;
+    text-align: center;
+  }
+  #ops {
+    --space: 7px;
+    --op: 13px;
+  }
+}
+@media (orientation: portrait) and (max-height: 790px) {
+  #brief {
+    max-height: 60vh;
+  }
+  #briefBody {
+    gap: 0.35em;
+  }
+  #brief .numbers {
+    padding: 0.45em 0;
+  }
+  #brief .optRow button {
+    min-height: 40px;
+  }
+  #briefFoot {
+    margin-top: 0.46em;
+    padding-top: 0.46em;
+  }
+  #legend small {
+    display: none;
+  }
+  #brief .note {
+    padding: 0.4em 0.7em;
+  }
+  #hostiles img {
+    height: 2.8em;
+  }
+  #brief h2 {
+    font-size: 1.5em;
+  }
+  #ops[data-page="orders"] .over {
+    display: none;
+  }
+  #brief .subhead {
+    margin-top: -0.1em;
+    font-size: 0.86em;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  #ops {
+    --space: 8px;
+    --op: 13px;
+    gap: 7px;
+    grid-template-columns: minmax(0, 1fr) 49%;
+  }
+  #brief {
+    padding: 0.57em 0.76em;
+  }
+  #briefBody {
+    gap: 0.38em;
+  }
+  .opsbar button,
+  #briefFoot button,
+  #spin {
+    padding: 0.5em 0.6em;
+  }
+  #briefFoot {
+    padding-top: 0.46em;
+    margin-top: 0.46em;
+  }
+  #brief .optRow button {
+    min-height: 37px;
+    font-size: 0.95em;
+  }
+  #brief #sites {
+    margin: 0;
+    gap: 0.36em;
+  }
+  #brief #sites button {
+    min-height: 3.6em;
+    padding: 0.44em 0.68em;
+  }
+  #brief h2 {
+    font-size: 1.52em;
+  }
+  #brief .numbers {
+    padding: 0.4em 0;
+  }
+  .numbers b {
+    font-size: 1em;
+  }
+  #brief .over {
+    font-size: 0.78em;
+  }
+  #brief p {
+    font-size: 1em;
+    line-height: 1.18;
+  }
+  #brief .note {
+    padding: 0.33em 0.54em;
+  }
+  #hostiles img {
+    height: 2.78em;
+  }
+  #brief #hostiles button {
+    padding-bottom: 0.22em;
+  }
+  #brief .subhead {
+    margin-top: -0.23em;
+    font-size: 0.92em;
+  }
+  #flags button {
+    font-size: 12px;
+  }
+  #legend b {
+    font-size: 1.6em;
+  }
+  #legend small {
+    font-size: 0.76em;
+  }
+  #ops[data-page="orders"] #legend {
+    display: none;
+  }
+  #lineup {
+    gap: 4px;
+  }
+  #lineup button {
+    gap: 0.25em;
+    height: 3.42em;
+  }
+  #lineup span {
+    font-size: 1em;
+  }
+}
+@media (orientation: landscape) and (max-height: 445px) {
+  #brief .over,
+  #brief .story,
+  #ops[data-page="orders"] .numbers,
+  #ops[data-page="orders"] .subhead,
+  #ops[data-page="intel"] h3 {
+    display: none;
+  }
+  #brief h2 {
+    margin: 0;
+  }
+  #brief #hostiles img {
+    display: none;
+  }
+  #brief #hostiles button {
+    padding-bottom: 0;
+  }
+  #flags button {
+    font-size: 11px;
+  }
+  #brief .optRow button {
+    min-height: 35px;
+  }
+  #briefFoot {
+    border: 0;
+    margin-top: 0.3em;
+    padding: 0;
+  }
+}
+@media (orientation: landscape) and (max-width: 630px) {
+  #flags button svg,
+  #lineup img,
+  #legend small {
+    display: none;
+  }
+  #lineup button {
+    justify-content: center;
+    text-align: center;
+  }
+  #ops {
+    --op: 12px;
+  }
+}
+@media (min-width: 1001px) and (min-height: 571px) and (orientation: landscape) {
+  #brief {
+    padding: 1.04em 1.25em;
+  }
+  #briefBody {
+    gap: 0.58em;
+  }
+  #briefFoot {
+    margin-top: 0.71em;
+    padding-top: 0.68em;
+  }
+  #brief p {
+    font-size: 1em;
+  }
+  #brief .numbers {
+    padding: 0.56em 0;
+  }
+}
+@media (min-width: 1001px) and (max-height: 755px) and (orientation: landscape) {
+  #briefBody {
+    gap: 0.51em;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 910px) {
+  #brief .note {
+    padding: 0.4em 0.6em;
+  }
+  #brief p {
+    line-height: 1.2;
+  }
+  #briefFoot {
+    margin-top: 0.5em;
+    padding-top: 0.48em;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  #briefBody {
+    gap: 0.31em;
+  }
+  #brief {
+    padding: 0.57em;
+  }
+  #brief h3 {
+    font-size: 0.91em;
+  }
+  #brief .numbers {
+    padding: 0.3em 0;
+  }
+  #brief .buff {
+    font-size: 0.8em;
+  }
+  #brief #hostiles img {
+    height: 2.54em;
+  }
+  #brief #hostiles button {
+    padding-bottom: 0.3em;
+  }
+}
+@media (orientation: landscape) and (max-height: 352px) {
+  #briefBody {
+    gap: 3px;
+  }
+  #brief {
+    padding: 0.46em 0.67em;
+  }
+  #brief h2 {
+    font-size: 1.36em;
+  }
+  #brief .numbers {
+    padding: 0.24em 0;
+  }
+  #brief .note {
+    padding: 0.24em 0.4em;
+  }
+  #brief .buff {
+    display: none;
+  }
+  #briefFoot button {
+    min-height: 36px;
+  }
+  #ops {
+    --space: 6px;
+    gap: 5px;
+  }
+  #ops[data-page="orders"] #brief h2 {
+    font-size: 1.18em;
+  }
+  #brief h3 {
+    font-size: 0.91em;
+  }
+}

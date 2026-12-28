@@ -12,7 +12,24 @@ const advance = n => {for(let i=0;i<n;i++)tick()}
 async function inspect(){
  await document.fonts.ready
  if (state !== "ready") {
-   if (["armoury","loadout","pack","skills"].includes(state)){
+   if(["regions","orders","whitecliff","spotter","bulwark","exposed","phone-map","phone-squad","phone-intel","incombat"].includes(state)){
+     if(state==="orders"||state==="phone-squad"){
+       Object.assign(profile.members.arthur,{lane:1,order:"heavy",weapon:1,armour:2,xp:550})
+       Object.assign(profile.members.rosie,{lane:0,order:"medic",gear:2,xp:550})
+       Object.assign(profile.members.nathan,{lane:2,order:"assist",gear:2,xp:550})
+     }
+     reset(5)
+     if(["regions","phone-map"].includes(state))openOps("regions")
+     else if(["orders","phone-squad"].includes(state))openOps("orders",0)
+     else if(["spotter","bulwark","phone-intel"].includes(state)){
+       openOps("intel")
+       if(state!=="spotter")$("hostiles").children[2].click()
+     }else{
+       start();advance(40);select(game.heroes[1]);keys[" "]=true;advance(40)
+       if(state==="exposed")advance(57)
+       if(state==="incombat")openOps("intel")
+     }
+   }else if (["armoury","loadout","pack","skills"].includes(state)){
      if(state==="armoury"){
        inspectKit(0,"weapon",1)
      }else{
@@ -112,5 +129,5 @@ const html = bundle({
 });
 fs.writeFileSync("review/replay.html", html);
 console.log(
-  "Open review/replay.html. Choose #armoury, #debrief, #pack, #northfell, #cinder, #squad or a frame listed in review/README.md.",
+  "Open review/replay.html. Choose #regions, #orders, #whitecliff, #spotter, #bulwark or a frame listed in review/README.md.",
 );
