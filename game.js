@@ -120,6 +120,7 @@ function portraits() {
   });
 }
 const cards = portraits();
+let extraScale = 1;
 let w,
   h,
   aspect,
@@ -131,11 +132,12 @@ function resize() {
   aspect = w / h;
   const dpr = Math.min(devicePixelRatio, 2);
   R.setPixelRatio(
-    Math.min(
-      devicePixelRatio,
-      low ? 1 : 1.8,
-      Math.sqrt((low ? 650000 : 2130000) / (w * h)),
-    ),
+    extraScale *
+      Math.min(
+        devicePixelRatio,
+        low ? 1 : 1.8,
+        Math.sqrt((low ? 650000 : 2130000) / (w * h)),
+      ),
   );
   R.shadowMap.enabled = !low;
   R.setSize(w, h, false);
@@ -145,8 +147,9 @@ function resize() {
   cam.aspect = aspect;
   camera(1, true);
 }
-function quality(useLow) {
+function quality(useLow, scale = 1) {
   low = useLow;
+  extraScale = scale;
   slow = fast = 0;
   resize();
 }
@@ -168,8 +171,13 @@ function track(delta) {
     slow = Math.max(0, slow - delta);
     fast = delta < 0.022 ? fast + delta : 0;
   }
-  if (!low && slow > 2) quality(true);
-  if (low && fast > 12) quality(false);
+  // Cut shadows and scenery first. Only lower the 3D buffer further after
+  // sustained misses on Low. The controls and projected warnings stay sharp.
+  if (slow > 2) {
+    if (!low) quality(true);
+    else if (extraScale === 1) quality(true, 0.7);
+  }
+  if (low && fast > 12) quality(extraScale < 1);
 }
 const look = V();
 function camera(dt, cut = false) {
@@ -716,13 +724,17 @@ function markers() {
         : b.type === "dodge"
           ? "DODGE"
           : "BLOCK";
-    label(
-      what,
-      clamp(x + (hit && b.id >= 3 ? radius + 13 : 0), 22, w - 22),
-      y - (hit && b.id < 3 ? 32 : 0) - (reduced ? 8 : t * 30),
-      c,
-      size + 3,
-    );
+    // The missed shot can project behind the left thumb after a long strafe.
+    // Keep its confirmation beside the survivor, away from both touch zones.
+    const dodged = b.type === "dodge" && b.id === p?.i;
+    const tx = dodged
+      ? clamp(x, w * 0.23, w * 0.77)
+      : clamp(x + (hit && b.id >= 3 ? radius + 13 : 0), 22, w - 22);
+    const ty = dodged
+      ? Math.min(h * 0.59, y - 32)
+      : y - (hit && b.id < 3 ? 32 : 0);
+    if (dodged || (x >= 0 && x <= w))
+      label(what, tx, ty - (reduced ? 8 : t * 30), c, size + 3, dodged);
     ctx.globalAlpha = 1;
   }
   if (game.shield > 0)
