@@ -953,3 +953,380 @@ body.precision #scene {
     right: calc(var(--pad) + 58px);
   }
 }
+
+/* Mission picker. Each tab changes the physical stage behind it. */
+#missions {
+  display: flex;
+  gap: var(--gap);
+  align-items: stretch;
+}
+#missions button {
+  width: auto;
+  height: auto;
+  border-radius: 0.38em;
+  white-space: nowrap;
+  gap: 0.78em;
+  padding: 0.66em 1.1em;
+  min-height: 3.7em;
+  border-color: #b1c9d34a;
+  background: linear-gradient(155deg, #1c2d39e5, #08141ef2);
+  color: #dae6ec;
+  text-align: left;
+}
+#missions button > svg {
+  width: 1.88em;
+  height: 1.88em;
+  stroke-width: 1.65;
+}
+#missions b,
+#missions strong {
+  font-size: 1.08em;
+  letter-spacing: 0.035em;
+}
+#missions button[aria-pressed="true"],
+#missions button:hover {
+  background: linear-gradient(145deg, #493d27e8, #1a2023f5);
+  border-color: var(--g);
+  color: var(--g);
+  box-shadow:
+    inset 0 -2px var(--g),
+    var(--lift);
+}
+#missions strong {
+  display: none;
+}
+.rating,
+#medals {
+  display: flex;
+  gap: 0.23em;
+  margin-top: 0.36em;
+  color: #dbe8ed7d;
+}
+.rating i,
+#medals i {
+  display: flex;
+}
+.rating svg {
+  width: 0.86em;
+  height: 0.86em;
+}
+.earned svg {
+  color: var(--g);
+  fill: currentColor;
+}
+#view {
+  width: 100%;
+  margin-top: 0.62em;
+  background: #192b39;
+  color: #deebef;
+}
+#medals {
+  font-size: 1.55em;
+  margin-top: 0.55em;
+}
+#medals svg {
+  stroke-width: 1.3;
+}
+#drop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  background: linear-gradient(#06121e68, #050d16bc 60%, #06121e80);
+  text-align: center;
+  padding: 12px;
+}
+#drop section {
+  width: min(97%, 40em);
+  margin: auto;
+  color: #fff8e5;
+  text-shadow: 0 2px 8px #04101c;
+}
+#drop h2 {
+  font-size: 2.75em;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  margin: 0.18em 0 0.5em;
+}
+#drop small {
+  color: var(--g);
+  text-transform: uppercase;
+  font-size: 0.95em;
+  letter-spacing: 0.18em;
+}
+#packs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75em;
+}
+#packs button {
+  position: relative;
+  flex-direction: column;
+  padding: 1.6em 0.2em;
+  gap: 0.68em;
+  background: linear-gradient(#203442, #0a1a27 80%);
+  border-top: 2px solid #7b939e;
+}
+#packs button.suggested {
+  background: linear-gradient(#4b402f, #161e24 80%);
+  border-color: var(--g);
+}
+#packs button svg {
+  color: var(--g);
+  width: 2.9em;
+  height: 2.9em;
+  stroke-width: 1.5;
+  margin-bottom: 0.28em;
+}
+#packs button:nth-child(2) svg {
+  color: var(--mint);
+}
+#packs button:nth-child(3) svg {
+  color: #93d3ff;
+}
+#packs b {
+  font-size: 1.47em;
+}
+#packs span {
+  font-size: 0.95em;
+  color: #dbebf0;
+  letter-spacing: 0.025em;
+  text-transform: none;
+}
+#packs kbd {
+  position: absolute;
+  top: 0.6em;
+  left: 0.63em;
+  font: inherit;
+  color: #c1d1db;
+}
+#timer {
+  font-size: 1.12em;
+  letter-spacing: 0.04em;
+}
+#countdown {
+  height: 4px;
+  background: #0008;
+  margin: 1.15em 0 0.9em;
+}
+#countdown i {
+  display: block;
+  transform-origin: left;
+  background: var(--g);
+  height: 100%;
+}
+@media (max-width: 1100px) {
+  #missions button {
+    padding: 0.61em 0.8em;
+    gap: 0.65em;
+  }
+}
+@media (min-width: 751px) and (max-width: 935px) {
+  #missions strong {
+    display: initial;
+  }
+  #missions b {
+    display: none;
+  }
+  #missions button {
+    padding: 0.55em 0.75em;
+  }
+}
+@media (max-width: 750px) {
+  header:has(#missions:not([hidden])) {
+    padding-bottom: 54px;
+  }
+  #missions {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(100%, 470px);
+    transform: translateX(-50%);
+    gap: 5px;
+  }
+  #missions button {
+    min-height: 46px;
+    padding: 0.45em 0;
+    gap: 0.6em;
+    flex: 1;
+  }
+  #missions strong {
+    display: inline;
+  }
+  #missions b {
+    display: none;
+  }
+}
+@media (max-width: 750px) and (max-height: 470px) {
+  header:has(#missions:not([hidden])) {
+    padding: 0;
+  }
+  #missions {
+    width: auto;
+    position: static;
+    transform: none;
+  }
+  #missions button {
+    padding: 0.42em 0.8em;
+  }
+  #missions button > svg {
+    display: none;
+  }
+  #missions .rating {
+    justify-content: center;
+  }
+  #missions strong {
+    font-size: 1em;
+  }
+  header:has(#missions:not([hidden])) #brand div {
+    font-size: 1.4em;
+  }
+  header:has(#missions:not([hidden])) #brand svg {
+    display: none;
+  }
+}
+@media (max-width: 560px) and (max-height: 470px) {
+  header:has(#missions:not([hidden])) #brand {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  #drop {
+    padding: 7px;
+  }
+  #drop section {
+    width: 100%;
+  }
+  #packs {
+    gap: 5px;
+  }
+  #packs button {
+    padding: 1.6em 0.25em 0.9em;
+  }
+  #packs button b {
+    font-size: clamp(13px, 3.92vw, 18px);
+    letter-spacing: 0;
+  }
+  #packs button span {
+    font-size: clamp(12px, 3.5vw, 15px);
+    line-height: 1.22;
+    max-width: 7.5em;
+    min-height: 2.5em;
+    text-wrap: balance;
+  }
+  #packs kbd {
+    font-size: 10px;
+  }
+  #packs svg {
+    margin-top: 0.5em;
+  }
+  #hint {
+    white-space: normal;
+    max-width: 100%;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 385px) {
+  #missions button > svg {
+    display: none;
+  }
+  #missions .rating {
+    justify-content: center;
+  }
+}
+
+/* Thumb controls stay clear of the firing line on shallow screens. */
+@media (min-width: 611px) and (max-height: 460px) {
+  #joy {
+    width: 66px;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: calc(var(--bottom) + var(--card-h) + 13px);
+  }
+  #travels {
+    bottom: calc(var(--bottom) + var(--card-h) + 20px);
+  }
+  main:has(#manual:not([hidden])) #hint {
+    position: absolute;
+    bottom: calc(100% + 0.29em);
+    left: 88px;
+    margin: 0;
+    font-size: 11px;
+  }
+}
+@media (min-width: 480px) and (max-width: 610px) and (max-height: 520px) {
+  :root {
+    --card-h: 44px;
+  }
+  footer {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  footer > div:first-child {
+    flex: 1;
+  }
+  #team button {
+    min-width: 44px;
+    justify-content: center;
+  }
+  #team img {
+    width: 100%;
+    max-width: 52px;
+  }
+  #team span {
+    display: none;
+  }
+  #actions:has(#manual:not([hidden])) {
+    height: 44px;
+  }
+  #actions:has(#manual:not([hidden])) #auto {
+    position: static;
+    font-size: 10px;
+    min-width: 44px;
+    width: 44px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+  }
+  #manual button {
+    width: 44px;
+    height: 44px;
+  }
+  #manual #fire {
+    width: 46px;
+    height: 46px;
+  }
+  #joy {
+    width: 54px;
+    bottom: calc(var(--bottom) + 50px);
+  }
+  #gear,
+  #travels {
+    bottom: calc(var(--bottom) + 50px);
+  }
+  #travels {
+    left: max(70px, calc(env(safe-area-inset-left) + 60px));
+  }
+  #gear {
+    right: max(var(--pad), env(safe-area-inset-right));
+  }
+  main:has(#manual:not([hidden])) #hint {
+    display: none;
+  }
+}
+@media (min-width: 545px) and (max-width: 610px) and (max-height: 520px) {
+  #team button {
+    justify-content: flex-start;
+  }
+  #team img {
+    width: 39%;
+  }
+  #team span {
+    display: block;
+    font-size: 12px;
+  }
+  #team small {
+    font-size: 8px;
+  }
+}

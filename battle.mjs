@@ -54,7 +54,44 @@ export const barriers = [-3.25, 0, 3.25].map((x) => ({
 export const living = (list) => list.filter((a) => a.hp > 0);
 barriers.push({ x: -5.12, z: 1.1 }, { x: 5.12, z: 1.1 });
 export const laneOrder = [3, 0, 1, 2, 4];
-export const height = (f) => (f.role === "Captain" ? 1.09 : 1);
+// Each entry is the wave's base health and four positions from left to right.
+const encounters = [
+  [
+    [160, "Raider", "Raider", "Rifle", "Raider"],
+    [239, "Rifle", "Raider", "Raider", "Rifle"],
+    [318, "Raider", "Rifle", "Captain", "Raider"],
+  ],
+  [
+    [185, "Raider", "Gunner", "Raider", "Rifle"],
+    [255, "Medic", "Raider", "Gunner", "Raider"],
+    [320, "Gunner", "Captain", "Rifle", "Medic"],
+  ],
+  [
+    [230, "Gunner", "Raider", "Medic", "Gunner"],
+    [300, "Rifle", "Gunner", "Raider", "Rifle"],
+    [342, "Medic", "Warden", "Raider", "Gunner"],
+  ],
+];
+// Base damage increases by six each wave for single shots. Burst damage
+// is per round and scales more gently, as every round can hit independently.
+const troops = {
+  Raider: { hp: 1, wind: 1, damage: 12, cover: 19, delay: 1.13 },
+  Rifle: { hp: 0.82, wind: 1.36, damage: 23, cover: 32, delay: 2.35 },
+  Captain: { hp: 1.65, wind: 0.85, damage: 20, cover: 48, delay: 0.85 },
+  Medic: { hp: 0.86, wind: 1, damage: 8, cover: 14, delay: 1.15 },
+  Gunner: {
+    hp: 1.15,
+    wind: 1.1,
+    damage: 10,
+    cover: 13,
+    delay: 1.36,
+    rounds: 3,
+  },
+  Warden: { hp: 2.05, wind: 1.16, damage: 22, cover: 55, delay: 0.9 },
+};
+const barrage = { wind: 0.94, damage: 4, cover: 13, delay: 0.7, rounds: 5 };
+export const height = (f) =>
+  f.role === "Warden" ? 1.14 : f.role === "Captain" ? 1.09 : 1;
 export const center = (f) => (1.29 - 0.77 * f.duck) * height(f);
 export const head = (f) => (1.67 - 0.82 * f.duck) * height(f);
 const clamp = (v, l, h) => Math.max(l, Math.min(h, v));
@@ -67,6 +104,7 @@ function unit(i, x, z, max) {
     start: z,
     max,
     hp: max,
+    power: 1,
     cd: 0,
     skill: 0,
     recoil: 0,
@@ -76,6 +114,8 @@ function unit(i, x, z, max) {
     aim: 0,
     down: 0,
     mark: null,
+    aid: null,
+    enraged: false,
     focus: null,
     ammo: kit[i]?.mag,
     reload: 0,
@@ -116,6 +156,17 @@ export function intercept(shot) {
   if (wall && h.duck >= 0.78 && Math.abs(shot.x - wall.x) < 1.16) return wall;
   return "hit";
 }
+// Only one ring (or scoped warning) is drawn per victim. Show live threats
+// before blocked or dodged shots, even if the safe round arrives first.
+export function warningOrder(a, b) {
+  const x = a.mark,
+    y = b.mark;
+  if (!x || !y) return Number(!!y) - Number(!!x);
+  return (
+    Number(intercept(y) === "hit") - Number(intercept(x) === "hit") ||
+    x.left - y.left
+  );
+}
 const checkpoint = (a) => ({ x: a.x, z: a.z, y: a.i < 3 ? 1.4 : center(a) });
 // Gun handling and sight projection use world units in the enemy firing line.
 export function sight(h, point, zoom = false) {
@@ -133,8 +184,9 @@ export function hitZone(f, x, y) {
   return null;
 }
 export class Battle {
-  constructor(send = () => {}) {
+  constructor(send = () => {}, mission = 0) {
     this.send = send;
+    this.mission = mission;
     this.heroes = kit.map((k, i) =>
       unit(i, barriers[i].x, barriers[i].z + 0.8, k.hp),
     );
@@ -167,16 +219,11 @@ export class Battle {
   }
   deploy() {
     this.elapsed = 0;
+    const [health, ...roles] = encounters[this.mission][this.wave - 1];
     this.foes.forEach((f, j) => {
-      const role = [
-        ["Raider", "Raider", "Rifle", "Raider"],
-        ["Rifle", "Raider", "Raider", "Rifle"],
-        ["Raider", "Rifle", "Captain", "Raider"],
-      ][this.wave - 1][j];
-      const max =
-        [160, 239, 318][this.wave - 1] *
-        (role === "Captain" ? 1.65 : role === "Rifle" ? 0.82 : 1);
-      Object.assign(f, unit(f.i, f.home, f.start, Math.round(max)), {
+      const role = roles[j];
+      const max = Math.round(health * troops[role].hp);
+      Object.assign(f, unit(f.i, f.home, f.start, max), {
         role,
         cd: [1.55, 0.55, 2.12, 1.04][j],
         turn: 0,
@@ -253,23 +300,19 @@ export class Battle {
     if (check !== "hit") {
       this.stats.blocks++;
       const wall = this.walls[barriers.indexOf(check)];
-      wall.hp = Math.max(
-        0,
-        wall.hp -
-          (s.source?.role === "Captain"
-            ? 48
-            : s.source?.role === "Rifle"
-              ? 32
-              : 19),
-      );
+      const chip = s.cover ?? troops[s.source?.role]?.cover ?? 19;
+      wall.hp = Math.max(0, wall.hp - chip);
       this.send("block", s, check);
       if (!wall.hp) this.send("breakCover", wall);
       return;
     }
-    const amount = Math.min(
-      h.hp,
-      Math.round(s.damage * (h.i < 3 && this.shield > 0 ? 0.2 : 1)),
-    );
+    const defence =
+      h.i < 3 && this.shield > 0
+        ? 0.2
+        : h.role === "Warden" && !s.head
+          ? 0.6
+          : 1;
+    const amount = Math.min(h.hp, Math.round(s.damage * defence));
     h.hp -= amount;
     h.hit = 0.26;
     this.send("impact", s, amount);
@@ -277,20 +320,26 @@ export class Battle {
       this.stats.hits++;
       if (s.head) this.stats.heads++;
     }
+    if (h.role === "Warden" && h.hp && h.hp <= h.max / 2 && !h.enraged) {
+      h.enraged = true;
+      this.send("rage", h);
+    }
     if (h.hp && h.i >= 3 && !h.resolve && !s.volley && !h.pinned) {
       // Concentrated hits interrupt a wind-up and force the shooter below the parapet.
       h.stress += s.head ? 55 : Math.min(amount, 22);
-      if (h.stress >= (h.role === "Captain" ? 88 : 50)) {
+      const threshold =
+        h.role === "Warden" ? 98 : h.role === "Captain" ? 88 : 50;
+      if (h.stress >= threshold) {
         h.pinned = 1.13;
         h.resolve = 4.5;
         h.stress = 0;
-        h.mark = null;
+        h.mark = h.aid = null;
         h.cd = 1.58;
         this.send("pin", h);
       }
     }
     if (h.hp) return;
-    h.mark = null;
+    h.mark = h.aid = null;
     if (h.i >= 3) this.kills++;
     else if (h === this.player) this.select(living(this.heroes)[0] || null);
     this.send("fall", h);
@@ -434,6 +483,7 @@ export class Battle {
         const firepower = (f) =>
           (f.pinned || f.duck > 0.55 ? -200 : 0) +
           (f.mark ? 22 : 0) +
+          (f.aid ? 18 : 0) +
           (f.role === "Rifle" ? 19 : f.role === "Captain" ? 10 : 0) +
           (f.hp < 48 ? 22 : 0) -
           Math.abs(f.x - h.x) * 5 +
@@ -500,7 +550,11 @@ export class Battle {
     if (burst) {
       h.volley = 0;
       for (const f of living(this.foes))
-        this.shoot(h, { ...checkpoint(f), target: f, volley: true }, 32);
+        this.shoot(
+          h,
+          { ...checkpoint(f), target: f, volley: true },
+          Math.round(32 * h.power),
+        );
     } else if (!h.cd) {
       h.ammo--;
       h.fired++;
@@ -530,7 +584,11 @@ export class Battle {
       const head = zone === "head",
         flank = Math.abs(h.x) > 4.65 && h.z < 3.12;
       const damage = Math.round(
-        k.damage * (head ? 2 : 1) * (flank ? 1.25 : 1) * (manual ? 1.1 : 1),
+        k.damage *
+          h.power *
+          (head ? 2 : 1) *
+          (flank ? 1.25 : 1) *
+          (manual ? 1.1 : 1),
       );
       this.shoot(
         h,
@@ -558,6 +616,18 @@ export class Battle {
       f.speed = 0;
       return;
     }
+    if (f.aid) {
+      const { target } = f.aid;
+      if (target.hp && (f.aid.left -= dt) > 0) return;
+      if (target.hp) {
+        const gain = Math.min(target.max - target.hp, 68);
+        target.hp += gain;
+        this.send("enemyHeal", target, gain);
+      }
+      f.aid = f.focus = null;
+      f.cd = 0.55;
+      return;
+    }
     if (f.mark && !f.mark.target.hp) {
       f.mark = null;
       f.cd = 0.3;
@@ -566,16 +636,15 @@ export class Battle {
       f.mark.left -= dt;
       f.aim = Math.min(1, f.aim + dt * 6);
       if (f.mark.left > 0) return;
-      this.shoot(
-        f,
-        f.mark,
-        (f.role === "Rifle" ? 23 : f.role === "Captain" ? 20 : 12) +
-          this.wave * 6,
-      );
+      const m = f.mark;
+      this.shoot(f, m, m.damage);
+      if (--m.rounds > 0) {
+        // Keep one aim point and one warning through the entire burst.
+        m.left = 10 * step;
+        return;
+      }
       f.mark = null;
-      f.cd =
-        (f.role === "Rifle" ? 2.35 : f.role === "Captain" ? 0.85 : 1.13) +
-        this.random() * 0.38;
+      f.cd = m.delay + this.random() * 0.38;
       return;
     }
     f.aim = Math.max(0, f.aim - dt * 2);
@@ -588,19 +657,36 @@ export class Battle {
       3;
     f.speed = (f.x - old) / (dt * 2);
     if (f.cd > 0) return;
+    if (f.role === "Medic" && !f.skill) {
+      const wounded = living(this.foes)
+        .filter((a) => a !== f && a.max - a.hp >= 32)
+        .sort((a, b) => b.max - b.hp - (a.max - a.hp))[0];
+      if (wounded) {
+        f.aid = { target: wounded, duration: 1.5, left: 1.5 };
+        f.focus = wounded;
+        f.skill = 5.5;
+        f.aim = f.speed = 0;
+        return;
+      }
+    }
     const choices = living(this.heroes);
     const target = !f.turn && f.i === 4 ? this.heroes[1] : null;
     const h = target?.hp
       ? target
       : choices[Math.floor(this.random() * choices.length)];
-    const duration =
-      f.role === "Rifle" ? 1.36 : f.role === "Captain" ? 0.85 : 1;
+    // Snapshot the attack so crossing the Warden's threshold never changes
+    // a warning or the damage of a round already in flight.
+    const spec = f.enraged ? barrage : troops[f.role];
     f.mark = {
       ...checkpoint(h),
       target: h,
-      duration,
-      left: duration,
-      guard: f.role === "Rifle" || this.random() < 0.27,
+      duration: spec.wind,
+      left: spec.wind,
+      damage: spec.damage + this.wave * (spec.rounds ? 2 : 6),
+      rounds: spec.rounds ?? 1,
+      cover: spec.cover,
+      delay: spec.delay,
+      guard: f.role === "Rifle" || f.role === "Warden" || this.random() < 0.27,
     };
     f.focus = f.mark;
     f.turn++;

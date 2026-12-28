@@ -1,3 +1,15 @@
+import {
+  missions,
+  supplies,
+  decisionTime,
+  offer,
+  equip,
+  records,
+  save,
+  score,
+} from "./campaign.mjs";
+import { buildDistrict } from "./districts.js";
+import { squadFrame } from "./framing.mjs";
 import * as T from "three";
 import { createGunFX } from "./gunfx.js";
 import { actor, pose } from "./actors.js";
@@ -6,11 +18,13 @@ import { buildCover } from "./cover.js";
 import {
   Battle,
   center,
+  height,
   sight,
   hitZone,
   barriers,
   behind,
   intercept,
+  warningOrder,
   danger,
   kit,
   living,
@@ -25,13 +39,37 @@ const R = new T.WebGLRenderer({ canvas: C, alpha: true, antialias: true }),
 const V = (...args) => new T.Vector3(...args),
   cam = new T.PerspectiveCamera(46, 1, 0.07, 175);
 const clamp = T.MathUtils.clamp;
-const weather = buildArena(S, R);
+// Construct scenery on first visit only. The cast, cover and effects are shared.
+const maps = [],
+  stars = records();
+let backdrop,
+  weather,
+  pack = null;
+function locationScene(index) {
+  if (!maps[index]) {
+    const stage = new T.Scene();
+    const update = index
+      ? buildDistrict(stage, R, index)
+      : buildArena(stage, R);
+    maps[index] = { stage, update };
+  }
+  const { stage, update } = maps[index];
+  if (backdrop === stage) return;
+  if (backdrop) S.remove(backdrop);
+  S.add(stage);
+  backdrop = stage;
+  S.background = stage.background;
+  S.fog = stage.fog;
+  weather = update;
+}
+locationScene(0);
 const updateCover = buildCover(S, barriers),
   fx = createGunFX(S);
 let game = new Battle(event),
   anim = 0,
   paused = false,
   muted = true,
+  closeView = false,
   zoom = false,
   aimCursor = null,
   trigger = null,
@@ -74,6 +112,13 @@ for (const rig of rigs) {
   S.add(rig.g, rig.shadow);
 }
 const icons = {
+  star: "M12 2l3 6.5 7 .8-5.3 4.9 1.5 7L12 17.5l-6.2 3.7 1.5-7L2 9.3l7-.8Z",
+  station:
+    "M3 21h13M5 21V4a1 1 0 011-1h7a1 1 0 011 1v17M5 11h9m0 2h2q1 0 1 1v3a2 2 0 004 0V8l-3-3m.5 1V9l2.5 2",
+  yard: "M6 17l-3 5m15-5 3 5M5 20h14M7 3h10a3 3 0 013 3v8a3 3 0 01-3 3H7a3 3 0 01-3-3V6a3 3 0 013-3M4 10h16M12 3v7m-4 3.5h.7m6.6 0h.7",
+  docks:
+    "M12 2v16m-8-7 8-3 8 3-2.2 6M6.2 17 4 11m3-1V5h10v5M2 19q2 3 5 0 2.5 3 5 0 2.5 3 5 0 3 3 5 0",
+
   roll: "M13 5l-7 7 7 7M20 5l-7 7 7 7",
   zoom: "M4 12a8 8 0 1 1 16 0a8 8 0 1 1-16 0M12 1v7m0 8v7M1 12h7m8 0h7 M12 12h.01",
   reload: "M20 10a8 8 0 1 0-1 6M20 4v6h-6 M10 16V9l2-2 2 2v7z",
@@ -137,6 +182,108 @@ function portraits() {
   });
 }
 const cards = portraits();
+function starsHTML(n) {
+  return [1, 2, 3]
+    .map(
+      (i) =>
+        '<i class="' + (i <= n ? "earned" : "") + '">' + svg("star") + "</i>",
+    )
+    .join("");
+}
+const locations = missions.map((m, i) => {
+  const button = document.createElement("button");
+  button.innerHTML =
+    svg(["station", "yard", "docks"][i]) +
+    "<span><b>" +
+    m.name +
+    "</b><strong>" +
+    m.short +
+    '</strong><span class="rating"></span></span>';
+  button.onclick = () => {
+    if (!paused && game.mode === "ready" && i !== game.mission)
+      reset(i, game.player?.i);
+  };
+  $("missions").append(button);
+  return button;
+});
+function campaignHeader() {
+  const ready = game.mode === "ready";
+  $("missions").hidden = !ready;
+  $("wave").hidden = ready;
+  $("kicker").textContent = ready
+    ? "Campaign   ·   " + stars.reduce((a, b) => a + b, 0) + " / 9 stars"
+    : "The Quiet Years";
+  $("location").textContent = ready
+    ? "The Quiet Years"
+    : missions[game.mission].name;
+  if (!ready) return;
+  locations.forEach((button, i) => {
+    button.setAttribute("aria-pressed", String(i === game.mission));
+    button.setAttribute(
+      "aria-label",
+      missions[i].name +
+        ", " +
+        missions[i].level +
+        ", " +
+        stars[i] +
+        " of 3 stars",
+    );
+    button.querySelector(".rating").innerHTML = starsHTML(stars[i]);
+  });
+}
+const supplyButtons = supplies.map(({ name, detail, icon }, i) => {
+  const button = document.createElement("button");
+  button.innerHTML =
+    svg(icon) +
+    "<b>" +
+    name +
+    "</b><span>" +
+    detail +
+    "</span><kbd>" +
+    (i + 1) +
+    "</kbd>";
+  button.onclick = () => chooseSupply(i);
+  $("packs").append(button);
+  return button;
+});
+function showSupplies() {
+  clear(true);
+  zoom = false;
+  pack = offer(game);
+  $("drop").hidden = false;
+  document.querySelector("main").inert = true;
+  $("cleared").textContent =
+    missions[game.mission].name + "  /  Wave 0" + game.wave + " clear";
+  supplyButtons.forEach((b, i) =>
+    b.classList.toggle("suggested", i === pack.auto),
+  );
+  showTimer();
+}
+function showTimer() {
+  $("countdown").firstChild.style.transform =
+    "scaleX(" + pack.left / decisionTime + ")";
+  const left = Math.ceil(pack.left);
+  if (pack.label !== left) {
+    $("timer").textContent =
+      "Auto picks " + supplies[pack.auto].name + " in " + left + "s";
+    pack.label = left;
+  }
+}
+function chooseSupply(i) {
+  if (paused || !equip(game, pack, i)) return;
+  pack = null;
+  clear(true);
+  $("drop").hidden = true;
+  document.querySelector("main").inert = false;
+  say(supplies[i].name + "  ·  " + supplies[i].detail, 1.45);
+}
+function changeView() {
+  closeView = !closeView;
+  $("view").textContent =
+    "Camera · " + (closeView ? "Shoulder" : "Squad") + "  (V)";
+  if (!paused) say(closeView ? "Shoulder camera" : "Squad camera", 1);
+}
+$("view").onclick = changeView;
 let extraScale = 1;
 let w,
   h,
@@ -200,21 +347,9 @@ const look = V();
 function camera(dt, cut = false) {
   const p = game.player;
   const narrow = aspect < 1;
-  // A consistent right shoulder. Aim selection never rotates the camera.
-  let fov = narrow ? 58 : 45;
-  const s = Math.tan((fov * Math.PI) / 360) * aspect;
-  let distance = Math.max(7.35, 4.28 / s),
-    x = 0,
-    y = 3.05,
-    z = 3.65 + distance,
-    tx = 0,
-    ty = 1.2,
-    tz = -3.6;
-  if (narrow) {
-    y += Math.min(4, (distance - 7) * 0.31);
-    ty = 1.15;
-  }
-  if (p) {
+  let { x, y, z, tx, ty, tz, fov } = squadFrame(game, w, h, reduced);
+  if (p && closeView) {
+    let distance;
     fov = narrow
       ? 58
       : Math.max(
@@ -239,7 +374,7 @@ function camera(dt, cut = false) {
       ty -= 0.88;
     }
   }
-  if (p && zoom && game.lock?.hp && !p.roll) {
+  if (p && zoom && game.mode === "play" && game.lock?.hp && !p.roll) {
     const target = game.lock;
     x = clamp(p.x + 0.46, -5.68, 5.68);
     y = 1.84;
@@ -274,6 +409,8 @@ function say(text, duration = 1.45) {
   until = game.time + duration;
 }
 function event(type, v, n) {
+  if (type === "rage") say("Warden · Five-round bursts", 2.1);
+  if (type === "enemyHeal") type = "heal";
   if (type === "switch") {
     clear();
     zoom = false;
@@ -329,20 +466,26 @@ function select(h) {
     ui();
   }
 }
-function clear() {
+function clear(keepSpace = false) {
   mx = mz = fireQueue = 0;
   stick = null;
   swipe = null;
   trigger = null;
   aimCursor = null;
   hold = {};
-  keys = {};
+  keys = keepSpace && keys[" "] ? { " ": true } : {};
   $("joy").firstChild.style.transform = "";
 }
 function ui() {
   const { mode, player: p, wave } = game,
     manual = !!p && mode !== "ready";
+  if (ui.mode !== mode || ui.mission !== game.mission) {
+    campaignHeader();
+    ui.mode = mode;
+    ui.mission = game.mission;
+  }
   const signature = [
+    game.mission,
     mode,
     p?.i,
     zoom,
@@ -378,7 +521,11 @@ function ui() {
     mode === "ready"
       ? p
         ? kit[p.i].name + " selected · Start in control"
-        : "Choose a survivor or start on Auto"
+        : missions[game.mission].level +
+          "  ·  " +
+          (game.mission
+            ? missions[game.mission].tip
+            : "Pick a survivor or start on Auto")
       : !p
         ? "Tap a portrait to take control"
         : p.roll
@@ -465,29 +612,40 @@ function panel(end = false) {
   clear();
   const won = game.mode === "won";
   $("panel").hidden = false;
+  $("drop").inert = true;
   $("guide").hidden = end;
   $("resume").hidden = end;
   document.querySelector("main").inert = true;
+  const m = missions[game.mission];
+  $("chapter").textContent = "The Quiet Years  /  " + m.name;
   $("title").textContent = end
     ? won
-      ? "Millbrook held"
+      ? "Mission clear"
       : "Squad down"
     : "Field guide";
-  $("result").hidden = !end;
-  $("result").textContent =
-    game.kills +
-    " raiders stopped in " +
-    Math.round(game.time) +
-    " seconds. " +
-    (won
-      ? "The road is clear."
-      : "Try switching to Rosie when the team needs healing.");
+  $("tactics").textContent = [
+    "The captain hits hard enough to break weakened cover. Watch the dashed line and roll clear.",
+    "Hold cover until the gunner finishes all three shots. The mint line shows a medic treating another enemy. Pin the medic to interrupt.",
+    "Pin medics to stop healing. Shoot the Warden’s visor to bypass body armour. At half health he switches to five-round bursts.",
+  ][game.mission];
+  $("result").hidden = $("medals").hidden = !end;
+  $("options").hidden = $("view").hidden = end;
+  const next = won && game.mission < missions.length - 1;
+  $("nextMission").hidden = !next;
   if (end) {
-    const st = game.stats;
-    $("result").textContent +=
-      "\n" +
+    const st = game.stats,
+      alive = living(game.heroes).length;
+    if (won) save(stars, game);
+    $("medals").innerHTML = starsHTML(score(game));
+    $("result").textContent =
+      game.kills +
+      " raiders stopped   ·   " +
+      Math.round(game.time) +
+      "s   ·   " +
+      alive +
+      "/3 alive\n" +
       st.blocks +
-      " blocked  ·  " +
+      " blocked   ·   " +
       st.dodges +
       " dodged" +
       (st.shots
@@ -497,22 +655,42 @@ function panel(end = false) {
           st.shots +
           "   ·   " +
           st.heads +
-          " headshots"
-        : "");
+          (st.heads === 1 ? " headshot" : " headshots")
+        : "") +
+      "\n\n" +
+      (won
+        ? score(game) === 3
+          ? "Perfect run. All three stars earned."
+          : "For three stars, win with everyone alive and land three manual headshots."
+        : m.tip);
+    if (next)
+      $("nextMission").innerHTML =
+        "Next · " + missions[game.mission + 1].short + svg("go");
   }
-  $("restart").textContent = end ? "Play again" : "Restart";
-  $("restart").classList.toggle("primary", end);
+  $("restart").textContent = end ? (next ? "Replay" : "Play again") : "Restart";
+  $("restart").classList.toggle("primary", end && !next);
+  $("nextMission").classList.add("primary");
+  $("panel").scrollTop = 0;
 }
 function resume() {
   paused = false;
   $("panel").hidden = true;
-  document.querySelector("main").inert = false;
+  $("drop").inert = false;
+  document.querySelector("main").inert = !!pack;
   last = performance.now();
   acc = 0;
 }
 $("pause").onclick = $("help").onclick = () => panel();
-$("restart").onclick = () => {
-  game = new Battle(event);
+$("restart").onclick = () => reset(game.mission);
+$("nextMission").onclick = () => reset(game.mission + 1);
+function reset(index, selected) {
+  locationScene(index);
+  game = new Battle(event, index);
+  if (selected != null) game.select(game.heroes[selected]);
+  pack = null;
+  $("drop").hidden = true;
+  ui.mode = null;
+  ui.previous = null;
   fx.reset();
   zoom = false;
   confirmation = headTime = 0;
@@ -523,7 +701,7 @@ $("restart").onclick = () => {
   camera(0, true);
   ui();
   resume();
-};
+}
 $("resume").onclick = resume;
 $("go").onclick = start;
 $("auto").onclick = () => select(null);
@@ -669,9 +847,21 @@ window.onkeydown = (e) => {
     return;
   }
   if (paused) return;
+  if (pack) {
+    if (/^[123]$/.test(k)) chooseSupply(+k - 1);
+    return;
+  }
+  if (game.mode === "ready" && (k === "arrowleft" || k === "arrowright")) {
+    e.preventDefault();
+    return reset(
+      (game.mission + (k === "arrowleft" ? 2 : 1)) % 3,
+      game.player?.i,
+    );
+  }
   if (k === " " && game.mode === "ready") return start();
   if (/^[123]$/.test(k)) select(game.heroes[+k - 1]);
   if (k === "0") select(null);
+  if (k === "v" && !pack) changeView();
   if (k === " " && game.player) fireQueue = 0.22;
   keys[k] = true;
   if (game.player) {
@@ -705,6 +895,8 @@ function position(a, dt) {
   r.pitch = a.pitch;
   r.lean = a.lean;
   r.role = a.role;
+  r.enraged = a.enraged;
+  r.aid = a.aid;
   r.hit = a.hit;
   r.recoil = a.recoil;
   r.p.set(a.x, 0, a.z);
@@ -716,7 +908,7 @@ function position(a, dt) {
         ? Math.PI
         : 0;
   r.g.rotation.set(-drop * 1.42, yaw, drop * 0.28, "YXZ");
-  const size = a.role === "Captain" ? 1.09 : 1;
+  const size = height(a);
   r.g.scale.setScalar(size);
   r.g.visible = r.shadow.visible = drop < 1;
   r.shadow.position.set(a.x, 0.028, a.z);
@@ -825,9 +1017,18 @@ function markers() {
   }
   // Sight line follows the locked point, including after the target moves away.
   const warned = new Set();
-  for (const f of living(game.foes).sort(
-    (a, b) => (a.mark?.left ?? 9) - (b.mark?.left ?? 9),
-  )) {
+  for (const f of living(game.foes).sort(warningOrder)) {
+    if (f.aid?.target.hp && !zoom) {
+      const t = f.aid.target;
+      const [x, y] = project(f.x, 1.54, f.z),
+        [u, v] = project(t.x, center(t), t.z);
+      ctx.setLineDash([4, 5]);
+      line(x, y, u, v, mint, 2.5);
+      ctx.setLineDash([]);
+      ring(x, y, radius, ink, 4);
+      ring(x, y, radius, mint, 2, 1 - f.aid.left / f.aid.duration);
+      glint(u, v, 14, mint);
+    }
     const mark = f.mark;
     if (!mark || !mark.target.hp) continue;
     if (p && p !== mark.target) continue;
@@ -892,26 +1093,42 @@ function markers() {
   }
   for (const f of living(game.foes)) {
     const [x, y] = project(f.x, 1.4, f.z),
-      top = project(f.x, f.role === "Captain" ? 2.2 : 2.03, f.z)[1] - 7;
+      top = project(f.x, 2.04 * height(f), f.z)[1] - 7;
     if (x < 0 || x > w || y < 0 || y > h) continue;
     const marked = f === lock,
       aim = f.mark && (!p || p === f.mark.target);
-    const bar = clamp(w * 0.074, 34, 55),
+    const bar =
+        f.role === "Warden"
+          ? clamp(w * 0.12, 41, 90)
+          : clamp(w * 0.074, 34, 55),
       c = marked ? gold : red;
     const left = clamp(x - bar / 2, 3, w - 3 - bar);
     ctx.fillStyle = ink;
     ctx.fillRect(left - 2, top - 2, bar + 4, 8);
     ctx.fillStyle = c;
     ctx.fillRect(left, top, (bar * f.hp) / f.max, 4);
+    if (f.role === "Warden") {
+      // The central notch marks the transition to five-round bursts.
+      ctx.fillStyle = ink;
+      ctx.fillRect(left + bar / 2 - 1, top - 1, 2, 6);
+    }
     if (aim || f.role !== "Raider" || marked || f.pinned) {
       label(
-        f.pinned
-          ? "PINNED"
-          : (aim ? "!  " : "") +
-              (f.role === "Rifle" ? "SNIPER" : f.role.toUpperCase()),
+        f.aid
+          ? "HEALING"
+          : f.pinned
+            ? "PINNED"
+            : (aim ? "!  " : "") +
+              (f.enraged
+                ? w > 750
+                  ? "WARDEN · FURY"
+                  : "FURY"
+                : f.role === "Rifle"
+                  ? "SNIPER"
+                  : f.role.toUpperCase()),
         x,
         top - size,
-        aim ? "#ff9076" : marked ? gold : white,
+        f.aid ? mint : aim || f.enraged ? "#ff9076" : marked ? gold : white,
         size,
         true,
       );
@@ -976,6 +1193,21 @@ function markers() {
       label(what, tx, ty - (reduced ? 8 : t * 30), c, size + 3, dodged);
     ctx.globalAlpha = 1;
   }
+  if (p && !zoom && !closeView && mode !== "break") {
+    // A small grounded compass arc makes possession readable at squad scale.
+    const [x, y] = project(p.x, 0.03, p.z);
+    const r = clamp(Math.abs(project(p.x + 0.53, 0.03, p.z)[0] - x), 9, 61);
+    for (const [color, width] of [
+      [ink, 4.7],
+      [gold, 2.6],
+    ]) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 0.44, 0, -0.35, Math.PI + 0.35);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
   if (game.shield > 0)
     label(
       "SHIELD   " + Math.ceil(game.shield) + "s",
@@ -986,16 +1218,31 @@ function markers() {
       true,
     );
   const text =
-    mode === "break"
-      ? "WAVE CLEAR   /   NEXT IN " + Math.ceil(game.rest)
-      : game.time < until
-        ? notice.toUpperCase()
+    game.time < until
+      ? notice.toUpperCase()
+      : mode === "break"
+        ? "NEXT WAVE IN " + Math.ceil(game.rest)
         : "";
-  if (text)
-    label(text, w * 0.5, h * (small ? 0.26 : 0.19), white, size + 2, true);
+  if (text && !pack)
+    label(
+      text,
+      w * 0.5,
+      h * (aspect < 1 ? 0.26 : h <= 460 ? 0.184 : 0.165),
+      white,
+      size + 2,
+      true,
+    );
 }
 function tick() {
   if (!reduced) anim += step;
+  if (pack) {
+    pack.left = Math.max(0, pack.left - step);
+    showTimer();
+    if (pack.left <= 0) chooseSupply(pack.auto);
+    // Let the squad reload while deciding. Hold just before the next wave.
+    if (pack && game.rest <= 0.8) return;
+  }
+  const previous = game.mode;
   for (let i = bursts.length - 1; i >= 0; i--)
     if ((bursts[i].age += step) > 0.52) bursts.splice(i, 1);
   confirmation = Math.max(0, confirmation - step);
@@ -1010,6 +1257,7 @@ function tick() {
     zoom,
   });
   if (!fireQueue && hold.scene == null && hold.fire == null) aimCursor = null;
+  if (game.mode === "break" && previous !== "break") showSupplies();
   camera(step);
   fx.update(step, cam, low, reduced);
   if (game.mode === "won" || game.mode === "lost") panel(true);

@@ -12,7 +12,27 @@ const advance = n => {for(let i=0;i<n;i++)tick()}
 async function inspect(){
  await document.fonts.ready
  if (state !== "ready") {
-   if (["battle", "low", "half", "noShadows","fallback","breach"].includes(state)){
+   if (["yard","docks","supplies","medic","boss","rage"].includes(state)){
+     reset(state==="yard" ? 1 : 2)
+     start()
+     if(["yard","docks"].includes(state)){
+       advance(40);select(game.heroes[1]);keys[" "]=true;advance(40)
+     }else if(state==="medic") advance(156)
+     else {
+       for(let i=0;i<5400 && !paused;i++){
+         tick()
+         if(pack) {
+           if(state==="supplies") break
+           chooseSupply(0)
+         }
+         if(game.mode==="play" && game.wave===3){
+           if(state==="boss" && game.elapsed>1.65)break
+           if(state==="rage" && game.foes.some(f=>f.enraged))break
+         }
+       }
+       if(state==="rage")advance(6)
+     }
+   }else if (["battle", "low", "half", "noShadows","fallback","breach"].includes(state)){
      start()
      if(state==="low"||state==="fallback")quality(true,state==="fallback"?.7:1)
      advance(77)
@@ -33,8 +53,9 @@ async function inspect(){
      const dir=state==="roll"?-1:1
      select(game.heroes[state==="roll"?1:2]);start();moveCover(dir)
      advance(state==="roll"?19:60)
-   }else if (["shoulder","reload","mobile"].includes(state)){
-     start();advance(40);select(game.heroes[1])
+   }else if (["squad","shoulder","reload","mobile","left","right"].includes(state)){
+     if(state==="shoulder")closeView=true
+     start();advance(40);select(game.heroes[state==="left"?0:state==="right"?2:1])
      keys[" "]=true
      advance(40)
      if(state==="reload"){
@@ -60,7 +81,7 @@ async function inspect(){
  R.info.autoReset=false
  R.info.reset()
  draw(0)
- console.table({state,seconds:game.time,health:game.heroes[1].hp,headshots:game.stats.heads,calls:R.info.render.calls,triangles:R.info.render.triangles})
+ console.table({state,wave:game.wave,seconds:game.time,health:game.heroes[1].hp,headshots:game.stats.heads,calls:R.info.render.calls,triangles:R.info.render.triangles})
 }
 window.onhashchange=()=>location.reload()
 inspect()
@@ -73,5 +94,5 @@ const html = bundle({
 });
 fs.writeFileSync("review/replay.html", html);
 console.log(
-  "Open review/replay.html. Choose #battle, #shoulder, #headshot, #roll, #reload or a frame listed in review/README.md.",
+  "Open review/replay.html. Choose #squad, #yard, #docks, #medic, #boss, #rage or a frame listed in review/README.md.",
 );

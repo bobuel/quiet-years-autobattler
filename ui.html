@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
-    <title>The Quiet Years · Millbrook Services</title>
+    <title>The Quiet Years · Squad campaign</title>
     <style>
       @font-face{font-family:B;src:url(data:font/woff2;base64,FONTFILE);font-weight:700}
       HUDCSS
@@ -30,9 +30,13 @@
               d="M28 7L19 24H23L15 35H21L13 45H26V51H30V45H43L35 35H41L33 24H37Z M12 18L6 30H9L5 39H14L17 35H11L17 27Z M44 18L39 27L45 35H39L42 39H51L47 30H50Z"
             />
           </svg>
-          <div><small>The Quiet Years</small>Millbrook Services</div>
+          <div>
+            <small id="kicker">The Quiet Years</small
+            ><span id="location">Millbrook Services</span>
+          </div>
         </div>
-        <div id="wave">
+        <div id="missions" role="group" aria-label="Choose a mission"></div>
+        <div id="wave" hidden>
           <div>Wave <em id="count">01</em> / 03</div>
           <div id="bars"><i></i><i></i><i></i></div>
         </div>
@@ -77,6 +81,21 @@
       </footer>
     </main>
     <div
+      id="drop"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="choose"
+    >
+      <section>
+        <small id="cleared"></small>
+        <h2 id="choose">Choose supplies</h2>
+        <div id="packs"></div>
+        <div id="countdown"><i></i></div>
+        <div id="timer"></div>
+      </section>
+    </div>
+    <div
       id="panel"
       hidden
       role="dialog"
@@ -84,7 +103,7 @@
       aria-labelledby="title"
     >
       <article>
-        <small>The Quiet Years &nbsp; / &nbsp; Millbrook</small>
+        <small id="chapter"></small>
         <h1 id="title"></h1>
         <div id="guide">
           <p>
@@ -114,7 +133,14 @@
             heals and Nathan hits every enemy. Switch during a reload to keep
             firing.
           </p>
+          <p id="tactics"></p>
+          <p>
+            Between waves, pick a squad upgrade or leave it to Auto. Earn a star
+            for victory, a second for keeping everyone alive and another for
+            landing three manual headshots in a win.
+          </p>
         </div>
+        <div id="medals" hidden></div>
         <p id="result"></p>
         <div id="options">
           <select aria-label="Graphics" id="quality">
@@ -123,7 +149,11 @@
             <option value="high">Graphics · High</option></select
           ><button id="motion"></button>
         </div>
+        <button id="view" title="Change the takeover camera (V)">
+          Camera · Squad (V)
+        </button>
         <nav>
+          <button id="nextMission" hidden></button>
           <button id="restart">Restart</button
           ><button id="resume" class="primary">Continue</button>
         </nav>
