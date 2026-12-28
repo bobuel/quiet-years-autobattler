@@ -1,10 +1,30 @@
-# Squad camera and campaign playtest · v0.3
+# The Quiet Years · v1.0 playtest
 
 [Play the game](https://bobuel.github.io/quiet-years-autobattler/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
 
-When Rosie took over in the previous build, the tighter camera could crop Arthur and Nathan. Compare the same instant, 1.333 seconds into Millbrook, with both cameras. All images are gameplay captures.
+## Squad progression and the armoury
 
-| Squad · new default | Shoulder · optional via V |
+These are frames rendered in Chromium by the game. Use the offline replay viewer below to reproduce a frame with the matching URL fragment. Its save is isolated from the game’s browser profile. The level 10 replays use a prepared character to show the later unlocks.
+
+| [Northfell](northfell.jpg) | [Cinder Works](cinder.jpg) |
+|---|---|
+| [![Snowy radar station with four enemy firing positions](northfell.jpg)](northfell.jpg) | [![The foundry during the first wave](cinder.jpg)](cinder.jpg) |
+
+| Fragment | What to check |
+|---|---|
+| [#armoury](armoury.jpg) | Compare Arthur’s two guns. The LMG doubles capacity and takes longer to reload. The hand positions and muzzle should match the new weapon. |
+| [#loadout](loadout.jpg) and [#pack](pack.jpg) | Inspect Nathan’s lever rifle and heavy plating. Turn around to see the rangefinder. |
+| [#skills](skills.jpg) | Preview rank III Support. Volley’s cooldown changes from 10 to 7 seconds. |
+| [#debrief](debrief.jpg) | Watch an Auto win give all three survivors a level and an early finish to Arthur. The replay fixes the reward so each run matches. |
+| [#northfell](northfell.jpg) and [#cinder](cinder.jpg) | At the same instant in both fights, all three survivors, four enemy positions and the selected survivor’s gold arc should be visible. |
+
+On a [portrait phone](phone-armoury.jpg), switch from the weapon choices to a set of three mods, then open Pack. The survivor should fit between the portrait row and the item list. On a fresh live game, finish Millbrook, tap Rosie, equip the quick magazine and return. Take control of her in Ashford and check for 20 rounds in her SMG. Reload the page and confirm the equipped item and XP persist. Toggle Hard and check its star count separately.
+
+## Squad camera
+
+Compare the same instant, 1.333 seconds into Millbrook, with both cameras. The older combat reference frames below were captured in v0.3. The squad, mission picker and all the progression and new mission frames above were captured in v1.0.
+
+| Squad · default | Shoulder · optional via V |
 |---|---|
 | [![All three survivors behind cover](squad.jpg)](squad.jpg) | [![Closer view from behind Rosie](shoulder.jpg)](shoulder.jpg) |
 
@@ -12,7 +32,7 @@ In Squad view, select [Arthur](left.jpg), [Rosie](squad.jpg) and [Nathan](right.
 
 The automated projection checks use the actual Three.js perspective camera. They project shoulder-width bounds and feet for all seven combatants across seven aspect ratios, Auto and all three takeovers, with normal and reduced motion. They cover the starting positions, both forward flanks and a retreat to the back of the movement area. Separate HUD checks covered 22 viewport sizes from 320 × 650 to 1340 × 730, including 568 × 320 landscape.
 
-## New mission replays
+## Earlier mission replays
 
 Use the fragments below in the offline viewer. The [mission picker](ready.jpg) is also available as `#ready`.
 
@@ -54,6 +74,10 @@ Other fragments include `#left`, `#squad`, `#right`, `#shoulder`, `#mobile`, `#r
 
 ## Rendering checks
 
+At 1280 × 720 the v1.0 replay recorded 25 draw calls and 19,716 triangles in Arthur’s LMG preview. The equipped Nathan used 27 calls and 23,236 triangles. The opening handoff used 276 calls and 186,144 triangles in Northfell, and 271 calls and 216,770 triangles at Cinder Works.
+
+### Millbrook baseline from v0.3
+
 These samples used Three.js r180, Chromium software WebGL, a 640 × 360 viewport at device scale 1, world seed 8461, combat seed 127 and weapon seed 818. Each variant used the Auto camera at tick 77. Three renders per variant returned identical counts. Counts include shadow and colour passes for that frame.
 
 | Variant | 3D buffer | Draw calls | Triangles |
@@ -65,4 +89,10 @@ These samples used Three.js r180, Chromium software WebGL, a 640 × 360 viewport
 
 Low preserves target cues while reducing shadow, rain and roadside detail. The [#fallback](fallback.jpg) view shows a 448 × 252 3D buffer with the HUD still at 640 × 360.
 
-The 50 automated tests cover combat, progression and camera framing. They include three-star victories on both new maps, plus an overlapping burst and single shot where the HUD must prioritise the round that can still hit Rosie. A separate Chromium touch test at 740 × 390 exercised mission selection, simultaneous movement and fire, zoom, targeting, a roll, switching, abilities, Auto, pause, the camera setting and restart with reduced motion. Software rendering missed the 60 Hz frame budget. Draw counts measure rendering work. Frame rate, heat and outdoor readability still need a physical phone test.
+## Release checks
+
+The 78 automated tests cover equipment effects, XP, storage recovery, stars, difficulty, combat and camera framing. Scripted play clears Northfell and Cinder Works on Normal with starter kits and Hard with upgraded kits.
+
+A separate Chromium touch test at 740 × 390 restored a v0.3 save with two mission wins. All three survivors started at level 3. Normal showed five stars, Hard showed zero and Rosie's equipped mod survived a page reload. The same run tested mission selection, simultaneous movement and fire, zoom, targeting, a roll, handoffs, abilities, Auto, pause, the camera setting and restart with reduced motion.
+
+Software rendering missed the 60 Hz frame budget. Draw counts measure rendering work. Frame rate, heat and outdoor readability still need a physical phone test.

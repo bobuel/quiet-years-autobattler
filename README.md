@@ -1,24 +1,62 @@
-# The Quiet Years · Squad campaign · v0.3
+# The Quiet Years · Squad campaign · v1.0
 
 [**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/) · [Review the combat and artwork](review/README.md)
 
-Three survivors, nine waves and one firing line. Let the squad fight on Auto, take over any shooter, then jump to a teammate while the first reloads. The new **Squad** camera widens as the survivors spread out. A gold arc underfoot marks the person you control. Use **Aim** for precision or switch to the close camera with **V**.
+Take over any of three survivors in a real-time 3D firefight. Let the others fight on Auto, switch when you need a new angle or a loaded weapon, and build a different kit for each of them between missions. Play all five missions on Normal or Hard.
 
-[![Rosie firing from the centre with both teammates in frame](review/squad.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+[![Rosie takes a shot on the firing line at Northfell](review/northfell.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+
+## Your first upgrade
+
+1. Open the **Armoury**. Select Arthur, compare his carbine with the 36-round **Drum LMG** and tap **Equip**. Drag his model to inspect the weapon. Press **Back** and start Millbrook.
+2. Finish three waves. A win takes all three survivors to at least level 2. Tap Rosie on the [results screen](review/debrief.jpg) to open her first weapon modification.
+3. Try her **Quick magazine** with the SMG. It holds 20 rounds instead of 24 and reloads in 1.0 seconds instead of 1.4. Take her to Ashford. Switch to Nathan when she starts reloading and line up a shot while she finishes on Auto.
+
+[![Comparing Arthur's carbine and Drum LMG on the turntable](review/armoury.jpg)](review/armoury.jpg)
+
+## Build your squad
+
+All three start with two weapons and the option to wear light webbing for faster rolls. Tap an item to preview its appearance and stats, including gear you have yet to earn. Swaps are free. **Stock kit** restores the selected survivor's original equipment and keeps all progress.
+
+| Survivor | Weapon choices | Specialist pack | Signature perks |
+|---|---|---|---|
+| Arthur · Guard | Carbine or Drum LMG | Tool pack repairs intact barriers when he raises Shield. | Bastion extends Shield. Covering fire helps the first ally hit under Shield recharge their ability. |
+| Rosie · Medic | SMG or Burst rifle | Trauma bag gives the weakest survivor extra healing. | Target marking rewards a teammate’s next hit within two seconds of a pin. Aftercare adds four healing pulses. |
+| Nathan · Scout | Marksman or Lever rifle | [Rangefinder](review/pack.jpg) boosts damage against enemies winding up a shot. | Deadeye refunds a round for the first headshot in a magazine. Disruptor delays enemies hit by Volley. |
+
+Each survivor earns 20 XP per wave cleared and another 40 for winning. Replays count, fallen teammates share the rewards and a defeat keeps the XP for completed waves. Earn 10 extra XP once per survivor per mission when Arthur shields an impact, Rosie restores health or Nathan hits at least two enemies with a Volley. Auto can earn these bonuses too.
+
+| Level | Total XP | Unlock |
+|---|---:|---|
+| 2 | 100 | First weapon mod |
+| 3 | 200 | Ammo satchel or specialist pack |
+| 4 | 300 | Second weapon mod and heavy plating |
+| 5 | 420 | Choice of two signature perks |
+| 6 | 550 | [Assault or Support](review/skills.jpg) |
+| 7 | 700 | Burnished copper finish |
+| 8 | 870 | Skill rank II |
+| 9 | 1,060 | Glacier steel finish |
+| 10 | 1,270 | Skill rank III |
+
+Each level adds 2% of base health. Assault raises shot damage by 5%, 10% and 15% across its ranks. Support reduces ability cooldown by 10%, 20% and 30%. Change paths freely. The first victory awards an early cosmetic finish to one survivor. While any are locked, every third win without a drop guarantees one.
+
+**Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain. Tap **Normal** beside the Start battle button to try it. Each difficulty has 15 stars to collect.
+
+**Saves** stay in the browser on the current device. Use the same browser and site to continue. On first launch, each original mission with a recorded win grants all three survivors 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
 
 ## Pick a fight
 
-All three locations are available from the start. Pick a tab to see the battlefield, then tap **Start battle**. Each mission lasts three waves.
+All five locations are available from the start. Pick a tab to see the battlefield, then tap **Start battle**. Each mission lasts three waves.
 
 | Mission | What to watch for |
 |---|---|
 | [Millbrook Services](review/battle.jpg) · Standard | Read the sniper’s sight line, crouch before impact and move when the captain breaks your cover. |
 | [Ashford Yard](review/yard.jpg) · Veteran | Gunners fire a three-round burst at one position. Stay down until the last round or roll out of the whole burst. |
 | [Blackwater Docks](review/docks.jpg) · Elite | Follow the mint line to the enemy medic. Pin him within 1.5 seconds to stop the heal. Shoot the Warden’s visor to bypass his body armour. The notch on his health bar marks the switch to five-round bursts. |
+| [Northfell](review/northfell.jpg) · Siege | Break up the pair of medics in wave two and protect your barriers for the two captains in the last wave. |
+| [Cinder Works](review/cinder.jpg) · Finale | Pin the medic and bring down one Warden first. Watch the other Warden’s burst while you aim. |
 
-[![The squad holding the railway yard by moonlight](review/yard.jpg)](review/yard.jpg)
-
-[![Dawn at Blackwater Docks](review/docks.jpg)](review/docks.jpg)
+[![The squad under fire in the foundry](review/cinder.jpg)](review/cinder.jpg)
 
 ### Between waves
 
@@ -35,6 +73,8 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 | Action | Touch or mouse | Keyboard |
 |---|---|---|
 | Preview a location | Mission tab | Left or right arrow before starting |
+| Open or close the armoury | Armoury or Back | B, or Escape to return |
+| Inspect a survivor in the armoury | Portrait, then drag the model or tap Turn | 1–3, then left or right arrow |
 | Begin | Start battle | Space |
 | Change takeover camera | Camera in the field guide | V |
 | Pick supplies during a break | Supply card | 1, 2 or 3 |
@@ -57,6 +97,8 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 - Five positions span the firing line. The two forward flanks add 25% damage. A roll commits to a position and has a short cooldown. If a teammate is there, the survivor takes the open side or the next available barrier.
 - Short bursts let recoil settle. Movement opens the spread and magnification tightens it. A headshot doubles the weapon's damage before rounding. Concentrated hits interrupt a wind-up and briefly pin a raider below cover.
 - Auto prioritises threats and vulnerable targets, reloads in cover and relocates when a barrier breaks. Teammates continue to use their own abilities. A queued Volley waits for the rifle to finish reloading.
+
+### Starting equipment
 
 | Survivor | Weapon | Magazine | Reload | Ability | Recharge |
 |---|---|---:|---:|---|---:|
@@ -83,10 +125,12 @@ The build writes `docs/index.html`. The separate [replay viewer](review/README.m
 
 - `battle.mjs` runs the 60 Hz simulation, enemy lineups and AI.
 - `campaign.mjs` handles supply choices, star awards and local records.
+- `progress.mjs` handles the squad save, XP, level rewards, equipment and separate Hard records.
+- `armoury.js` and `workbench.js` render the equipment comparison panel and turntable.
 - `framing.mjs` calculates the squad camera from the active formation.
 - `game.js` handles controls, camera, animation and combat feedback.
 - `gunfx.js` renders muzzle flashes, casings and impacts and synthesizes positional sound effects with Web Audio.
-- `actors.js`, `arena.js`, `districts.js` and `cover.js` generate the articulated characters and the world.
+- `actors.js`, `arena.js`, `districts.js`, `frontier.js` and `cover.js` generate the articulated characters and the world.
 - `ui.html` and `hud.css` define the touch HUD and field guide.
 
 ## Publish changes

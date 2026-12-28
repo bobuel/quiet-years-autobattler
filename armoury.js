@@ -275,6 +275,9 @@ export function createArmoury(renderer, profile, cards, back) {
           ? "Saved on this device"
           : "Preview · Free to swap";
     $("standard").disabled = Object.keys(slots).every((k) => !member[k]);
+    // Portrait phones stack the turntable above a list of two or three items.
+    // Switching tabs changes the space available for the survivor.
+    fit();
   }
   $("wear").onclick = () => {
     if (equipItem(profile, selected, slot, inspect)) preview(inspect);
@@ -312,7 +315,6 @@ export function createArmoury(renderer, profile, cards, back) {
       choose(i);
       if (item != null) preview(item);
       $("rack").scrollTop = 0;
-      fit();
       $("leave").focus({ preventScroll: true });
     },
     hide() {
