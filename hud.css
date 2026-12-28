@@ -756,3 +756,200 @@ article button {
     transition: none !important;
   }
 }
+
+/* V0.2 weapon controls share the lower corners with the movement controls. */
+#gear,
+#travels {
+  display: flex;
+  position: absolute;
+  align-items: center;
+  gap: var(--gap);
+}
+#gear {
+  right: max(var(--pad), env(safe-area-inset-right));
+  bottom: calc(var(--bottom) + var(--card-h) * 1.08 + 0.85em);
+}
+#gear button,
+#travels button {
+  background: linear-gradient(165deg, #192c37e8, #081219e8);
+  min-width: 44px;
+  height: clamp(44px, 3.45em, 70px);
+  padding: 0 0.75em;
+}
+#gear #zoom {
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.86em;
+  aspect-ratio: 1;
+}
+#zoom.active {
+  color: var(--g);
+  border-color: var(--g);
+}
+#gear #reload {
+  overflow: hidden;
+  position: relative;
+  min-width: 7em;
+  gap: 0.9em;
+  text-align: left;
+}
+#reload span {
+  flex: 1;
+}
+#reload svg {
+  color: var(--g);
+  width: 1.55em;
+  height: 1.55em;
+}
+#reload small {
+  display: block;
+  font-size: clamp(10px, 0.69em, 15px);
+  letter-spacing: 0.12em;
+  color: #cad5d7;
+}
+#rounds {
+  font-size: 1.57em;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+#capacity {
+  font-size: 0.86em;
+  color: #b5c6cd;
+  font-style: normal;
+}
+#reload i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--g);
+  transform-origin: left;
+}
+#gear #reload.loading {
+  color: var(--g);
+}
+#gear #reload.loading svg {
+  animation: loading 1s infinite linear;
+}
+@keyframes loading {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#travels {
+  left: max(
+    calc(var(--pad) + 2em + clamp(80px, 7.2em, 164px)),
+    calc(env(safe-area-inset-left) + 115px)
+  );
+  bottom: calc(var(--bottom) + var(--card-h) + 3.6em);
+  gap: 6px;
+}
+#travels button {
+  padding: 0.5em;
+  border-radius: 50%;
+  width: clamp(44px, 3.45em, 70px);
+  color: var(--g);
+}
+#travels button:disabled {
+  opacity: 0.42;
+  color: white;
+}
+#right svg {
+  transform: rotate(180deg);
+}
+#scene {
+  cursor: default;
+}
+body.precision #scene {
+  cursor: crosshair;
+}
+#team .load small {
+  color: var(--g);
+}
+#result {
+  white-space: pre-line;
+}
+@media (max-height: 460px) and (min-width: 611px) {
+  #gear {
+    bottom: calc(var(--bottom) + var(--card-h) + 0.66em);
+  }
+  #travels {
+    left: max(89px, calc(env(safe-area-inset-left) + 74px));
+    bottom: calc(var(--bottom) + var(--card-h) + 2.05em);
+  }
+  #gear #reload {
+    gap: 6px;
+    padding: 0 6px;
+  }
+  #gear #reload svg {
+    width: 16px;
+  }
+  #gear #zoom {
+    font-size: 10px;
+  }
+  #travels button {
+    height: 44px;
+  }
+}
+@media (max-width: 610px) {
+  #gear,
+  #travels {
+    bottom: calc(
+      var(--bottom) + var(--card-h) + 10px + clamp(64px, 19vw, 84px) + 3.05em
+    );
+  }
+  #gear {
+    right: max(calc(var(--pad) + 84px), env(safe-area-inset-right));
+    gap: 5px;
+  }
+  #gear #reload {
+    gap: 5px;
+    padding: 0 6px;
+    min-width: 77px;
+  }
+  #gear #reload svg {
+    width: 16px;
+  }
+  #gear #zoom {
+    font-size: 10px;
+  }
+  #travels {
+    left: max(var(--pad), env(safe-area-inset-left));
+    gap: 4px;
+  }
+  #travels button {
+    height: 44px;
+  }
+  #manual #fire {
+    touch-action: none;
+  }
+  #gear button {
+    height: 44px;
+  }
+}
+@media (max-width: 610px) and (max-height: 520px) {
+  #gear,
+  #travels {
+    bottom: calc(var(--bottom) + var(--card-h) + 72px);
+  }
+  #gear {
+    right: max(var(--pad), env(safe-area-inset-right));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gear #reload.loading svg {
+    animation: none;
+  }
+}
+@media (max-width: 365px) and (min-height: 521px) {
+  #actions:has(#manual:not([hidden])) #auto {
+    width: 48px;
+  }
+  #actions:has(#manual:not([hidden])) #auto svg {
+    display: none;
+  }
+  #gear {
+    right: calc(var(--pad) + 58px);
+  }
+}

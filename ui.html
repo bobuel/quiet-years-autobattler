@@ -42,7 +42,26 @@
           ><button id="pause" aria-label="Pause"></button>
         </nav>
       </header>
-      <button id="joy" aria-label="Move"><i></i></button>
+      <div id="movement" hidden>
+        <button id="joy" aria-label="Move"><i></i></button>
+        <div id="travels">
+          <button id="left" aria-label="Roll to left cover"></button
+          ><button id="right" aria-label="Roll to right cover"></button>
+        </div>
+      </div>
+      <div id="gear" hidden>
+        <button
+          id="zoom"
+          title="Toggle sights (F)"
+          aria-label="Toggle sights"
+        ></button>
+        <button id="reload" title="Reload (R)" aria-label="Reload">
+          <span
+            ><small id="weapon"></small><b id="rounds"></b
+            ><em id="capacity"></em></span
+          ><i></i>
+        </button>
+      </div>
       <footer>
         <div>
           <div id="hint"></div>
@@ -69,20 +88,31 @@
         <h1 id="title"></h1>
         <div id="guide">
           <p>
-            Hold the forecourt for three waves. Tap a portrait or press
-            <strong>1–3</strong> to take over. Your teammates keep fighting.
-            <strong>Auto / 0</strong> hands control back.
+            Survive three waves. Tap a portrait or press <strong>1–3</strong>.
+            The other two keep fighting. Choose <strong>Auto / 0</strong> to
+            hand back control.
           </p>
           <p>
-            Tap a raider or press <strong>Q</strong> to aim. Hold
-            <strong>Fire / Space</strong> to shoot. A red sight warns of a shot.
-            Hold <strong>Duck / C</strong> behind concrete or dodge with the
-            stick or <strong>WASD</strong>.
+            <strong>Fire / Space</strong> tracks a selected enemy. Tap an enemy
+            or press <strong>Q</strong> to change targets. Hold directly on the
+            scene or drag from Fire for precision shots. Use
+            <strong>Aim / F</strong> to zoom. Headshots deal double damage.
           </p>
           <p>
-            Press <strong>E</strong> or tap your ability. Arthur shields
-            everyone for four seconds. Rosie heals the team. Nathan fires at
-            every raider. Switch any time while these recharge.
+            Tap the <strong>ammo counter / R</strong> to reload early. Empty
+            magazines reload automatically. Concentrated fire can interrupt a
+            sniper's shot.
+          </p>
+          <p>
+            Move with the stick or <strong>WASD</strong>. Hold
+            <strong>Duck / C</strong> to block incoming rounds. Barriers break.
+            Swipe the stick or tap the arrows <strong>← →</strong> to roll
+            between cover positions. Both forward flanks give 25% more damage.
+          </p>
+          <p>
+            Tap the ability or press <strong>E</strong>. Arthur shields, Rosie
+            heals and Nathan hits every enemy. Switch during a reload to keep
+            firing.
           </p>
         </div>
         <p id="result"></p>

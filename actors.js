@@ -498,7 +498,8 @@ export function actor(index, x, z) {
     max = [160, 105, 120, 70][i],
     g = new T.Group();
   g.position.set(x, 0, z);
-  let pelvis = node(g),
+  let balance = node(g),
+    pelvis = node(balance),
     torso = node(pelvis),
     head = face(i, torso),
     arms = node(torso),
@@ -665,7 +666,8 @@ export function actor(index, x, z) {
     oval(pants, 0, -0.025, 0, 0.44, 0.255, 0.342),
   );
   head.position.set(0, 0.728, -0.033);
-  // Each hand belongs to the rifle. The sleeves solve to the moving grips.
+  // The trigger hand follows the receiver. The other hand leaves the
+  // handguard to swap magazines. Both elbows solve toward their actual grips.
   const muzzleZ = -[0.91, 0.716, 1.062, 0.86][i],
     muzzle = node(arms, 0, 0, muzzleZ);
   part(
@@ -676,7 +678,15 @@ export function actor(index, x, z) {
       slab(coal, 0, -0.025, -0.073, 0.067, 0.11, 0.178);
       slab(0x606d72, 0, 0.043, -0.332, 0.046, 0.017, 0.301);
       slab(i === 2 ? leather : iron, 0, -0.009, -0.55, 0.077, 0.083, 0.201);
-      slab(coal, 0, -0.091, -0.393, 0.056, 0.128, 0.086, 0.17);
+      slab(iron, 0, -0.044, -0.382, 0.078, 0.057, 0.111);
+      slab(web, 0, -0.087, -0.24, 0.053, 0.157, 0.066, -0.22);
+      slab(iron, 0.038, 0.016, -0.351, 0.009, 0.032, 0.11);
+      slab(steel, 0.043, 0.017, -0.316, 0.01, 0.019, 0.042);
+      slab(coal, 0, -0.016, -0.018, 0.08, 0.139, 0.042);
+      for (const s of sides) {
+        slab(steel, s * 0.034, 0.009, -0.209, 0.012, 0.013, 0.129);
+        slab(0x74664b, s * 0.034, 0.013, -0.522, 0.013, 0.044, 0.099);
+      }
       pipe(
         coal,
         0,
@@ -693,11 +703,50 @@ export function actor(index, x, z) {
       if (i === 2) {
         pipe(coal, 0, 0.097, -0.286, 0.069, 0.23, Math.PI / 2);
         pipe(steel, 0, 0.097, -0.22, 0.076, 0.012, Math.PI / 2);
+        pipe(iron, 0, 0.097, -0.372, 0.099, 0.12, Math.PI / 2);
+        pipe(0x365661, 0, 0.097, -0.168, 0.059, 0.014, Math.PI / 2);
+        pipe(web, 0, 0.147, -0.295, 0.05, 0.036);
+        pipe(steel, 0, 0, -0.86, 0.045, 0.03, Math.PI / 2);
+      } else if (i === 1) {
+        // Compact folding stock and a hooded reflex sight.
+        slab(iron, 0, 0.061, -0.432, 0.063, 0.035, 0.075);
+        for (const s of sides)
+          slab(coal, s * 0.033, 0.095, -0.42, 0.014, 0.072, 0.031);
+        slab(coal, 0, 0.125, -0.42, 0.077, 0.012, 0.033);
+        slab(0xff7f42, 0, 0.081, -0.42, 0.01, 0.011, 0.012);
+        slab(0x866239, 0, -0.016, -0.671, 0.078, 0.078, 0.022);
+      } else {
+        for (const s of sides)
+          slab(coal, s * 0.027, 0.074, -0.3, 0.014, 0.038, 0.081);
+        slab(iron, 0, 0.044, -0.722, 0.02, 0.077, 0.03);
+        slab(steel, 0, 0.084, -0.722, 0.014, 0.015, 0.012);
       }
       oval(web, 0, -0.084, -0.256, 0.103, 0.122, 0.12);
-      oval(web, -0.014, -0.053, -0.549, 0.128, 0.108, 0.139);
-      for (let j = 0; j < 4; j++)
-        oval(iron, 0.028, -0.029, -0.503 - j * 0.029, 0.063, 0.079, 0.027);
+      for (let j = 0; j < 3; j++)
+        slab(coal, 0.016, -0.061 - j * 0.024, -0.293, 0.066, 0.017, 0.027);
+    },
+    gunmetal,
+  );
+  const support = part(arms, "supportGlove", (_, oval, slab) => {
+    oval(web, 0, 0, 0, 0.126, 0.115, 0.137);
+    for (let j = 0; j < 4; j++)
+      oval(iron, 0.044, 0.023, 0.045 - j * 0.029, 0.053, 0.079, 0.027);
+    slab(0x606358, -0.049, 0.006, 0, 0.02, 0.064, 0.084);
+    slab(tan, -0.064, 0.006, 0.013, 0.01, 0.037, 0.04);
+    oval(web, -0.028, 0.044, -0.021, 0.057, 0.07, 0.088, -0.44);
+  });
+  const magazine = part(
+    arms,
+    "magazine" + i,
+    (_, oval, slab) => {
+      const length = [0.17, 0.203, 0.108, 0.165][i],
+        size = i === 1 ? 0.051 : 0.082;
+      slab(0x454b4e, 0, -length * 0.5, 0, 0.053, length, size);
+      slab(coal, 0, -length, 0, 0.06, 0.03, size + 0.013);
+      slab(tan, 0, -length * 0.71, 0, 0.058, 0.025, size + 0.005);
+      for (const s of sides)
+        slab(iron, 0.027 * s, -length * 0.33, 0, 0.008, length * 0.46, 0.012);
+      slab(0xe9ad4d, 0, 0.007, 0, 0.036, 0.013, size * 0.9);
     },
     gunmetal,
   );
@@ -732,7 +781,7 @@ export function actor(index, x, z) {
       pipe(trim, 0, -0.22, 0, 0.148, 0.026);
     });
     sleeves.push({ s, upper, lower });
-    let thigh = part(g, "thigh" + i, (loft, oval, slab, pipe) => {
+    let thigh = part(balance, "thigh" + i, (loft, oval, slab, pipe) => {
       loft(pants, 0, 0, 0, [
         [-0.46, 0.145, 0.157],
         [-0.386, 0.156, 0.163],
@@ -743,7 +792,7 @@ export function actor(index, x, z) {
       slab(web, 0, -0.221, 0.101, 0.121, 0.148, 0.051);
       pipe(coal, 0, -0.282, 0, 0.198, 0.026);
     });
-    let shin = part(g, "shin" + i, (loft, oval, slab, pipe) => {
+    let shin = part(balance, "shin" + i, (loft, oval, slab, pipe) => {
       loft(pants, 0, 0, 0, [
         [-0.434, 0.128, 0.129],
         [-0.309, 0.166, 0.162],
@@ -755,7 +804,7 @@ export function actor(index, x, z) {
       oval(iron, 0, 0, -0.042, 0.151, 0.156, 0.159);
       pipe(leather, 0, -0.344, 0, 0.164, 0.144);
     });
-    let foot = part(g, "boot", (loft, oval, slab, pipe) => {
+    let foot = part(balance, "boot", (loft, oval, slab, pipe) => {
       slab(0x201f21, 0, -0.075, -0.051, 0.158, 0.048, 0.293);
       slab(leather, 0, -0.031, -0.048, 0.148, 0.095, 0.285);
       pipe(web, 0, 0.028, 0, 0.158, 0.108);
@@ -776,6 +825,9 @@ export function actor(index, x, z) {
     i: index,
     kit: enemy ? raiderKit(head, torso, arms) : null,
     g,
+    balance,
+    support,
+    magazine,
     torso,
     head,
     arms,
@@ -826,8 +878,75 @@ function chain(upper, lower, start, end, pole, length) {
   bone(upper, start, elbow, length);
   bone(lower, elbow, end, length);
 }
+const { smoothstep: fade, lerp: blend, clamp } = T.MathUtils;
+const inverse = new T.Quaternion();
+const belt = V();
+
+// During the compact roll only, keep the supporting boot, shoulder or pack
+// tangent to the road. The gameplay transform and its heading never rotate.
+function rollBody(a, phase, tuck) {
+  const pivot = a.balance;
+  pivot.position.set(0, 0, 0);
+  pivot.quaternion.identity();
+  if (!tuck || a.reduced) return;
+  const dir = a.rollDir < 0 ? -1 : 1;
+  const turn = fade(phase, 0.035, 0.965);
+  axis.set(0, 0, 1).applyQuaternion(inverse.copy(a.g.quaternion).invert());
+  pivot.quaternion.setFromAxisAngle(axis, -dir * turn * Math.PI * 2);
+  pivot.position
+    .set(0, -0.42, 0.06)
+    .applyQuaternion(pivot.quaternion)
+    .add(P.set(0, 0.42, -0.06));
+  pivot.updateWorldMatrix(true, true);
+  let floor = Infinity;
+  pivot.traverseVisible((child) => {
+    if (!child.isMesh) return;
+    const data = child.geometry.attributes.position.array,
+      e = child.matrixWorld.elements;
+    for (let j = 0; j < data.length; j += 3) {
+      const y =
+        e[1] * data[j] + e[5] * data[j + 1] + e[9] * data[j + 2] + e[13];
+      if (y < floor) floor = y;
+    }
+  });
+  pivot.position.y += (a.g.position.y - floor) / a.g.scale.y;
+}
+
+function loadMagazine(a, phase, reload) {
+  const { magazine, support, arms } = a;
+  const grab = fade(phase, 0.04, 0.225) * (1 - fade(phase, 0.7, 0.88)) * reload;
+  const swap =
+    fade(phase, 0.23, 0.44) * (1 - fade(phase, 0.482, 0.692)) * reload;
+  const pat = fade(phase, 0.7, 0.79) * (1 - fade(phase, 0.79, 0.91)) * reload;
+  magazine.position.set(
+    -0.162 * swap,
+    -0.05 - 0.237 * swap,
+    -0.382 + 0.09 * swap,
+  );
+  magazine.rotation.x = (a.i === 1 ? -0.06 : 0.14) + 0.42 * swap;
+  magazine.rotation.z = -0.24 * swap;
+  support.position.set(-0.014, -0.053, a.i === 1 ? -0.484 : -0.513);
+  belt
+    .set(-0.03, -0.073, 0)
+    .applyQuaternion(magazine.quaternion)
+    .add(magazine.position);
+  support.position.lerp(belt, grab);
+  support.position.y += 0.118 * pat;
+  support.position.z += 0.125 * pat;
+  support.rotation.set(-0.57 * grab, 0, 0.67 * grab);
+  // Receiver follows the right shoulder. Solve both elbows after updating
+  // the support hand so it stays on the magazine all the way to the belt.
+  for (const { s, upper, lower } of a.sleeves) {
+    A.set(s * 0.237, 0.397, 0);
+    if (s === 1) B.set(0.026, -0.093, -0.252);
+    else B.copy(support.position).add(belt.set(-0.031, -0.018, 0.026));
+    B.applyQuaternion(arms.quaternion).add(arms.position);
+    chain(upper, lower, A, B, P.set(s * 0.46, -1, 0.48), 0.345);
+  }
+}
+
 export function pose(a, time, dt, move, duck, aim) {
-  let { i, head, torso, pelvis, arms, legs, sleeves, width } = a;
+  let { i, head, torso, pelvis, arms, legs, width } = a;
   if (a.kit) {
     const { hood, rifle, helmet, armor } = a.kit;
     hood.visible = rifle.visible = a.role === "Rifle";
@@ -835,65 +954,127 @@ export function pose(a, time, dt, move, duck, aim) {
     a.muzzle.position.z = rifle.visible ? -1.098 : -0.86;
     if (armor.visible) width *= 1.13;
   }
-  let active = Math.abs(move),
-    kick = Math.min(1, Math.max(0, a.recoil) / 0.14) ** 2,
-    hit = Math.max(0, a.hit) / 0.26;
+  const r = a.rollPhase ?? 0,
+    evade = fade(r, 0, 0.195) * (1 - fade(r, 0.805, 1)),
+    tuck = a.reduced ? 0 : evade;
+  const load = a.reloadPhase ?? 0;
+  const reload = fade(load, 0, 0.18) * (1 - fade(load, 0.83, 1)) * (1 - evade);
+  const brace = fade(load, 0.58, 0.69) * (1 - fade(load, 0.69, 0.76)) * reload;
+  const lean = clamp(a.lean || 0, -1, 1) * (1 - evade);
+  const pitch = clamp(a.pitch || 0, -0.5, 0.5);
+  const shot = clamp(1 - a.recoil / 0.14, 0, 1);
+  // Leave the barrel aligned at the firing instant. Let it rise sharply and
+  // settle more slowly on the actual weapon clock, even in automatic bursts.
+  const kick =
+    Math.sin(Math.PI * Math.sqrt(shot)) ** 2 *
+    (i === 1 ? 0.67 : i === 2 ? 1.42 : 1) *
+    (a.reduced ? 0.4 : 1);
+  const hit = clamp(a.hit / 0.26, 0, 1) ** 2 * (a.reduced ? 0.44 : 1);
+  duck = blend(duck, 1, evade);
+  // The trigger opens at aim = .82. The muzzle must already track the sight.
+  aim = fade(aim, 0, 0.82) * (1 - Math.max(reload, evade));
+  const active = Math.min(1, Math.abs(move)) * (1 - evade);
   a.phase += dt * active * 20;
   const breath = Math.sin(time * 2.62 + i * 1.72),
     shift = Math.sin(a.phase) * active;
   const chestPitch =
-    -(0.057 + aim * 0.13 + duck * 0.754) +
-    0.086 * kick +
-    0.057 * hit +
-    0.014 * breath;
+    -(0.057 + aim * 0.136 + duck * 0.754 + tuck * 0.32) +
+    0.094 * kick +
+    0.126 * hit +
+    0.015 * breath;
   pelvis.position.set(
-    shift * 0.033,
-    0.932 - duck * 0.61 - Math.abs(shift) * 0.036 + breath * 0.004,
-    duck * 0.216,
+    shift * 0.033 + lean * 0.068,
+    0.932 -
+      duck * 0.61 +
+      tuck * 0.056 -
+      Math.abs(shift) * 0.036 +
+      breath * 0.004 -
+      0.036 * hit,
+    duck * (0.216 - 0.066 * tuck) + 0.037 * hit,
   );
   torso.rotation.set(
     chestPitch,
-    -0.086 + 0.021 * shift,
-    0.026 * shift - 0.027 * hit,
+    -0.086 + 0.045 * shift + 0.102 * hit - 0.29 * reload - 0.193 * aim,
+    0.036 * shift - 0.078 * hit - 0.248 * lean,
+    "ZXY",
   );
   torso.scale.x = width;
   head.rotation.set(
-    -chestPitch - 0.07 * aim,
-    -torso.rotation.y + 0.084 * Math.cos(time * 1.2 + i) * (1 - aim),
-    -0.04 * aim,
+    -chestPitch * (1 - 0.87 * tuck) +
+      aim * (pitch - 0.065) -
+      0.28 * reload +
+      0.112 * hit,
+    -torso.rotation.y +
+      0.084 * Math.cos(time * 1.2 + i) * (1 - aim) -
+      0.192 * reload,
+    -0.076 * aim + 0.08 * lean,
   );
-  head.position.set(0.051 * aim, 0.728, -0.033);
+  head.position.set(
+    (a.enemy ? 0.012 : 0.072) * aim,
+    0.728 -
+      (a.enemy ? 0.006 : 0.039) * aim -
+      0.027 * reload -
+      0.058 * tuck +
+      (a.enemy ? 0.046 : 0) * duck,
+    -0.033 - 0.064 * tuck,
+  );
   if (head.userData.braid) {
-    head.userData.braid.rotation.x = -0.88 - 0.11 * shift - 0.11 * duck;
-    head.userData.braid.rotation.z = -0.73 + 0.046 * breath + 0.13 * shift;
+    head.userData.braid.rotation.x =
+      -0.88 - 0.11 * shift - 0.11 * duck - 0.16 * hit;
+    head.userData.braid.rotation.z =
+      -0.73 + 0.046 * breath + 0.13 * shift + 0.17 * lean;
   }
-  arms.position.set(0.142, 0.397 + aim * 0.072, -0.117 + 0.035 * kick);
-  arms.rotation.set(
-    -chestPitch - (0.62 - duck * 0.44) * (1 - aim) + 0.081 * kick - 0.048 * aim,
-    0.087 + (1 - aim) * (0.266 + duck * 0.51),
-    -0.012,
+
+  // Counter-rotate the sight against chest motion and lateral peeks.
+  // Convert the forward direction into the nonuniformly scaled torso frame.
+  direction
+    .set(-0.016, Math.sin(pitch), -Math.cos(pitch))
+    .applyQuaternion(inverse.copy(torso.quaternion).invert())
+    .divide(torso.scale)
+    .normalize();
+  const pitchAim = Math.asin(direction.y),
+    yawAim = Math.atan2(-direction.x, -direction.z);
+  const cant = reload * (1 - duck * 0.45);
+  arms.position.set(
+    0.153 + 0.038 * aim + 0.047 * cant + 0.175 * tuck,
+    0.395 + aim * 0.095 + 0.024 * reload - 0.033 * brace,
+    -0.115 + 0.058 * kick + 0.012 * reload,
   );
-  for (let { s, upper, lower } of sleeves) {
-    A.set(s * 0.237, 0.397, 0);
-    if (s === 1) B.set(0.026, -0.093, -0.252);
-    else B.set(-0.045, -0.071, -0.54);
-    B.applyQuaternion(arms.quaternion).add(arms.position);
-    chain(upper, lower, A, B, P.set(s * 0.46, -1, 0.48), 0.33);
-  }
-  for (let { s, thigh, shin, foot } of legs) {
-    let t = a.phase + (s === 1 ? Math.PI : 0);
+  const lower = blend(-0.136, 0.52 + 0.071 * brace, reload);
+  const across = blend(0.25, -0.16, reload);
+  // Pivot the long barrel across the body before it drops below the wall.
+  // Axis compensates for off-angle targets, keeping it parallel to cover.
+  const fold = fade(duck, 0, 0.39);
+  const side = a.enemy ? 1 : -1;
+  direction
+    .set(side, 0.16 + 0.55 * reload - 0.53 * tuck, (0.156 + 0.18 * tuck) * side)
+    .applyQuaternion(inverse.copy(a.g.quaternion).invert())
+    .applyQuaternion(inverse.copy(torso.quaternion).invert())
+    .divide(torso.scale)
+    .normalize();
+  const foldedPitch = Math.asin(direction.y);
+  const foldedYaw = Math.atan2(-direction.x, -direction.z);
+  arms.rotation.set(
+    blend(blend(-chestPitch + lower, pitchAim, aim), foldedPitch, fold) +
+      0.117 * kick,
+    blend(blend(-torso.rotation.y + across, yawAim, aim), foldedYaw, fold),
+    -0.012 + 0.66 * reload + 0.135 * duck - 0.26 * lean,
+    "YXZ",
+  );
+  loadMagazine(a, load, reload);
+  for (const { s, thigh, shin, foot } of legs) {
+    const t = a.phase + (s === 1 ? Math.PI : 0);
     A.set(s * 0.113, 0, 0).add(pelvis.position);
-    let lift = Math.max(0, Math.cos(t)) * active;
-    // The rear boot rolls onto its toe as the back knee settles.
-    const pitch = s === 1 ? 1.16 * duck : 0;
-    foot.rotation.order = "YXZ";
-    foot.rotation.x = -pitch;
+    const lift = Math.max(0, Math.cos(t)) * active;
+    const toe = (s === 1 ? 1.16 * duck : 0) + 0.18 * lift;
+    foot.rotation.set(-toe, -s * 0.24, 0, "YXZ");
     foot.position.set(
-      s * (0.183 + 0.086 * duck) + 0.166 * Math.sin(t) * move,
-      0.1 * Math.cos(pitch) + 0.19 * Math.sin(pitch) + 0.092 * lift,
-      s * 0.113 + (s === 1 ? 0.573 : -0.223) * duck,
+      s * (0.183 + 0.086 * duck + 0.025 * aim) +
+        0.166 * Math.sin(t) * Math.sign(move) * active,
+      0.1 * Math.cos(toe) + 0.194 * Math.sin(toe) + 0.092 * lift,
+      s * (0.113 + 0.05 * aim) + (s === 1 ? 0.573 : -0.223) * duck,
     );
-    foot.rotation.y = -s * 0.24;
+    foot.position.lerp(P.set(s * 0.158, 0.172, 0.278 + s * 0.088), tuck);
     chain(
       thigh,
       shin,
@@ -903,4 +1084,5 @@ export function pose(a, time, dt, move, duck, aim) {
       0.435,
     );
   }
+  rollBody(a, r, tuck);
 }

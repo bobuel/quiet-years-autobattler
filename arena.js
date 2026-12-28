@@ -672,7 +672,8 @@ export function buildArena(S, R) {
   add(0xe69a47, 12.34, 3.919, -7.311, 14.35, 0.105, 9.226);
   add(0x983f28, 12.34, 3.779, -7.311, 14.35, 0.17, 9.226);
   sign("MILLBROOK", 7.734, 4.285, -2.739, 4.79, 0.693, "#18343b", "#ffe5ac");
-  for (let x of [6.42, 10.5, 15.54]) {
+  // Keep the closest hose clear of the far right target from the forward flank.
+  for (let x of [6.97, 10.5, 15.54]) {
     add(0x665746, x, 1.81, -5.52, 0.3, 3.64, 0.316);
     add(petrol, x, 0.526, -5.52, 0.48, 1.052, 0.51);
     add(iron, x, 3.17, -5.52, 0.156, 1.373, 0.173, box, -0.76);
@@ -721,7 +722,7 @@ export function buildArena(S, R) {
   add(0x443225, 5.743, 3.358, -4.3, 0.192, 1.086, 0.097, box, -0.27);
   add(iron, 5.922, 3.376, -4.1, 0.044, 0.792, 0.064, box, 0.18);
   for (let k = 0; k < 13; k++) {
-    const x = 6.09 + k * 0.053;
+    const x = 6.64 + k * 0.053;
     add(iron, x, 0.404, -3.251, 0.024, 0.189, 0.02);
   }
   // Road shoulders and creeping vegetation, layered from gravel to seed heads.

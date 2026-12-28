@@ -12,15 +12,38 @@ const advance = n => {for(let i=0;i<n;i++)tick()}
 async function inspect(){
  await document.fonts.ready
  if (state !== "ready") {
-   if (["battle", "low", "half", "noShadows"].includes(state)){
+   if (["battle", "low", "half", "noShadows","fallback","breach"].includes(state)){
      start()
+     if(state==="low"||state==="fallback")quality(true,state==="fallback"?.7:1)
      advance(77)
-     if (state==="low") quality(true)
+     if(state==="breach"){
+      let n=0;while(!game.walls.some(w=>w.hp===0)&&n++<3600)advance(1)
+      advance(6)
+     }
+
      if (state==="half") R.setPixelRatio(.5)
      if (state==="noShadows") R.shadowMap.enabled=false
+   }else if(state==="scope"||state==="headshot"){
+     select(game.heroes[2]);start();toggleZoom();advance(36)
+     const [x,y]=project(game.lock.x,1.67,game.lock.z)
+     aimCursor={x,y}
+     keys[" "]=true
+     advance(state==="headshot"?16:5)
+   }else if (state==="roll"||state==="flank"){
+     const dir=state==="roll"?-1:1
+     select(game.heroes[state==="roll"?1:2]);start();moveCover(dir)
+     advance(state==="roll"?19:60)
+   }else if (["shoulder","reload","mobile"].includes(state)){
+     start();advance(40);select(game.heroes[1])
+     keys[" "]=true
+     advance(40)
+     if(state==="reload"){
+       keys[" "]=false;game.reload(game.player);advance(35)
+     }
    }else{
      select(game.heroes[1])
      start()
+     game.target(game.foes[0])
      keys[" "]=true
      advance(72)
      if(state!=="warning"){
@@ -37,7 +60,7 @@ async function inspect(){
  R.info.autoReset=false
  R.info.reset()
  draw(0)
- console.table({state,seconds:game.time,health:game.heroes[1].hp,calls:R.info.render.calls,triangles:R.info.render.triangles})
+ console.table({state,seconds:game.time,health:game.heroes[1].hp,headshots:game.stats.heads,calls:R.info.render.calls,triangles:R.info.render.triangles})
 }
 window.onhashchange=()=>location.reload()
 inspect()
@@ -50,5 +73,5 @@ const html = bundle({
 });
 fs.writeFileSync("review/replay.html", html);
 console.log(
-  "Open review/replay.html. Choose a frame with #battle, #warning, #cover, #block, #recover, #hit or #dodge.",
+  "Open review/replay.html. Choose #battle, #shoulder, #headshot, #roll, #reload or a frame listed in review/README.md.",
 );

@@ -1,9 +1,13 @@
 import * as T from "three";
+import { createGunFX } from "./gunfx.js";
 import { actor, pose } from "./actors.js";
 import { buildArena } from "./arena.js";
 import { buildCover } from "./cover.js";
 import {
   Battle,
+  center,
+  sight,
+  hitZone,
   barriers,
   behind,
   intercept,
@@ -22,12 +26,18 @@ const V = (...args) => new T.Vector3(...args),
   cam = new T.PerspectiveCamera(46, 1, 0.07, 175);
 const clamp = T.MathUtils.clamp;
 const weather = buildArena(S, R);
-buildCover(S, barriers);
+const updateCover = buildCover(S, barriers),
+  fx = createGunFX(S);
 let game = new Battle(event),
   anim = 0,
   paused = false,
   muted = true,
-  audio,
+  zoom = false,
+  aimCursor = null,
+  trigger = null,
+  swipe = null,
+  confirmation = 0,
+  headTime = 0,
   low = false,
   reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
 let notice = "",
@@ -64,6 +74,10 @@ for (const rig of rigs) {
   S.add(rig.g, rig.shadow);
 }
 const icons = {
+  roll: "M13 5l-7 7 7 7M20 5l-7 7 7 7",
+  zoom: "M4 12a8 8 0 1 1 16 0a8 8 0 1 1-16 0M12 1v7m0 8v7M1 12h7m8 0h7 M12 12h.01",
+  reload: "M20 10a8 8 0 1 0-1 6M20 4v6h-6 M10 16V9l2-2 2 2v7z",
+
   pause: "M8 5v14M16 5v14",
   sound: "M3 9H7L12 4V20L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19",
   mute: "M3 9H7L12 4V20L7 15H3Z M16 9l6 6m0-6-6 6",
@@ -85,6 +99,9 @@ for (const id of ["auto", "target", "duck", "fire", "pause"])
   $(id).innerHTML = svg(id) + (id === "pause" ? "" : id);
 $("go").innerHTML = "Start battle " + svg("go");
 $("sound").innerHTML = svg("mute");
+$("left").innerHTML = $("right").innerHTML = svg("roll");
+$("zoom").innerHTML = svg("zoom") + "Aim";
+$("reload").insertAdjacentHTML("beforeend", svg("reload"));
 function portraits() {
   R.setSize(180, 200, false);
   const booth = new T.Scene(),
@@ -205,7 +222,8 @@ function camera(dt, cut = false) {
           (Math.atan(6.88 / (4 + p.z + 8.45) / aspect) * 360) / Math.PI,
         );
     const span = Math.tan((fov * Math.PI) / 360) * aspect;
-    distance = Math.max(4, 6.88 / span - p.z - 8.45);
+    const roll = p.roll && !reduced ? Math.sin(Math.PI * p.roll.phase) : 0;
+    distance = Math.max(4, 6.88 / span - p.z - 8.45) + 1.95 * roll;
     z = p.z + distance;
     x = p.x;
     for (let j = 0; j < 5; j++)
@@ -215,11 +233,27 @@ function camera(dt, cut = false) {
     tx = 0;
     const crouch = reduced ? 0 : p.duck;
     y = 2.58 + 0.145 * (distance - 4) - 0.56 * crouch;
-    ty = 0.45 - 0.85 * crouch;
+    ty = 0.45 - 0.85 * crouch - 2.12 * roll;
     if (reduced) {
       y -= 0.24;
-      ty -= 0.62;
+      ty -= 0.88;
     }
+  }
+  if (p && zoom && game.lock?.hp && !p.roll) {
+    const target = game.lock;
+    x = clamp(p.x + 0.46, -5.68, 5.68);
+    y = 1.84;
+    z = p.z - 0.15;
+    tx = target.x;
+    ty = 1.2;
+    tz = target.z;
+    const mag = p.i === 2 ? 2.95 : 4.18;
+    fov =
+      (Math.atan(
+        (mag * Math.max(1, 0.85 / aspect)) / (2 * Math.hypot(tz - z, tx - x)),
+      ) *
+        360) /
+      Math.PI;
   }
   const a = cut || reduced ? 1 : 1 - Math.exp(-dt * 14);
   cam.position.lerp(V(x, y, z), a);
@@ -229,28 +263,11 @@ function camera(dt, cut = false) {
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();
 }
-function tone(freq, t = 0.1, pan = 0) {
-  if (muted || !audio) return;
-  const o = audio.createOscillator(),
-    vol = audio.createGain(),
-    stereo = audio.createStereoPanner(),
-    now = audio.currentTime;
-  o.type = freq < 220 ? "triangle" : "sine";
-  o.frequency.setValueAtTime(freq, now);
-  o.frequency.exponentialRampToValueAtTime(freq * 0.26, now + t);
-  vol.gain.setValueAtTime(0.065, now);
-  vol.gain.exponentialRampToValueAtTime(0.0001, now + t);
-  stereo.pan.value = clamp(pan, -1, 1);
-  o.connect(vol).connect(stereo).connect(audio.destination);
-  o.start();
-  o.stop(now + t);
-}
 $("sound").onclick = () => {
-  audio ??= new AudioContext();
-  audio.resume();
   muted = !muted;
+  fx.sound(!muted);
   $("sound").innerHTML = svg(muted ? "mute" : "sound");
-  tone(675);
+  $("sound").setAttribute("aria-pressed", String(!muted));
 };
 function say(text, duration = 1.45) {
   notice = text;
@@ -259,7 +276,9 @@ function say(text, duration = 1.45) {
 function event(type, v, n) {
   if (type === "switch") {
     clear();
-    tone(550);
+    zoom = false;
+    confirmation = headTime = 0;
+    fx.event(type, v, n);
     return;
   }
   if (type === "shot") {
@@ -267,13 +286,19 @@ function event(type, v, n) {
     if (a === game.player) fireQueue = 0;
     position(a, 0);
     v.origin = rigs[a.i].muzzle.getWorldPosition(V());
-    tone(a.i >= 3 ? 95 : 167, 0.12, a.x / 6);
   }
-  if (type === "warning" && v.mark.target === game.player)
-    tone(430, 0.18, v.x / 6);
-  if (type === "ability") {
-    say(kit[v.i].name + " · " + kit[v.i].ability);
-    tone(820, 0.24);
+  if (type !== "warning" || v.mark.target === game.player) fx.event(type, v, n);
+  if (type === "impact" && v.manual && v.source === game.player) {
+    confirmation = 0.17;
+    if (v.head) headTime = 0.64;
+  }
+  if (type === "ability") say(kit[v.i].name + " · " + kit[v.i].ability);
+  if (type === "breakCover") say("Cover destroyed", 1.1);
+  if (type === "roll" && v === game.player) {
+    zoom = false;
+    aimCursor = null;
+    trigger = null;
+    delete hold.scene;
   }
   if (type === "fall" && v.i < 3) say(kit[v.i].name + " down");
   if (type === "wave") say("Wave 0" + v + "   /   03");
@@ -285,14 +310,13 @@ function event(type, v, n) {
         : type === "block"
           ? V(v.x, 0.99, n.z - 0.18)
           : V(v.x, v.y, v.z);
-    if (type === "dodge") tone(305, 0.108, v.x - p.x);
-    if (type === "block") tone(210, 0.12);
+
     // Stack rapid confirmed hits into one legible total per target.
     const last = bursts.find(
       (b) => b.type === type && b.id === p.i && b.age < 0.24,
     );
     if (last && type === "impact") {
-      last.value += n;
+      last.value = v.head && v.manual ? n : last.value + n;
       last.age = 0;
       last.point = point;
     } else bursts.push({ type, age: 0, point, id: p.i, value: n });
@@ -308,6 +332,9 @@ function select(h) {
 function clear() {
   mx = mz = fireQueue = 0;
   stick = null;
+  swipe = null;
+  trigger = null;
+  aimCursor = null;
   hold = {};
   keys = {};
   $("joy").firstChild.style.transform = "";
@@ -318,15 +345,32 @@ function ui() {
   const signature = [
     mode,
     p?.i,
+    zoom,
+    p?.ammo,
+    Math.ceil((p?.reload || 0) * 20),
+    p?.roll?.index,
+    p?.rollCD > 0,
+    p?.x && Math.round(p.x * 20),
+    p?.z && Math.round(p.z * 20),
+    game.walls.map((w) => w.hp),
     wave,
     p?.duck >= 0.78,
     p && !!behind(p),
     game.shield > 0,
-    ...game.heroes.flatMap((h) => [h.hp, danger(game, h), Math.ceil(h.skill)]),
+    ...game.heroes.flatMap((h) => [
+      h.hp,
+      danger(game, h),
+      Math.ceil(h.skill),
+      h.reload > 0,
+      !!h.roll,
+    ]),
   ].join("/");
   if (ui.previous === signature) return;
   ui.previous = signature;
-  $("joy").hidden = $("manual").hidden = !manual;
+  $("movement").hidden = $("manual").hidden = $("gear").hidden = !manual;
+  document.body.classList.toggle("precision", manual);
+  $("zoom").classList.toggle("active", zoom);
+  $("zoom").setAttribute("aria-pressed", String(zoom));
   $("go").hidden = mode !== "ready";
   $("auto").classList.toggle("active", !p);
   $("auto").setAttribute("aria-pressed", String(!p));
@@ -337,13 +381,21 @@ function ui() {
         : "Choose a survivor or start on Auto"
       : !p
         ? "Tap a portrait to take control"
-        : p.duck >= 0.78 && behind(p)
-          ? "In cover · Release to fire"
-          : danger(game, p)
-            ? behind(p)
-              ? "Incoming · Hold Duck or dodge"
-              : "Incoming · Move sideways"
-            : "Hold Fire to shoot · Tap a target";
+        : p.roll
+          ? "Changing cover"
+          : p.reload
+            ? "Reloading · Switch or take cover"
+            : p.duck >= 0.78 && behind(p)
+              ? "In cover · Release to fire"
+              : danger(game, p)
+                ? behind(p)
+                  ? "Incoming · Hold Duck or dodge"
+                  : "Incoming · Move sideways"
+                : Math.abs(p.x) > 4.65 && p.z < 3.12
+                  ? "Flanking · +25% damage"
+                  : zoom
+                    ? "Drag to aim · Fire for a burst"
+                    : "Hold Fire · Drag to aim";
   $("count").textContent = "0" + wave;
   Array.from($("bars").children).forEach((bar, i) =>
     bar.classList.toggle("on", i < wave),
@@ -358,12 +410,17 @@ function ui() {
     bar.style.transform = "scaleX(" + a.hp / a.max + ")";
     bar.style.backgroundColor =
       game.shield > 0 ? "#89cdff" : a.hp < a.max * 0.35 ? "#ff7961" : "";
+    el.classList.toggle("load", !!a.reload);
     el.querySelector("small").textContent = a.hp
       ? mode === "ready"
         ? kit[i].role
-        : a === p
-          ? "You"
-          : kit[i].ability + (a.skill ? " " + Math.ceil(a.skill) + "s" : "")
+        : a.roll
+          ? "Rolling"
+          : a.reload
+            ? "Reload"
+            : a === p
+              ? "You"
+              : kit[i].ability + (a.skill ? " " + Math.ceil(a.skill) + "s" : "")
       : "Down";
     el.setAttribute(
       "aria-label",
@@ -374,9 +431,23 @@ function ui() {
     const k = kit[p.i],
       button = $("skill");
     const label = p.skill > 0 ? Math.ceil(p.skill) + "s" : k.ability;
-    if (button.dataset.label !== label) {
+    $("weapon").textContent = p.reload ? "Reloading" : k.weapon;
+    $("rounds").textContent = p.reload
+      ? p.reload.toFixed(1) + "s"
+      : String(p.ammo).padStart(2, "0");
+    $("capacity").textContent = p.reload ? "" : " / " + k.mag;
+    $("reload").querySelector("i").style.width =
+      (p.reload ? 1 - p.reload / k.load : p.ammo / k.mag) * 100 + "%";
+    $("reload").classList.toggle("loading", !!p.reload);
+    $("reload").disabled = !!p.reload || p.ammo === k.mag || mode !== "play";
+    $("left").disabled =
+      !!p.rollCD || !game.destination(p, -1) || mode !== "play";
+    $("right").disabled =
+      !!p.rollCD || !game.destination(p, 1) || mode !== "play";
+    $("zoom").disabled = !!p.roll || mode !== "play";
+    if (button.dataset.label !== label + k.ability) {
       button.innerHTML = svg(k.ability) + label;
-      button.dataset.label = label;
+      button.dataset.label = label + k.ability;
     }
     button.disabled = p.skill > 0 || mode !== "play";
     $("duck").disabled = !behind(p);
@@ -411,6 +482,24 @@ function panel(end = false) {
     (won
       ? "The road is clear."
       : "Try switching to Rosie when the team needs healing.");
+  if (end) {
+    const st = game.stats;
+    $("result").textContent +=
+      "\n" +
+      st.blocks +
+      " blocked  ·  " +
+      st.dodges +
+      " dodged" +
+      (st.shots
+        ? "\nYour shots   " +
+          st.hits +
+          " / " +
+          st.shots +
+          "   ·   " +
+          st.heads +
+          " headshots"
+        : "");
+  }
   $("restart").textContent = end ? "Play again" : "Restart";
   $("restart").classList.toggle("primary", end);
 }
@@ -424,6 +513,9 @@ function resume() {
 $("pause").onclick = $("help").onclick = () => panel();
 $("restart").onclick = () => {
   game = new Battle(event);
+  fx.reset();
+  zoom = false;
+  confirmation = headTime = 0;
   bursts = [];
   anim = until = 0;
   rigs.forEach((r) => (r.phase = 0));
@@ -440,15 +532,41 @@ $("skill").onclick = () => {
   ui();
 };
 $("target").onclick = () => game.cycle();
+function toggleZoom() {
+  if (game.mode !== "play" || !game.player || game.player.roll || paused)
+    return;
+  zoom = !zoom;
+  aimCursor = null;
+  ui();
+}
+function moveCover(dir) {
+  if (paused || !game.player) return;
+  if (game.shift(game.player, dir)) ui();
+}
+$("zoom").onclick = toggleZoom;
+$("reload").onclick = () => game.reload(game.player);
+$("left").onclick = () => moveCover(-1);
+$("right").onclick = () => moveCover(1);
 const joy = $("joy");
 joy.onpointerdown = (e) => {
   if (stick !== null) return;
   stick = e.pointerId;
+  swipe = { x: e.clientX, y: e.clientY, started: e.timeStamp };
   joy.setPointerCapture(stick);
   joy.onpointermove(e);
 };
 joy.onpointermove = (e) => {
   if (stick !== e.pointerId) return;
+  if (
+    swipe &&
+    e.timeStamp - swipe.started < 290 &&
+    Math.abs(e.clientX - swipe.x) > 53 &&
+    Math.abs(e.clientY - swipe.y) < 44
+  ) {
+    moveCover(Math.sign(e.clientX - swipe.x));
+    swipe = null;
+    mx = mz = 0;
+  }
   const b = joy.getBoundingClientRect(),
     x = e.clientX - b.left - b.width * 0.5,
     z = e.clientY - b.top - b.height * 0.5,
@@ -465,19 +583,55 @@ joy.onlostpointercapture = (e) => {
     joy.firstChild.style.transform = "";
   }
 };
+// Map the cursor through the same camera used to render the sight.
+// While assisted fire follows the selected torso, free fire can miss.
+function aimPoint() {
+  if (!aimCursor) return null;
+  const ray = V((2 * aimCursor.x) / w - 1, 1 - (2 * aimCursor.y) / h, 0.5)
+    .unproject(cam)
+    .sub(cam.position)
+    .normalize();
+  const p = ray
+    .multiplyScalar((-8.45 - cam.position.z) / Math.min(-0.01, ray.z))
+    .add(cam.position);
+  return { x: clamp(p.x, -8.9, 8.9), y: clamp(p.y, 0.26, 4.6) };
+}
 for (const id of ["fire", "duck"]) {
   $(id).onpointerdown = (e) => {
     hold[id] = e.pointerId;
-    if (id === "fire") fireQueue = 0.22;
+    if (id === "fire") {
+      fireQueue = 0.35;
+      trigger = { x: e.clientX, y: e.clientY };
+    }
     $(id).setPointerCapture(e.pointerId);
   };
   $(id).onlostpointercapture = (e) => {
-    if (hold[id] === e.pointerId) delete hold[id];
+    if (hold[id] !== e.pointerId) return;
+    delete hold[id];
+    if (id === "fire") {
+      trigger = null;
+      aimCursor = null;
+    }
   };
 }
+$("fire").onpointermove = (e) => {
+  const t = game.lock;
+  if (!trigger || hold.fire !== e.pointerId || !t) return;
+  const dx = e.clientX - trigger.x,
+    dy = e.clientY - trigger.y;
+  if (!aimCursor && Math.hypot(dx, dy) < 4) return;
+  const [x, y] = project(t.x, center(t), t.z);
+  aimCursor = { x: x + dx, y: y + dy };
+};
+C.oncontextmenu = (e) => e.preventDefault();
 C.onpointerdown = (e) => {
   if (!game.player || paused) return;
-  let best = Math.max(48, Math.min(94, w / 7)),
+  if (e.button === 2) {
+    toggleZoom();
+    return;
+  }
+  if (hold.scene != null) return;
+  let best = Math.max(32, Math.min(75, w / 7)),
     choice;
   for (const f of living(game.foes)) {
     const [x, y] = project(f.x, 1.45, f.z);
@@ -488,6 +642,22 @@ C.onpointerdown = (e) => {
     }
   }
   if (choice) game.target(choice);
+  if (game.mode !== "play") return;
+  // Buffer brief desktop clicks through the short raise-to-fire animation.
+  // A quick touch still selects without spending a round.
+  if (e.pointerType === "mouse") fireQueue = 0.3;
+  hold.scene = e.pointerId;
+  aimCursor = { x: e.clientX, y: e.clientY };
+  C.setPointerCapture(e.pointerId);
+};
+C.onpointermove = (e) => {
+  if (hold.scene === e.pointerId) aimCursor = { x: e.clientX, y: e.clientY };
+};
+C.onlostpointercapture = (e) => {
+  if (hold.scene === e.pointerId) {
+    delete hold.scene;
+    if (!fireQueue) aimCursor = null;
+  }
 };
 window.onkeydown = (e) => {
   const k = e.key.toLowerCase();
@@ -506,6 +676,12 @@ window.onkeydown = (e) => {
   keys[k] = true;
   if (game.player) {
     if (k === "q") game.cycle();
+    if (k === "r") game.reload(game.player);
+    if (k === "f") toggleZoom();
+    if (k === "arrowleft" || k === "arrowright") {
+      e.preventDefault();
+      moveCover(k === "arrowleft" ? -1 : 1);
+    }
     if (k === "e") game.use(game.player);
   }
 };
@@ -519,14 +695,26 @@ document.onvisibilitychange = () => {
 };
 function position(a, dt) {
   const r = rigs[a.i],
-    f = a.focus,
+    f = a === game.player && !a.roll && aimCursor ? aimPoint() : a.focus,
     foe = a.i >= 3;
   const drop = clamp(a.down * 2.65, 0, 1);
+  r.reloadPhase = a.reload ? 1 - a.reload / kit[a.i].load : null;
+  r.rollPhase = a.roll?.phase ?? null;
+  r.rollDir = a.roll?.dir ?? 1;
+  r.reduced = reduced;
+  r.pitch = a.pitch;
+  r.lean = a.lean;
   r.role = a.role;
   r.hit = a.hit;
   r.recoil = a.recoil;
   r.p.set(a.x, 0, a.z);
-  const yaw = f ? Math.atan2(a.x - f.x, a.z - f.z) : foe ? Math.PI : 0;
+  const yaw = a.roll
+    ? 0
+    : f
+      ? Math.atan2(a.x - f.x, a.z - f.z)
+      : foe
+        ? Math.PI
+        : 0;
   r.g.rotation.set(-drop * 1.42, yaw, drop * 0.28, "YXZ");
   const size = a.role === "Captain" ? 1.09 : 1;
   r.g.scale.setScalar(size);
@@ -598,6 +786,43 @@ function markers() {
     small = h < 480 || w < 620;
   const size = small ? 12 : 15,
     radius = small ? 13 : 18;
+  if (zoom && p && mode === "play") {
+    const mask = ctx.createRadialGradient(
+      w / 2,
+      h / 2,
+      0,
+      w / 2,
+      h / 2,
+      Math.max(w, h) * 0.64,
+    );
+    mask.addColorStop(0, "#02091000");
+    mask.addColorStop(0.39, "#02091000");
+    mask.addColorStop(1, "#01080ace");
+    ctx.fillStyle = mask;
+    ctx.fillRect(0, 0, w, h);
+    if (p.i === 2) {
+      // Optic graduations stay on the lens. The dynamic sight below shows barrel aim.
+      const r = Math.min(w, h) * 0.455,
+        x = w / 2,
+        y = h * 0.47;
+      ctx.fillStyle = "#020b148a";
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      ctx.arc(x, y, r, 0, 2 * Math.PI, true);
+      ctx.fill("evenodd");
+      ring(x, y, r, "#071116c4", 5);
+      ring(x, y, r - 4, "#f5e5bd3d", 1);
+      const ink = "#0b1621ac";
+      for (const a of [-1, 1]) {
+        line(x + a * r, y, x + a * r * 0.28, y, ink, 2);
+        for (let i = 3; i <= 9; i++) {
+          let t = x + (r * a * i) / 10,
+            l = i % 5 === 0 ? 8 : 4;
+          line(t, y - l, t, y + l, ink, 1.5);
+        }
+      }
+    }
+  }
   // Sight line follows the locked point, including after the target moves away.
   const warned = new Set();
   for (const f of living(game.foes).sort(
@@ -606,6 +831,21 @@ function markers() {
     const mark = f.mark;
     if (!mark || !mark.target.hp) continue;
     if (p && p !== mark.target) continue;
+    if (zoom && p) {
+      if (!warned.has(p)) {
+        const safe = intercept(mark) !== "hit";
+        label(
+          safe ? "CLEAR" : "!   INCOMING",
+          w * 0.5,
+          h * 0.665,
+          safe ? mint : red,
+          size + 1,
+          true,
+        );
+      }
+      warned.add(p);
+      continue;
+    }
     const [x, y] = screen(rigs[f.i].muzzle.getWorldPosition(pt)),
       [u, v] = screen(mark);
     const check = intercept(mark),
@@ -625,6 +865,7 @@ function markers() {
     else label(check === "dodge" ? "CLEAR" : "COVER", u, v, mint, size, true);
   }
   for (const s of game.shots) {
+    if (zoom && p && s.source !== p) continue;
     const check = intercept(s);
     const pos = clamp(1 - s.left / 0.15, 0, 1),
       [x, y] = screen(s.origin),
@@ -632,6 +873,12 @@ function markers() {
         typeof check === "object"
           ? project(s.x, 0.99, check.z - 0.18)
           : screen(s);
+    if (
+      !Number.isFinite(x + y + u + v) ||
+      Math.abs(x) > w * 4 ||
+      Math.abs(y) > h * 4
+    )
+      continue;
     const color = s.source.i >= 3 ? red : gold;
     const a = Math.max(0, pos - 0.38),
       b = Math.min(1, pos + 0.15);
@@ -642,11 +889,11 @@ function markers() {
     ctx.globalAlpha = 1;
     line(x + (u - x) * a, y + (v - y) * a, X, Y, white, 1.4);
     if (!reduced && !low) glint(X, Y, 7, color);
-    if (pos < 0.55) glint(x, y, (1 - pos) * (reduced ? 9 : 22), color);
   }
   for (const f of living(game.foes)) {
     const [x, y] = project(f.x, 1.4, f.z),
       top = project(f.x, f.role === "Captain" ? 2.2 : 2.03, f.z)[1] - 7;
+    if (x < 0 || x > w || y < 0 || y > h) continue;
     const marked = f === lock,
       aim = f.mark && (!p || p === f.mark.target);
     const bar = clamp(w * 0.074, 34, 55),
@@ -656,10 +903,12 @@ function markers() {
     ctx.fillRect(left - 2, top - 2, bar + 4, 8);
     ctx.fillStyle = c;
     ctx.fillRect(left, top, (bar * f.hp) / f.max, 4);
-    if (aim || f.role !== "Raider" || marked) {
+    if (aim || f.role !== "Raider" || marked || f.pinned) {
       label(
-        (aim ? "!  " : "") +
-          (f.role === "Rifle" ? "SNIPER" : f.role.toUpperCase()),
+        f.pinned
+          ? "PINNED"
+          : (aim ? "!  " : "") +
+              (f.role === "Rifle" ? "SNIPER" : f.role.toUpperCase()),
         x,
         top - size,
         aim ? "#ff9076" : marked ? gold : white,
@@ -667,56 +916,46 @@ function markers() {
         true,
       );
     }
-    if (marked) {
-      const r = radius;
-      for (const k of [-1, 1])
-        for (const j of [-1, 1]) {
-          for (const [color, thick] of [
-            [ink, 4],
-            [gold, 2],
-          ]) {
-            line(
-              x + k * r,
-              y + j * r,
-              x + k * r,
-              y + j * (r - 7),
-              color,
-              thick,
-            );
-            line(
-              x + k * r,
-              y + j * r,
-              x + k * (r - 7),
-              y + j * r,
-              color,
-              thick,
-            );
-          }
-        }
-      ring(x, y, 2, white, 1.6);
+  }
+  if (p && lock?.hp && mode !== "break" && !p.roll) {
+    const aim = sight(p, aimPoint() || { x: lock.x, y: center(lock) }, zoom);
+    const [x, y] = screen(aim);
+    const spread = Math.abs(project(aim.x + aim.spread, aim.y, aim.z)[0] - x);
+    const r = clamp(spread + 6, 9, 35);
+    const isHead = living(game.foes).some(
+      (f) => hitZone(f, aim.x, aim.y) === "head",
+    );
+    const tint = isHead ? red : gold;
+    for (const sign of [-1, 1]) {
+      for (const [color, weight] of [
+        [ink, 4],
+        [tint, 2],
+      ]) {
+        line(x + sign * r, y, x + sign * (r + 9), y, color, weight);
+        line(x, y + sign * r, x, y + sign * (r + 9), color, weight);
+      }
+      if (confirmation)
+        for (const side of [-1, 1])
+          line(
+            x + sign * 4,
+            y + side * 4,
+            x + sign * 10,
+            y + side * 10,
+            headTime ? red : white,
+            2.5,
+          );
     }
+    ring(x, y, 1.7, ink, 3);
+    ring(x, y, 1.7, white, 2);
+    if (headTime > 0) label("HEADSHOT", x, y + r + 24, gold, size, true);
   }
   for (const b of bursts) {
+    if (zoom && b.id < 3) continue;
     const t = b.age / 0.52;
     const [x, y] = screen(b.point);
     const hit = b.type === "impact",
       c = hit ? (b.id >= 3 ? gold : red) : mint;
     ctx.globalAlpha = clamp((1 - t) * 2, 0, 1);
-    if (hit && t < 0.47) {
-      if (!reduced) glint(x, y, (1 - t * 2) * 26, c);
-      for (let j = 0; j < (low ? 4 : 8); j++) {
-        const th = j * Math.PI * 0.25 + 0.36,
-          d = 4 + t * (j % 2 ? 48 : 72);
-        line(
-          x + d * Math.cos(th),
-          y + d * Math.sin(th),
-          x + (d + 6) * Math.cos(th),
-          y + (d + 6) * Math.sin(th),
-          c,
-          2,
-        );
-      }
-    }
     const what = hit
       ? "−" + b.value
       : b.type === "heal"
@@ -759,18 +998,26 @@ function tick() {
   if (!reduced) anim += step;
   for (let i = bursts.length - 1; i >= 0; i--)
     if ((bursts[i].age += step) > 0.52) bursts.splice(i, 1);
+  confirmation = Math.max(0, confirmation - step);
+  headTime = Math.max(0, headTime - step);
   fireQueue = Math.max(0, fireQueue - step);
   game.tick({
     x: mx + (keys.d ? 1 : 0) - (keys.a ? 1 : 0),
     z: mz + (keys.s ? 1 : 0) - (keys.w ? 1 : 0),
     duck: keys.c || keys.shift || hold.duck != null,
-    fire: fireQueue > 0 || keys[" "] || hold.fire != null,
+    fire: fireQueue > 0 || keys[" "] || hold.fire != null || hold.scene != null,
+    point: aimPoint(),
+    zoom,
   });
+  if (!fireQueue && hold.scene == null && hold.fire == null) aimCursor = null;
   camera(step);
+  fx.update(step, cam, low, reduced);
   if (game.mode === "won" || game.mode === "lost") panel(true);
 }
 function draw(dt) {
   for (const a of game.all) position(a, dt);
+  updateCover(game.walls);
+  fx.update(0, cam, low, reduced);
   weather(anim, cam, low || reduced, dt);
   R.render(S, cam);
   markers();
