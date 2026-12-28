@@ -1,4 +1,4 @@
-// An offline inspection build. Replace only the initial scheduling call.
+// Offline inspection with isolated storage and a deterministic simulation clock.
 // The normal game bundle never imports this module.
 const fs = require("node:fs");
 const bundle = require("../build.cjs");
@@ -12,10 +12,20 @@ const advance = n => {for(let i=0;i<n;i++)tick()}
 async function inspect(){
  await document.fonts.ready
  if (state !== "ready") {
-   if (["yard","docks","supplies","medic","boss","rage"].includes(state)){
-     reset(state==="yard" ? 1 : 2)
+   if (["armoury","loadout","pack","skills"].includes(state)){
+     if(state==="armoury"){
+       inspectKit(0,"weapon",1)
+     }else{
+       Object.assign(profile.members.nathan,{xp:1270,armour:2,mod:1,weapon:1,gear:2,finish:1})
+       inspectKit(2,state==="pack"?"gear":state==="skills"?"path":"weapon",state==="skills"?2:undefined)
+     }
+   }else if(state==="debrief"){
      start()
-     if(["yard","docks"].includes(state)){
+     for(let i=0;i<5400 && !paused;i++)tick()
+   }else if (["yard","docks","northfell","cinder","supplies","medic","boss","rage"].includes(state)){
+     reset(({yard:1,northfell:3,cinder:4})[state] ?? 2)
+     start()
+     if(["yard","docks","northfell","cinder"].includes(state)){
        advance(40);select(game.heroes[1]);keys[" "]=true;advance(40)
      }else if(state==="medic") advance(156)
      else {
@@ -88,12 +98,19 @@ window.onhashchange=()=>location.reload()
 inspect()
 `;
 const html = bundle({
+  // Inspecting a replay must never read or update the player's progress.
+  define: { localStorage: "globalThis.reviewStorage" },
+  banner: {
+    js: "globalThis.reviewStorage = { getItem(){return null}, setItem(){} };",
+  },
   stdin: {
-    contents: source.replace(begin, () => inspection),
+    contents: source
+      .replace("award(profile, game)", "award(profile, game, () => 0)")
+      .replace(begin, () => inspection),
     resolveDir: process.cwd(),
   },
 });
 fs.writeFileSync("review/replay.html", html);
 console.log(
-  "Open review/replay.html. Choose #squad, #yard, #docks, #medic, #boss, #rage or a frame listed in review/README.md.",
+  "Open review/replay.html. Choose #armoury, #debrief, #pack, #northfell, #cinder, #squad or a frame listed in review/README.md.",
 );

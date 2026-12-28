@@ -1,3 +1,13 @@
+import { buildFrontier } from "./frontier.js";
+import { createArmoury, finishes } from "./armoury.js";
+import {
+  restore,
+  loadouts,
+  award,
+  nextReward,
+  progress,
+  ids,
+} from "./progress.mjs";
 import {
   missions,
   supplies,
@@ -12,7 +22,7 @@ import { buildDistrict } from "./districts.js";
 import { squadFrame } from "./framing.mjs";
 import * as T from "three";
 import { createGunFX } from "./gunfx.js";
-import { actor, pose } from "./actors.js";
+import { actor, pose, dress } from "./actors.js";
 import { buildArena } from "./arena.js";
 import { buildCover } from "./cover.js";
 import {
@@ -41,16 +51,21 @@ const V = (...args) => new T.Vector3(...args),
 const clamp = T.MathUtils.clamp;
 // Construct scenery on first visit only. The cast, cover and effects are shared.
 const maps = [],
-  stars = records();
+  stars = records(),
+  profile = restore(stars);
+let hard = false;
 let backdrop,
   weather,
   pack = null;
 function locationScene(index) {
   if (!maps[index]) {
     const stage = new T.Scene();
-    const update = index
-      ? buildDistrict(stage, R, index)
-      : buildArena(stage, R);
+    const update =
+      index >= 3
+        ? buildFrontier(stage, R, index)
+        : index
+          ? buildDistrict(stage, R, index)
+          : buildArena(stage, R);
     maps[index] = { stage, update };
   }
   const { stage, update } = maps[index];
@@ -65,7 +80,7 @@ function locationScene(index) {
 locationScene(0);
 const updateCover = buildCover(S, barriers),
   fx = createGunFX(S);
-let game = new Battle(event),
+let game = new Battle(event, 0, loadouts(profile)),
   anim = 0,
   paused = false,
   muted = true,
@@ -112,6 +127,11 @@ for (const rig of rigs) {
   S.add(rig.g, rig.shadow);
 }
 const icons = {
+  north: "M2 19l6-11 4 7m-2-4 4-8 8 16H2M13 9l2 2 2-2",
+  forge: "M2 21V10l7-4v5l7-5v5l4 1V3h2v18H2zm4-6h2m3 0h2m3 0h2",
+  difficulty: "M4 18l8-6 8 6M4 12l8-6 8 6",
+  armoury: "M4 21V7l4-4h8l4 4v14H4Zm0-9h16M9 21v-5h6v5M9 8h6",
+
   star: "M12 2l3 6.5 7 .8-5.3 4.9 1.5 7L12 17.5l-6.2 3.7 1.5-7L2 9.3l7-.8Z",
   station:
     "M3 21h13M5 21V4a1 1 0 011-1h7a1 1 0 011 1v17M5 11h9m0 2h2q1 0 1 1v3a2 2 0 004 0V8l-3-3m.5 1V9l2.5 2",
@@ -182,6 +202,42 @@ function portraits() {
   });
 }
 const cards = portraits();
+function outfit() {
+  const builds = loadouts(profile);
+  builds.forEach((v, i) => dress(rigs[i], v));
+}
+outfit();
+let returnMission = 0,
+  returnPlayer;
+const armoury = createArmoury(R, profile, cards, () => {
+  armoury.hide();
+  document.querySelector("main").hidden = false;
+  $("marks").hidden = $("shade").hidden = false;
+  reset(returnMission, returnPlayer);
+});
+function inspectKit(i = game.player?.i ?? 0, slot = "weapon", item) {
+  if (!["won", "lost", "ready"].includes(game.mode)) return;
+  const end = game.mode !== "ready";
+  returnMission =
+    game.mode === "won"
+      ? Math.min(game.mission + 1, missions.length - 1)
+      : game.mission;
+  returnPlayer = end ? undefined : game.player?.i;
+  paused = true;
+  clear();
+  $("panel").hidden = true;
+  $("marks").hidden = $("shade").hidden = true;
+  document.querySelector("main").hidden = true;
+  armoury.open(i, slot, item);
+}
+$("squad").innerHTML = svg("armoury") + "Armoury";
+$("squad").onclick = () => inspectKit();
+$("hard").onclick = () => {
+  if (game.mode !== "ready" || paused) return;
+  hard = !hard;
+  reset(game.mission, game.player?.i);
+};
+
 function starsHTML(n) {
   return [1, 2, 3]
     .map(
@@ -193,7 +249,7 @@ function starsHTML(n) {
 const locations = missions.map((m, i) => {
   const button = document.createElement("button");
   button.innerHTML =
-    svg(["station", "yard", "docks"][i]) +
+    svg(["station", "yard", "docks", "north", "forge"][i]) +
     "<span><b>" +
     m.name +
     "</b><strong>" +
@@ -208,11 +264,22 @@ const locations = missions.map((m, i) => {
 });
 function campaignHeader() {
   const ready = game.mode === "ready";
-  $("missions").hidden = !ready;
+  $("missions").hidden = $("hard").hidden = $("squad").hidden = !ready;
+  $("auto").hidden = ready;
+  $("hard").setAttribute("aria-pressed", String(hard));
+  $("hard").innerHTML = svg("difficulty") + (hard ? "Hard" : "Normal");
+  const scores = hard ? profile.hardStars : stars;
   $("wave").hidden = ready;
   $("kicker").textContent = ready
-    ? "Campaign   ·   " + stars.reduce((a, b) => a + b, 0) + " / 9 stars"
-    : "The Quiet Years";
+    ? (hard ? "Hard" : "Campaign") +
+      "   ·   " +
+      scores.reduce((a, b) => a + b, 0) +
+      " / " +
+      missions.length * 3 +
+      " stars"
+    : hard
+      ? "The Quiet Years · Hard"
+      : "The Quiet Years";
   $("location").textContent = ready
     ? "The Quiet Years"
     : missions[game.mission].name;
@@ -225,10 +292,10 @@ function campaignHeader() {
         ", " +
         missions[i].level +
         ", " +
-        stars[i] +
+        scores[i] +
         " of 3 stars",
     );
-    button.querySelector(".rating").innerHTML = starsHTML(stars[i]);
+    button.querySelector(".rating").innerHTML = starsHTML(scores[i]);
   });
 }
 const supplyButtons = supplies.map(({ name, detail, icon }, i) => {
@@ -310,6 +377,7 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cam.aspect = aspect;
   camera(1, true);
+  if (armoury.active) armoury.fit();
 }
 function quality(useLow, scale = 1) {
   low = useLow;
@@ -409,6 +477,8 @@ function say(text, duration = 1.45) {
   until = game.time + duration;
 }
 function event(type, v, n) {
+  if (type === "tagHit") say("Mark hit  ·  +25% damage", 0.9);
+  if (type === "refund") say("Deadeye  ·  +1 round", 0.9);
   if (type === "rage") say("Warden · Five-round bursts", 2.1);
   if (type === "enemyHeal") type = "heal";
   if (type === "switch") {
@@ -462,7 +532,7 @@ function event(type, v, n) {
 }
 function select(h) {
   if (!paused) {
-    game.select(h);
+    game.select(game.mode === "ready" && game.player === h ? null : h);
     ui();
   }
 }
@@ -521,11 +591,13 @@ function ui() {
     mode === "ready"
       ? p
         ? kit[p.i].name + " selected · Start in control"
-        : missions[game.mission].level +
-          "  ·  " +
-          (game.mission
-            ? missions[game.mission].tip
-            : "Pick a survivor or start on Auto")
+        : hard
+          ? "Hard  ·  +50% XP  ·  Stronger enemies"
+          : missions[game.mission].level +
+            "  ·  " +
+            (game.mission
+              ? missions[game.mission].tip
+              : "Pick a survivor or start on Auto")
       : !p
         ? "Tap a portrait to take control"
         : p.roll
@@ -548,19 +620,24 @@ function ui() {
     bar.classList.toggle("on", i < wave),
   );
   cards.forEach((el, i) => {
-    const a = game.heroes[i];
+    const a = game.heroes[i],
+      member = profile.members[ids[i]];
+    const lobby = mode === "ready";
+    const xp = progress(member);
+    el.querySelector("small").classList.toggle("grade", lobby);
     el.disabled = !a.hp;
     el.classList.toggle("active", a === p);
     el.classList.toggle("threat", danger(game, a));
     el.setAttribute("aria-pressed", String(a === p));
     const bar = el.querySelector("i");
-    bar.style.transform = "scaleX(" + a.hp / a.max + ")";
+    bar.classList.toggle("levelBar", lobby);
+    bar.style.transform = "scaleX(" + (lobby ? xp.fill : a.hp / a.max) + ")";
     bar.style.backgroundColor =
       game.shield > 0 ? "#89cdff" : a.hp < a.max * 0.35 ? "#ff7961" : "";
     el.classList.toggle("load", !!a.reload);
     el.querySelector("small").textContent = a.hp
       ? mode === "ready"
-        ? kit[i].role
+        ? "Lv " + xp.level + " · " + kit[i].role
         : a.roll
           ? "Rolling"
           : a.reload
@@ -575,7 +652,7 @@ function ui() {
     );
   });
   if (manual) {
-    const k = kit[p.i],
+    const k = p.kit,
       button = $("skill");
     const label = p.skill > 0 ? Math.ceil(p.skill) + "s" : k.ability;
     $("weapon").textContent = p.reload ? "Reloading" : k.weapon;
@@ -607,26 +684,95 @@ function start() {
   clear();
   ui();
 }
+function results() {
+  const report = award(profile, game);
+  const { members, loot } = report;
+  $("xpRows").replaceChildren();
+  members.forEach((m, i) => {
+    const b = document.createElement("button");
+    const upgraded = m.level > m.before;
+    const label = upgraded
+      ? "Unlocked · " +
+        Array.from({ length: m.level - m.before }, (_, j) =>
+          nextReward(m.before + 1 + j),
+        ).join(" + ")
+      : m.need
+        ? m.xp + " / " + m.need + " XP" + (m.specialty ? " · Role bonus" : "")
+        : "Mastery complete";
+    b.innerHTML =
+      '<img alt="" src="' +
+      cards[i].querySelector("img").src +
+      '"><span><b>+' +
+      m.gained +
+      " XP</b>" +
+      kit[i].name +
+      " · Lv " +
+      m.level +
+      '<i><i style="width:' +
+      m.fill * 100 +
+      '%"></i></i><small>' +
+      label +
+      "</small></span>" +
+      svg("go");
+    b.onclick = () =>
+      inspectKit(
+        i,
+        upgraded
+          ? [
+              "",
+              "weapon",
+              "mod",
+              "gear",
+              "armour",
+              "perk",
+              "path",
+              "finish",
+              "path",
+              "finish",
+              "path",
+            ][m.level]
+          : "weapon",
+      );
+    $("xpRows").append(b);
+  });
+  $("salvage").textContent = [
+    loot
+      ? "Rare finish  ·  " + kit[loot.i].name + "  /  " + finishes[loot.index]
+      : "",
+    !profile.stored ? "Storage unavailable · Progress lasts this session" : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  $("equipReward").onclick = () =>
+    inspectKit(loot?.i ?? 0, loot ? "finish" : "weapon", loot?.index);
+}
 function panel(end = false) {
   paused = true;
   clear();
   const won = game.mode === "won";
   $("panel").hidden = false;
+  $("panel").classList.toggle("debrief", end);
+  $("rewards").hidden = $("equipReward").hidden = !end;
   $("drop").inert = true;
   $("guide").hidden = end;
   $("resume").hidden = end;
   document.querySelector("main").inert = true;
   const m = missions[game.mission];
-  $("chapter").textContent = "The Quiet Years  /  " + m.name;
+  $("chapter").textContent =
+    (game.hard ? "Hard  /  " : "The Quiet Years  /  ") + m.name;
   $("title").textContent = end
     ? won
-      ? "Mission clear"
+      ? game.mission === missions.length - 1
+        ? "Foundry held"
+        : "Mission clear"
       : "Squad down"
     : "Field guide";
   $("tactics").textContent = [
     "The captain hits hard enough to break weakened cover. Watch the dashed line and roll clear.",
     "Hold cover until the gunner finishes all three shots. The mint line shows a medic treating another enemy. Pin the medic to interrupt.",
     "Pin medics to stop healing. Shoot the Warden’s visor to bypass body armour. At half health he switches to five-round bursts.",
+    "Stop the medics in wave two. Save intact barriers for the captains.",
+    "Pin the medic and concentrate on one Warden. Roll clear of the second Warden’s burst.",
   ][game.mission];
   $("result").hidden = $("medals").hidden = !end;
   $("options").hidden = $("view").hidden = end;
@@ -635,7 +781,8 @@ function panel(end = false) {
   if (end) {
     const st = game.stats,
       alive = living(game.heroes).length;
-    if (won) save(stars, game);
+    if (won && !game.hard) save(stars, game);
+    results();
     $("medals").innerHTML = starsHTML(score(game));
     $("result").textContent =
       game.kills +
@@ -657,11 +804,11 @@ function panel(end = false) {
           st.heads +
           (st.heads === 1 ? " headshot" : " headshots")
         : "") +
-      "\n\n" +
+      "\n" +
       (won
         ? score(game) === 3
           ? "Perfect run. All three stars earned."
-          : "For three stars, win with everyone alive and land three manual headshots."
+          : "Three stars · Win with all three alive and land 3 headshots."
         : m.tip);
     if (next)
       $("nextMission").innerHTML =
@@ -685,7 +832,8 @@ $("restart").onclick = () => reset(game.mission);
 $("nextMission").onclick = () => reset(game.mission + 1);
 function reset(index, selected) {
   locationScene(index);
-  game = new Battle(event, index);
+  game = new Battle(event, index, loadouts(profile), hard);
+  outfit();
   if (selected != null) game.select(game.heroes[selected]);
   pack = null;
   $("drop").hidden = true;
@@ -839,6 +987,19 @@ C.onlostpointercapture = (e) => {
 };
 window.onkeydown = (e) => {
   const k = e.key.toLowerCase();
+  if (armoury.active) {
+    if (!e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) armoury.key(k);
+    return;
+  }
+  if (
+    k === "b" &&
+    !paused &&
+    game.mode === "ready" &&
+    !e.repeat &&
+    !e.ctrlKey &&
+    !e.metaKey
+  )
+    return inspectKit();
   if (k === " " && !paused) e.preventDefault();
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   if (k === "escape" || k === "p") {
@@ -854,7 +1015,8 @@ window.onkeydown = (e) => {
   if (game.mode === "ready" && (k === "arrowleft" || k === "arrowright")) {
     e.preventDefault();
     return reset(
-      (game.mission + (k === "arrowleft" ? 2 : 1)) % 3,
+      (game.mission + (k === "arrowleft" ? missions.length - 1 : 1)) %
+        missions.length,
       game.player?.i,
     );
   }
@@ -888,7 +1050,7 @@ function position(a, dt) {
     f = a === game.player && !a.roll && aimCursor ? aimPoint() : a.focus,
     foe = a.i >= 3;
   const drop = clamp(a.down * 2.65, 0, 1);
-  r.reloadPhase = a.reload ? 1 - a.reload / kit[a.i].load : null;
+  r.reloadPhase = a.reload ? 1 - a.reload / a.kit.load : null;
   r.rollPhase = a.roll?.phase ?? null;
   r.rollDir = a.roll?.dir ?? 1;
   r.reduced = reduced;
@@ -1112,23 +1274,33 @@ function markers() {
       ctx.fillStyle = ink;
       ctx.fillRect(left + bar / 2 - 1, top - 1, 2, 6);
     }
-    if (aim || f.role !== "Raider" || marked || f.pinned) {
+    if (aim || f.role !== "Raider" || marked || f.pinned || f.tag > 0) {
       label(
-        f.aid
-          ? "HEALING"
-          : f.pinned
-            ? "PINNED"
-            : (aim ? "!  " : "") +
-              (f.enraged
-                ? w > 750
-                  ? "WARDEN · FURY"
-                  : "FURY"
-                : f.role === "Rifle"
-                  ? "SNIPER"
-                  : f.role.toUpperCase()),
+        f.tag > 0
+          ? "MARKED"
+          : f.aid
+            ? "HEALING"
+            : f.pinned
+              ? "PINNED"
+              : (aim ? "!  " : "") +
+                (f.enraged
+                  ? w > 750
+                    ? "WARDEN · FURY"
+                    : "FURY"
+                  : f.role === "Rifle"
+                    ? "SNIPER"
+                    : f.role.toUpperCase()),
         x,
         top - size,
-        f.aid ? mint : aim || f.enraged ? "#ff9076" : marked ? gold : white,
+        f.tag > 0
+          ? gold
+          : f.aid
+            ? mint
+            : aim || f.enraged
+              ? "#ff9076"
+              : marked
+                ? gold
+                : white,
         size,
         true,
       );
@@ -1263,6 +1435,10 @@ function tick() {
   if (game.mode === "won" || game.mode === "lost") panel(true);
 }
 function draw(dt) {
+  if (armoury.active) {
+    armoury.draw(dt, reduced);
+    return;
+  }
   for (const a of game.all) position(a, dt);
   updateCover(game.walls);
   fx.update(0, cam, low, reduced);
@@ -1276,7 +1452,8 @@ let last = performance.now(),
 function loop(now) {
   const delta = (now - last) / 1000;
   last = now;
-  if (!paused) {
+  if (armoury.active) draw(Math.min(delta, 0.1));
+  else if (!paused) {
     track(delta);
     acc += Math.min(delta, 0.2);
     while (acc >= step && !paused) {

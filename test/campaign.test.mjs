@@ -63,7 +63,7 @@ test("Campaign stores best star ratings locally and ignores invalid saves", (t) 
   );
   const game = new Battle(undefined, 1);
   const stars = records();
-  assert.deepEqual(stars, [0, 0, 0]);
+  assert.deepEqual(stars, [0, 0, 0, 0, 0]);
   game.mode = "won";
   game.stats.heads = 3;
   save(stars, game);
@@ -72,11 +72,11 @@ test("Campaign stores best star ratings locally and ignores invalid saves", (t) 
   game.stats.heads = 0;
   assert.equal(score(game), 1);
   save(stars, game);
-  assert.deepEqual(records(), [0, 3, 0]);
+  assert.deepEqual(records(), [0, 3, 0, 0, 0]);
   game.mode = "lost";
   assert.equal(score(game), 0);
   data = "[17,-5,2]";
-  assert.deepEqual(records(), [0, 0, 2]);
+  assert.deepEqual(records(), [0, 0, 2, 0, 0]);
 });
 
 for (const [w, h] of [

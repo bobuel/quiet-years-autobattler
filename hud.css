@@ -1330,3 +1330,967 @@ body.precision #scene {
     font-size: 8px;
   }
 }
+
+/* V1 campaign */
+#squad,
+#hard {
+  height: var(--card-h);
+  padding: 0 0.92em;
+  font-size: 1.12em;
+}
+#squad {
+  color: var(--g);
+  border-color: #f2c767ba;
+}
+#hard[aria-pressed="true"] {
+  color: #ff9980;
+  border-color: #ff7b58;
+}
+#missions button {
+  padding: 0.64em 0.88em;
+  gap: 0.58em;
+}
+#missions b {
+  display: none;
+}
+#missions strong {
+  display: block;
+}
+#missions button > svg {
+  width: 1.5em;
+}
+#team .grade {
+  font-size: 0.63em;
+  letter-spacing: 0.04em;
+  color: var(--g);
+}
+#team .grade sup {
+  font: inherit;
+}
+#team .active .grade {
+  color: var(--g);
+}
+#team button .levelBar {
+  background: var(--g);
+}
+#panel.debrief article {
+  width: min(100%, 560px);
+  font-size: clamp(14px, 1.24vw, 19px);
+}
+.debrief h1 {
+  font-size: 2.25em;
+}
+.debrief #medals {
+  float: right;
+  margin: -1.4em 0 0;
+  font-size: 1.2em;
+}
+.debrief #result {
+  font-size: 0.95em;
+  line-height: 1.43;
+  margin: 0.72em 0;
+}
+#xpRows {
+  display: grid;
+  gap: 6px;
+}
+#xpRows button {
+  display: flex;
+  gap: 0.8em;
+  background: #132632;
+  min-height: 3.9em;
+  align-items: center;
+  padding: 0.3em 0.8em 0.3em 0.35em;
+  text-align: left;
+  justify-content: flex-start;
+}
+#xpRows img {
+  width: 3em;
+  height: 3.2em;
+  object-fit: cover;
+  background: #243944;
+  border-radius: 0.23em;
+}
+#xpRows span {
+  display: block;
+  flex: 1;
+  letter-spacing: 0.04em;
+}
+#xpRows b {
+  float: right;
+  color: var(--g);
+}
+#xpRows small {
+  color: #b7cbd6;
+  font-size: 0.8em;
+  line-height: 1.15;
+}
+#xpRows i,
+#record i {
+  display: block;
+  height: 0.31em;
+  background: #455963;
+  margin: 0.34em 0;
+  border-radius: 0.1em;
+}
+#xpRows i i,
+#record i i {
+  background: var(--g);
+  margin: 0;
+}
+#salvage {
+  font-size: 0.99em;
+  margin-top: 0.8em;
+  letter-spacing: 0.024em;
+  color: var(--mint);
+}
+#salvage:empty {
+  display: none;
+}
+.debrief article nav {
+  margin-top: 1em;
+  gap: 6px;
+}
+.debrief article nav button {
+  padding: 0.58em 0.32em;
+}
+#nextMission {
+  order: 3;
+  flex-grow: 1.38;
+}
+#equipReward {
+  order: 2;
+  color: var(--g);
+}
+#restart {
+  order: 1;
+}
+#resume {
+  order: 2;
+}
+@media (min-width: 751px) and (max-width: 1170px) {
+  #missions button {
+    padding: 0.45em 0.68em;
+  }
+  #missions button > svg {
+    display: none;
+  }
+  #missions .rating {
+    justify-content: center;
+  }
+  #missions strong {
+    font-size: 1em;
+  }
+}
+@media (min-width: 751px) and (max-width: 880px) {
+  #missions {
+    gap: 4px;
+  }
+  #missions button {
+    padding: 0.45em 0.55em;
+  }
+  header:has(#missions:not([hidden])) #brand div {
+    font-size: 1.5em;
+  }
+  header:has(#missions:not([hidden])) #brand svg {
+    display: none;
+  }
+}
+@media (max-width: 750px) {
+  #missions {
+    width: min(100%, 530px);
+  }
+  #missions button > svg {
+    display: none;
+  }
+  #missions .rating {
+    justify-content: center;
+  }
+  #missions strong {
+    font-size: clamp(10px, 2.7vw, 13px);
+    letter-spacing: 0.01em;
+  }
+  #missions button {
+    padding: 0.4em 0.15em;
+  }
+  #squad,
+  #hard {
+    font-size: 1em;
+    gap: 0.38em;
+    padding: 0 0.7em;
+  }
+  #squad svg,
+  #hard svg {
+    width: 1.32em;
+  }
+}
+@media (max-width: 750px) and (max-height: 470px) {
+  #missions {
+    width: min(64%, 420px);
+  }
+  header:has(#missions:not([hidden])) #brand {
+    display: none;
+  }
+  #missions strong {
+    font-size: clamp(10px, 2vw, 13px);
+  }
+}
+@media (min-width: 611px) and (max-width: 900px) {
+  #actions:has(#go:not([hidden])) #go {
+    min-width: 0;
+    font-size: 1.15em;
+    padding: 0 0.64em;
+  }
+  #squad,
+  #hard {
+    padding: 0 0.6em;
+    font-size: 1em;
+  }
+}
+@media (max-width: 610px) {
+  #squad,
+  #hard {
+    flex: 1;
+    padding: 0 0.32em;
+  }
+  #actions:has(#go:not([hidden])) {
+    gap: 5px;
+  }
+  #actions:has(#go:not([hidden])) #go {
+    flex: 1.52;
+    padding: 0 0.35em;
+    font-size: clamp(13px, 3.8vw, 17px);
+  }
+  #missions {
+    gap: 3px;
+  }
+  #team small.grade {
+    font-size: clamp(8px, 2.35vw, 11px);
+  }
+}
+@media (max-width: 380px) {
+  #missions strong {
+    font-size: 9.5px;
+  }
+  #squad,
+  #hard {
+    font-size: 11px;
+  }
+  .debrief #medals {
+    font-size: 0.93em;
+    margin-top: -1.74em;
+  }
+}
+@media (min-width: 480px) and (max-width: 610px) and (max-height: 520px) {
+  #actions:has(#go:not([hidden])) {
+    width: 55%;
+  }
+  #actions:has(#go:not([hidden])) #go {
+    font-size: 13px;
+  }
+  #squad,
+  #hard {
+    font-size: 11px;
+  }
+  #hard svg,
+  #go svg {
+    display: none;
+  }
+}
+@media (max-height: 540px) and (min-width: 525px) {
+  .debrief article {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    grid-template-rows: auto auto 1fr auto auto;
+    column-gap: 1.2em;
+    padding: 1em;
+  }
+  #panel.debrief article {
+    width: min(100%, 760px);
+  }
+  .debrief #rewards {
+    grid-column: 2;
+    grid-row: 1/5;
+  }
+  .debrief #medals {
+    float: none;
+    margin: 0;
+    grid-row: 3;
+  }
+  .debrief #result {
+    grid-row: 4;
+    align-self: start;
+  }
+  .debrief nav {
+    grid-column: 1/-1;
+    grid-row: 5;
+  }
+}
+
+/* Full-screen inspection. The camera projects the model into the open part
+   of this grid, keeping head and feet clear of every control. */
+#locker {
+  --e: clamp(14px, min(1.44vw, 2.35vh), 23px);
+  --r: clamp(12px, 1.9vw, 40px);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(49%, 820px);
+  grid-template-rows: auto minmax(0, 1fr);
+  background:
+    linear-gradient(
+      90deg,
+      #07111f42,
+      transparent 32%,
+      #04101a38 49%,
+      #06101be6 68%
+    ),
+    linear-gradient(#03101c60, transparent 29% 77%, #030e19aa);
+  padding: max(env(safe-area-inset-top), var(--r))
+    max(env(safe-area-inset-right), var(--r))
+    max(env(safe-area-inset-bottom), var(--r))
+    max(env(safe-area-inset-left), var(--r));
+  gap: var(--r);
+  font-size: var(--e);
+}
+.lockerTop {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.lockerTop > button,
+#rotate {
+  font-size: 0.9em;
+  padding: 0.76em 0.95em;
+  background: #0c1924de;
+}
+#crew {
+  display: flex;
+  gap: 0.56em;
+}
+#crew button {
+  height: 3.75em;
+  width: 9.6em;
+  padding: 0;
+  border-radius: 0.38em;
+  gap: 0.8em;
+  overflow: hidden;
+  justify-content: flex-start;
+  text-align: left;
+}
+#crew button span {
+  font-size: 1.12em;
+}
+#crew small {
+  display: block;
+  font-size: 0.72em;
+  margin-top: 0.25em;
+  letter-spacing: 0.09em;
+  color: #bfd3df;
+}
+#crew img {
+  height: 100%;
+  width: 39%;
+  object-fit: cover;
+  background: linear-gradient(115deg, #506778, #162a35);
+}
+#crew button[aria-pressed="true"],
+#pieces button[aria-pressed="true"] {
+  background: linear-gradient(110deg, #453b2b, #1f2525);
+  border-color: var(--g);
+  box-shadow:
+    inset 3px 0 var(--g),
+    0 6px 12px #0003;
+  color: var(--g);
+}
+#crew button[aria-pressed="true"] img {
+  background: linear-gradient(115deg, #816642, #2e352f);
+}
+#model {
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  min-height: 0;
+}
+#model:active {
+  cursor: grabbing;
+}
+.studioLabel {
+  position: absolute;
+  top: 2%;
+  left: 2%;
+  text-transform: uppercase;
+  text-shadow: 0 2px 7px #010711;
+}
+.studioLabel small {
+  display: block;
+  letter-spacing: 0.18em;
+  font-size: 0.9em;
+  color: var(--g);
+}
+.studioLabel b {
+  display: block;
+  font-size: clamp(36px, 4vw, 84px);
+  line-height: 1.12;
+}
+#rotate {
+  position: absolute;
+  bottom: 1.5%;
+  left: 2%;
+  border-radius: 2em;
+}
+#rack {
+  align-self: center;
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.03em;
+  background: linear-gradient(155deg, #162b39f7, #08131efc 82%);
+  border: var(--line);
+  border-radius: 0.62em;
+  box-shadow: 0 10px 32px #030b12a1;
+  padding: clamp(17px, 2vw, 44px);
+  scrollbar-width: thin;
+  scrollbar-color: #ffc967 #112435;
+}
+#rack > * {
+  flex-shrink: 0;
+}
+#record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+#record h2 {
+  font-size: 2.25em;
+  text-transform: uppercase;
+  margin: 0;
+  letter-spacing: 0.014em;
+}
+#record > div {
+  width: 48%;
+  text-align: right;
+}
+#record b {
+  font-size: 1em;
+  letter-spacing: 0.05em;
+  color: var(--g);
+}
+#record small {
+  font-size: 0.9em;
+  color: #b9d1df;
+  letter-spacing: 0.03em;
+}
+#tabs {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 1px solid #afc2d539;
+}
+#tabs button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.47em;
+  background: transparent;
+  font-size: 0.76em;
+  letter-spacing: 0.054em;
+  color: #a7bfcc;
+  padding: 0.62em 0 0.9em;
+  min-width: 0;
+  min-height: 44px;
+  box-shadow: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+#tabs svg {
+  width: 1.9em;
+  height: 1.9em;
+}
+#tabs button[aria-pressed="true"],
+#tabs button:hover {
+  color: var(--g);
+  border-bottom-color: var(--g);
+  background: linear-gradient(transparent, #ffbb361a);
+}
+#pieces {
+  display: grid;
+  gap: 0.56em;
+}
+#pieces button {
+  gap: 0.8em;
+  justify-content: start;
+  padding: 0.7em 0.85em;
+  min-height: 4.6em;
+  letter-spacing: 0;
+  text-align: left;
+  background: linear-gradient(120deg, #253c49, #162530);
+  border-color: #426072aa;
+}
+#pieces button span:nth-child(2) {
+  flex: 1;
+}
+#pieces button b {
+  display: block;
+  font-size: 1.2em;
+  letter-spacing: 0.035em;
+}
+#pieces button small {
+  display: block;
+  line-height: 1.28;
+  font-weight: 400;
+  font-size: clamp(12px, 0.91em, 19px);
+  margin-top: 0.18em;
+  color: #d2e3ec;
+  text-transform: none;
+}
+#pieces em {
+  display: flex;
+  gap: 0.36em;
+  align-items: center;
+  font-style: normal;
+  font-size: 0.88em;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: #bed3df;
+}
+#pieces em:empty {
+  display: none;
+}
+#pieces em svg {
+  width: 1.24em;
+  height: 1.24em;
+}
+#pieces .worn em {
+  color: var(--mint);
+}
+#pieces .partIcon {
+  width: 2.94em;
+  height: 2.94em;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #ecf3ee;
+  background: #08141d70;
+  border: 1px solid #ffffff1c;
+  border-radius: 0.35em;
+}
+#pieces .partIcon svg {
+  width: 1.8em;
+  height: 1.8em;
+}
+#pieces .locked .partIcon {
+  color: #a2b6bf;
+}
+#pieces .copper .partIcon {
+  color: #fbb273;
+  background: linear-gradient(145deg, #311809, #926233);
+}
+#pieces .glacier .partIcon {
+  color: #c0edf5;
+  background: linear-gradient(145deg, #275982, #529bc2);
+}
+#pieces .worn .partIcon {
+  color: var(--g);
+}
+#stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+#stats div {
+  text-align: center;
+  border-right: 1px solid #b9e3f139;
+}
+#stats div:last-child {
+  border: none;
+}
+#stats small {
+  text-transform: uppercase;
+  color: #b2c9d6;
+  font-size: 0.78em;
+  letter-spacing: 0.07em;
+}
+#stats b {
+  display: block;
+  font-size: 1.28em;
+  margin-top: 0.2em;
+}
+#stats del {
+  font-size: 0.67em;
+  color: #a3b4bf;
+  letter-spacing: 0;
+}
+#stats .better {
+  color: var(--mint);
+}
+#stats .worse {
+  color: #ffa08e;
+}
+.lockerFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.9em;
+  border-top: 1px solid #8faabd4a;
+  padding-top: 1em;
+}
+#wear {
+  min-width: 9em;
+  min-height: max(44px, 3em);
+  font-size: 1.14em;
+}
+#wear:disabled {
+  color: #afc9d6;
+  background: #213440;
+  border: var(--line);
+  box-shadow: none;
+}
+#saveState {
+  color: #bed2dc;
+  font-size: 0.93em;
+  line-height: 1.22;
+}
+@media (max-width: 1000px), (max-height: 625px) {
+  #locker {
+    --r: 12px;
+    grid-template-columns: minmax(0, 1fr) min(54%, 670px);
+  }
+  #rack {
+    padding: 1em;
+    gap: 0.71em;
+  }
+  #pieces button {
+    padding: 0.5em 0.64em;
+    gap: 0.62em;
+    min-height: 4.1em;
+  }
+  #crew button {
+    height: 3.43em;
+    width: 8em;
+    gap: 0.54em;
+  }
+  #record h2 {
+    font-size: 1.95em;
+  }
+  #pieces .partIcon {
+    width: 2.6em;
+    height: 2.6em;
+  }
+  #wear {
+    min-width: 7.5em;
+  }
+  #stats b {
+    font-size: 1.12em;
+  }
+  #tabs button {
+    letter-spacing: 0.015em;
+  }
+  .studioLabel {
+    top: 0;
+    left: 0;
+  }
+  .studioLabel b {
+    font-size: 2.1em;
+  }
+}
+@media (orientation: portrait), (max-width: 620px) and (min-height: 525px) {
+  #locker {
+    --e: clamp(14px, 2.1vw, 18px);
+    --r: clamp(7px, 1.5vh, 14px);
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: linear-gradient(
+      #03121d60,
+      transparent 20% 30%,
+      #04101e87 54%,
+      #08131c
+    );
+  }
+  #model {
+    min-height: 0;
+  }
+  #rack {
+    width: 100%;
+    padding: 0.85em;
+    max-height: 54vh;
+    align-self: end;
+    gap: 0.73em;
+  }
+  #record h2 {
+    font-size: 1.74em;
+  }
+  #record > div {
+    width: 54%;
+  }
+  #record small {
+    font-size: 0.82em;
+  }
+  #pieces button {
+    padding: 0.48em 0.62em;
+    min-height: 4.15em;
+  }
+  #pieces button b {
+    font-size: 1.07em;
+  }
+  #pieces em {
+    font-size: 0.76em;
+  }
+  #crew {
+    gap: 0.32em;
+    flex: 1;
+    justify-content: center;
+  }
+  #crew button {
+    min-width: 0;
+    flex: 1;
+    max-width: 9em;
+    gap: 0.42em;
+  }
+  #crew button span {
+    font-size: 0.94em;
+  }
+  #crew img {
+    width: 36%;
+  }
+  #crew small {
+    font-size: 0.83em;
+  }
+  .lockerTop > button {
+    padding: 0;
+  }
+  .lockerTop > button span {
+    display: none;
+  }
+  .lockerFoot {
+    padding-top: 0.7em;
+  }
+  .studioLabel b {
+    font-size: 1.84em;
+  }
+  .studioLabel small {
+    font-size: 0.74em;
+  }
+  #stats b {
+    font-size: 1.05em;
+  }
+}
+@media (max-width: 420px), (max-height: 505px) {
+  #locker {
+    --r: 8px;
+    --e: 13px;
+  }
+  #rack {
+    gap: 0.58em;
+    padding: 0.77em;
+  }
+  #tabs button {
+    font-size: 10px;
+    padding: 0.48em 0;
+    gap: 0.38em;
+  }
+  #pieces {
+    gap: 0.38em;
+  }
+  #pieces .partIcon {
+    width: 2em;
+    height: 2em;
+  }
+  #pieces .partIcon svg {
+    width: 1.3em;
+    height: 1.3em;
+  }
+  #pieces button small {
+    font-size: 12px;
+  }
+  #wear {
+    font-size: 1em;
+  }
+  #stats b {
+    font-size: 1.05em;
+  }
+  #saveState {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  #crew img {
+    display: none;
+  }
+  #crew button {
+    justify-content: center;
+    text-align: center;
+  }
+  #pieces .partIcon {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #locker {
+    --r: 7px;
+    gap: 6px;
+    --e: 12px;
+    grid-template-columns: minmax(0, 1fr) min(57%, 700px);
+  }
+  #record h2 {
+    font-size: 1.55em;
+  }
+  #record > div {
+    display: flex;
+    gap: 0.75em;
+    align-items: center;
+    justify-content: end;
+    width: auto;
+  }
+  #record small {
+    margin: 0;
+  }
+  #record i {
+    display: none;
+  }
+  #rack {
+    gap: 5px;
+    padding: 8px;
+  }
+  #pieces button {
+    min-height: 42px;
+    padding: 4px 6px;
+  }
+  #pieces button b {
+    font-size: 13px;
+  }
+  #pieces button small {
+    margin-top: 1px;
+    line-height: 1.14;
+  }
+  #stats b {
+    font-size: 13px;
+  }
+  #stats small {
+    font-size: 10px;
+  }
+  #tabs button {
+    font-size: 10px;
+    gap: 2px;
+    padding: 3px 0;
+  }
+  #tabs svg {
+    width: 17px;
+    height: 17px;
+  }
+  .lockerFoot {
+    padding: 0.3em 0 0;
+  }
+  .studioLabel b {
+    font-size: 1.7em;
+  }
+  #wear {
+    font-size: 13px;
+  }
+  .lockerTop > button {
+    font-size: 12px;
+  }
+  #crew button {
+    min-height: 44px;
+  }
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  #record {
+    display: none;
+  }
+  #rotate span {
+    display: none;
+  }
+  #pieces .partIcon {
+    display: none;
+  }
+  .studioLabel small {
+    display: none;
+  }
+}
+
+#crew {
+  min-width: 0;
+}
+#rack button,
+#panel button {
+  touch-action: pan-y;
+}
+@media (orientation: portrait) and (max-height: 740px) {
+  #rack {
+    max-height: 61vh;
+    gap: 6px;
+    padding: 8px;
+  }
+  #pieces button {
+    min-height: 46px;
+    padding: 4px 6px;
+  }
+  #crew button {
+    width: auto;
+  }
+  .lockerFoot {
+    padding-top: 5px;
+  }
+}
+@media (orientation: portrait) and (max-width: 390px) {
+  #crew button {
+    gap: 0.25em;
+  }
+  #crew button span {
+    font-size: 0.88em;
+    letter-spacing: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 365px) {
+  #rack {
+    padding: 5px 7px;
+    gap: 3px;
+  }
+  #tabs button {
+    min-height: 38px;
+  }
+  #pieces button {
+    min-height: 39px;
+    padding: 3px 5px;
+  }
+  #pieces {
+    gap: 3px;
+  }
+  .lockerFoot {
+    border: none;
+    padding: 0;
+  }
+  #wear {
+    min-height: 39px;
+  }
+}
+@media (orientation: landscape) and (max-width: 620px) {
+  .lockerTop > button span {
+    display: none;
+  }
+  #crew {
+    flex: 1;
+    justify-content: center;
+  }
+  #crew button {
+    width: min(31%, 106px);
+  }
+}
+@media (orientation: landscape) and (min-width: 1001px) and (min-height: 626px) {
+  #rack {
+    padding: 1.23em;
+    gap: 0.78em;
+  }
+  #pieces button {
+    min-height: 4.32em;
+    padding: 0.57em 0.8em;
+  }
+  .lockerFoot {
+    padding-top: 0.72em;
+  }
+}

@@ -1,0 +1,334 @@
+import { workbench } from "./workbench.js";
+import { buildKit, kit } from "./battle.mjs";
+import {
+  progress,
+  ids,
+  slots,
+  nextReward,
+  pathTier,
+  unlocked,
+  loadouts,
+  equipItem,
+  restoreStock,
+} from "./progress.mjs";
+
+export const finishes = ["Service issue", "Burnished copper", "Glacier steel"];
+const categories = {
+  weapon: [
+    "Weapon",
+    "M2 11h14v3h-4l-1 3H8l1-3H7l-3 5H2zM14 11V9h4v2h4M8 7h5m-3 0v4",
+  ],
+  mod: ["Mod", "M8 7h10l3-3v16l-3-3H8l-4 2V5zM11 7v10m5-10v10"],
+  armour: [
+    "Armour",
+    "M6 3l3-1q3 9 6 0l3 1 3 6-3 2v9l-6 2-6-2v-9L3 9zM9 12h6m-6 4h6",
+  ],
+  gear: [
+    "Pack",
+    "M5 21V8q0-4 4-4h6q4 0 4 4v13zM9 4V2h6v2M5 11h14M8 21v-6h8v6M5 12H2v7h3m14-7h3v7h-3",
+  ],
+  perk: [
+    "Perk",
+    "M12 2l3 6.5 7 .8-5.3 4.9 1.5 7L12 17.5l-6.2 3.7 1.5-7L2 9.3l7-.8Z",
+  ],
+  path: ["Skills", "M9 16h6v6H9zM2 2h6v6H2zM16 2h6v6h-6zM5 8v4h14V8M12 12v4"],
+  finish: [
+    "Finish",
+    "M12 2S4 12 4 15a8 7 0 0 0 16 0C20 12 12 2 12 2M8 15q0 3 3 3",
+  ],
+};
+const items = {
+  weapon: [
+    [
+      ["Carbine", "Accurate, short bursts from cover."],
+      ["Drum LMG", "Sustained fire with a longer reload."],
+    ],
+    [
+      ["SMG", "Rapid fire to pin a single enemy."],
+      ["Burst rifle", "Three rounds per trigger pull."],
+    ],
+    [
+      ["Marksman", "Heavy single shots with high precision."],
+      ["Lever rifle", "Faster follow-up shots with less damage."],
+    ],
+  ],
+  mod: [
+    [
+      ["Standard fit", "Original barrel and magazine."],
+      ["Braced barrel", "35% tighter spread."],
+      ["Box magazine", "+8 rounds. Adds 0.35s to each reload."],
+    ],
+    [
+      ["Standard fit", "Original magazine and reload speed."],
+      ["Quick magazine", "4 fewer rounds. Reload 0.4s faster."],
+      ["Extended magazine", "+8 rounds. Adds 0.4s to each reload."],
+    ],
+    [
+      ["Standard fit", "Original barrel and scope."],
+      ["Precision scope", "45% tighter spread."],
+      ["Light barrel", "20% shorter shot interval. 25% wider spread."],
+    ],
+  ],
+  armour: [
+    ["Field jacket", "Standard movement and protection."],
+    ["Light webbing", "Roll again 0.6s sooner."],
+    ["Heavy plating", "+24 health. Walk 15% slower."],
+  ],
+  gear: [
+    ["Tool pack", "Shield repairs 25 HP on each intact barrier."],
+    ["Trauma bag", "Heal restores 25 extra HP to the weakest ally."],
+    ["Rangefinder", "+20% shot damage against aiming enemies."],
+  ],
+  perk: [
+    [
+      ["Bastion", "Shield lasts 6 seconds instead of 4."],
+      [
+        "Covering fire",
+        "The first ally hit under Shield recovers 4s of ability cooldown.",
+      ],
+    ],
+    [
+      [
+        "Target marking",
+        "Pin a foe to give the next teammate hit +25% damage for 2s.",
+      ],
+      ["Aftercare", "Heal restores 6 more HP per second for 4s."],
+    ],
+    [
+      ["Deadeye", "Your first headshot per magazine returns one round."],
+      ["Disruptor", "Volley delays each target’s shot by 1s."],
+    ],
+  ],
+  finish: finishes.map((name, i) => [
+    name,
+    [
+      "Original paint and metalwork.",
+      "Rare warm metal trim. Cosmetic only.",
+      "Rare cold steel trim. Cosmetic only.",
+    ][i],
+  ]),
+};
+const glyph = (p) =>
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>';
+const checkmark = glyph("M4 12l5 5L20 6"),
+  lock = glyph("M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2");
+const $ = (id) => document.getElementById(id);
+
+function options(slot, i, level) {
+  const rank = Math.max(1, pathTier(level));
+  if (slot === "gear")
+    return [
+      ["Standard pack", "Basic field supplies."],
+      ["Ammo satchel", "Reload 20% faster."],
+      items.gear[i],
+    ];
+  if (slot === "perk")
+    return [
+      ["No perk", kit[i].ability + " uses its standard effect."],
+      ...items.perk[i],
+    ];
+  if (slot === "path")
+    return [
+      ["Unassigned", "Ranks advance at levels 6, 8 and 10."],
+      ["Assault", "+" + rank * 5 + "% weapon damage  ·  5 / 10 / 15%"],
+      ["Support", "−" + rank * 10 + "% ability cooldown  ·  10 / 20 / 30%"],
+    ];
+  return ["weapon", "mod"].includes(slot) ? items[slot][i] : items[slot];
+}
+
+export function createArmoury(renderer, profile, cards, back) {
+  let bench,
+    selected = 0,
+    slot = "weapon",
+    inspect = 0,
+    angle = -0.21,
+    pointer = null,
+    time = 0;
+  const layer = $("locker");
+  const portraits = cards.map((card, i) => {
+    const b = document.createElement("button");
+    b.innerHTML =
+      '<img alt="" src="' +
+      card.querySelector("img").src +
+      '"><span>' +
+      kit[i].name +
+      "<small></small></span>";
+    b.onclick = () => choose(i);
+    $("crew").append(b);
+    return b;
+  });
+  const tabs = Object.entries(categories).map(([key, [name, path]]) => {
+    const b = document.createElement("button");
+    b.dataset.slot = key;
+    b.innerHTML = glyph(path) + name;
+    b.onclick = () => openSlot(key);
+    $("tabs").append(b);
+    return b;
+  });
+  function choose(i) {
+    selected = i;
+    angle = -0.21;
+    const m = profile.members[ids[i]];
+    const { level, xp, need, fill } = progress(m);
+    $("survivor").textContent = kit[i].name;
+    $("role").textContent = kit[i].role + "   /   " + kit[i].ability;
+    $("xp").textContent = need ? xp + " / " + need + " XP" : "Max level";
+    $("xpBar").style.width = fill * 100 + "%";
+    $("next").textContent = need
+      ? "Lv " + (level + 1) + " · " + nextReward(level + 1)
+      : "Mastery complete";
+    portraits.forEach((card, j) => {
+      card.setAttribute("aria-pressed", String(i === j));
+      card.querySelector("small").textContent =
+        "LV " + progress(profile.members[ids[j]]).level;
+    });
+    openSlot(slot);
+  }
+  function openSlot(key) {
+    slot = key;
+    tabs.forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.slot === key)),
+    );
+    const m = profile.members[ids[selected]];
+    const opts = options(key, selected, progress(m).level);
+    const list = $("pieces");
+    list.replaceChildren();
+    opts.forEach(([title, desc], i) => {
+      const b = document.createElement("button");
+      b.innerHTML =
+        '<span class="partIcon">' +
+        glyph(categories[key][1]) +
+        "</span><span><b>" +
+        title +
+        "</b><small>" +
+        desc +
+        "</small></span><em></em>";
+      b.onclick = () => preview(i);
+      if (key === "finish" && i)
+        b.classList.add(i === 1 ? "copper" : "glacier");
+      list.append(b);
+    });
+    preview(m[slot]);
+  }
+  function preview(index) {
+    inspect = index;
+    const member = profile.members[ids[selected]],
+      base = loadouts(profile)[selected],
+      draft = { ...base, [slot]: index };
+    if (slot === "gear") angle = -Math.PI + 0.44;
+    else if (Math.abs(angle) > 1.7 && slot !== "armour") angle = -0.21;
+    bench.show(selected, draft);
+    const current = buildKit(selected, base),
+      next = buildKit(selected, draft);
+    const equipped = base[slot] === index,
+      available = unlocked(member, slot, index);
+    Array.from($("pieces").children).forEach((b, i) => {
+      const locked = !unlocked(member, slot, i);
+      b.classList.toggle("worn", base[slot] === i);
+      b.classList.toggle("locked", locked);
+      b.setAttribute("aria-pressed", String(i === index));
+      b.querySelector("em").innerHTML = locked
+        ? lock + " Lv " + slots[slot][i]
+        : base[slot] === i
+          ? checkmark + " On"
+          : "";
+    });
+    const stats = [
+      ["Health", "hp", ""],
+      ["Damage", "damage", ""],
+      ["Rounds", "mag", ""],
+      ["Reload", "load", "s"],
+      [current.ability, "cooldown", "s"],
+    ];
+    $("stats").innerHTML = stats
+      .map(([label, key, unit]) => {
+        const v = Number(next[key].toFixed(2)),
+          now = Number(current[key].toFixed(2)),
+          diff = v !== now;
+        const good = v > now !== ["load", "cooldown"].includes(key);
+        return (
+          "<div><small>" +
+          label +
+          '</small><b class="' +
+          (diff ? (good ? "better" : "worse") : "") +
+          '">' +
+          (diff ? "<del>" + now + "</del> " : "") +
+          v +
+          unit +
+          "</b></div>"
+        );
+      })
+      .join("");
+    $("wear").disabled = equipped || !available;
+    $("wear").innerHTML = equipped
+      ? checkmark + " Equipped"
+      : available
+        ? "Equip"
+        : lock + " Level " + slots[slot][index];
+    $("saveState").textContent = !profile.stored
+      ? "Session only · Storage unavailable"
+      : !available
+        ? slot === "finish"
+          ? "Rare drop or level " + slots[slot][index]
+          : "Preview · Earn XP to unlock"
+        : equipped
+          ? "Saved on this device"
+          : "Preview · Free to swap";
+    $("standard").disabled = Object.keys(slots).every((k) => !member[k]);
+  }
+  $("wear").onclick = () => {
+    if (equipItem(profile, selected, slot, inspect)) preview(inspect);
+  };
+  $("standard").onclick = () => {
+    restoreStock(profile, selected);
+    choose(selected);
+  };
+  $("leave").onclick = back;
+  $("rotate").onclick = () => {
+    angle += Math.PI;
+  };
+  const pad = $("model");
+  pad.onpointerdown = (e) => {
+    if (pointer || e.target.closest("button")) return;
+    pointer = { id: e.pointerId, x: e.clientX, angle };
+    pad.setPointerCapture(e.pointerId);
+  };
+  pad.onpointermove = (e) => {
+    if (pointer?.id === e.pointerId)
+      angle = pointer.angle + (e.clientX - pointer.x) * 0.015;
+  };
+  pad.onlostpointercapture = () => (pointer = null);
+  function fit() {
+    if (!layer.hidden) bench.fit($("model").getBoundingClientRect());
+  }
+  return {
+    get active() {
+      return !layer.hidden;
+    },
+    open(i, category = "weapon", item) {
+      bench ||= workbench(renderer);
+      layer.hidden = false;
+      slot = category;
+      choose(i);
+      if (item != null) preview(item);
+      $("rack").scrollTop = 0;
+      fit();
+      $("leave").focus({ preventScroll: true });
+    },
+    hide() {
+      layer.hidden = true;
+      pointer = null;
+    },
+    key(k) {
+      if (k === "escape" || k === "b") back();
+      else if (/^[123]$/.test(k)) choose(+k - 1);
+      else if (k === "arrowleft" || k === "arrowright")
+        angle += k === "arrowleft" ? -0.39 : 0.39;
+    },
+    fit,
+    draw(dt, reduced) {
+      if (!reduced) time += dt;
+      bench.draw(angle, time);
+    },
+  };
+}

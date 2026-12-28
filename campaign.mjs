@@ -19,6 +19,18 @@ export const missions = [
     level: "Elite",
     tip: "Aim for the Warden’s visor to bypass armour.",
   },
+  {
+    name: "Northfell",
+    short: "Northfell",
+    level: "Siege",
+    tip: "Keep a spare barrier for the final wave.",
+  },
+  {
+    name: "Cinder Works",
+    short: "Cinder",
+    level: "Finale",
+    tip: "Focus on one Warden at a time.",
+  },
 ];
 
 export const supplies = [

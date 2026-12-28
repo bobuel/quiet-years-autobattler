@@ -1,0 +1,216 @@
+import * as T from "three";
+import { actor, dress, displayPose } from "./actors.js";
+
+// Build only on the first visit. Reuse one renderer, one camera and three rigs.
+export function workbench(renderer) {
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(31, 1, 0.05, 70);
+  scene.fog = new T.FogExp2(0x304d5a, 0.084);
+  scene.background = new T.Color(0x142530);
+  const beam = (tint, power, x, y, z) => {
+    const light = new T.DirectionalLight(tint, power);
+    light.position.set(x, y, z);
+    scene.add(light);
+  };
+  scene.add(new T.HemisphereLight(0xddeaff, 0x9b7568, 1.64));
+  beam(0xffdeac, 3.5, -3, 5, -4);
+  beam(0x91d8ff, 1.22, 3, 3, -2);
+  beam(0x97dcff, 4.7, 2, 3, 4);
+  beam(0xff9f50, 2.9, -4, 1, 3);
+  const flat = new T.MeshBasicMaterial(),
+    paint = new T.MeshLambertMaterial();
+  const block = new T.BoxGeometry(),
+    drum = new T.CylinderGeometry(1, 1, 1, 72);
+  const batches = new Map();
+  function piece(color, x, y, z, w, h, d, geo = block, mat = paint, angle = 0) {
+    if (!batches.has(mat)) batches.set(mat, new Map());
+    const parts = batches.get(mat);
+    if (!parts.has(geo)) parts.set(geo, []);
+    const object = new T.Object3D();
+    object.position.set(x, y, z);
+    object.rotation.y = angle;
+    object.scale.set(w, h, d);
+    object.updateMatrix();
+    parts.get(geo).push([object.matrix, color]);
+  }
+  // A backlit steel shutter, brick piers, tool chests and a recessed inspection pit.
+  piece(0x121c20, 0, -0.23, 2, 32, 0.22, 29);
+  piece(0x182126, 0, 2.1, 4.3, 26, 11, 0.6);
+  for (let i = -10; i <= 10; i++) {
+    piece(0x32444a, 0, -0.115, i * 1.1, 23, 0.005, 0.015);
+    piece(0x32444a, i * 1.1, -0.115, 0, 0.015, 0.005, 23);
+  }
+  for (let i = 0; i < 27; i++) {
+    piece(
+      i % 5 === 0 ? 0x28383d : 0x293d45,
+      0,
+      i * 0.17,
+      3.72,
+      3.2,
+      0.16,
+      0.06,
+    );
+    piece(0x172b34, 0, i * 0.17 - 0.052, 3.671, 3.2, 0.02, 0.04);
+  }
+  for (const s of [-1, 1]) {
+    piece(0x121a1d, 1.65 * s, 2, 3.65, 0.22, 6, 0.6);
+    piece(0x688087, 1.65 * s, 2, 3.32, 0.035, 6, 0.04);
+    for (let j = 0; j < 3; j++)
+      for (let k = 0; k < 5; k++)
+        piece(
+          k === 0 ? 0x375d6b : 0x528496,
+          s * (2.15 + 0.62 * j),
+          1.28 + 0.55 * k,
+          3.97,
+          0.57,
+          0.49,
+          0.04,
+          block,
+          flat,
+        );
+    for (let j = 0; j < 6; j++) {
+      piece(0x1d2c33, s * 2.13, 0.295 + j * 0.332, 2.29, 0.85, 0.309, 0.9);
+      piece(0x36464b, s * 2.13, 0.314 + j * 0.33, 1.815, 0.74, 0.264, 0.06);
+      piece(0x101b1c, s * 2.13, 0.365 + j * 0.33, 1.773, 0.26, 0.048, 0.05);
+    }
+    piece(0x122229, s * 1.54, 1.62, 2.66, 0.13, 2.85, 0.15);
+    for (let y = 0; y < 3; y++)
+      piece(
+        0x85daff,
+        s * 1.54,
+        0.84 + 0.79 * y,
+        2.57,
+        0.036,
+        0.72,
+        0.02,
+        block,
+        flat,
+      );
+    for (let j = 0; j < 2; j++) {
+      const x = s * (1.46 + j * 0.65),
+        z = 0.7 - j * 0.12;
+      piece(0x2a3229, x, 0.177, z, 0.58, 0.58, 0.76);
+      for (const sign of [-1, 1]) {
+        piece(0x171e19, x + sign * 0.195, 0.186, z, 0.056, 0.605, 0.786);
+        piece(0x404232, x, 0.185 + sign * 0.213, z, 0.594, 0.056, 0.79);
+      }
+      piece(0x8f7643, x, 0.22, z - 0.39, 0.21, 0.057, 0.018);
+    }
+    for (let j = 0; j < 7; j++)
+      piece(
+        0xfaac47,
+        s * (1.18 + j * 0.15),
+        0.018,
+        1.53,
+        0.098,
+        0.053,
+        0.04,
+        block,
+        flat,
+      );
+    piece(0xffbe57, s * 1.86, 0.84, 1.34, 0.31, 0.075, 0.068, block, flat);
+  }
+  for (const [radius, y, height, color] of [
+    [0.91, -0.1, 0.064, 0x10181c],
+    [0.892, -0.063, 0.029, 0x414349],
+    [0.89, -0.044, 0.013, 0xbd8945],
+    [0.887, -0.022, 0.029, 0x141f23],
+    [0.81, -0.012, 0.021, 0x39464c],
+    [0.786, -0.006, 0.011, 0x253338],
+  ])
+    piece(color, 0, y, 0, radius, height, radius, drum);
+  for (let n = 0; n < 96; n++) {
+    const angle = (n * Math.PI) / 48;
+    piece(
+      n % 8 === 0 ? 0xffc75f : 0x718487,
+      0.737 * Math.sin(angle),
+      0.002,
+      0.737 * Math.cos(angle),
+      0.013,
+      0.004,
+      n % 8 === 0 ? 0.079 : 0.022,
+      block,
+      flat,
+      angle,
+    );
+  }
+  for (const [mat, group] of batches)
+    for (const [geo, parts] of group) {
+      const m = new T.InstancedMesh(geo, mat, parts.length);
+      parts.forEach(([matrix, color], i) => {
+        m.setMatrixAt(i, matrix);
+        m.setColorAt(i, new T.Color(color));
+      });
+      scene.add(m);
+    }
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 128;
+  const ctx = cv.getContext("2d"),
+    grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, "#fff");
+  grad.addColorStop(0.23, "#ffffffb0");
+  grad.addColorStop(1, "#ffffff00");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+  const map = new T.CanvasTexture(cv);
+  function glow(x, y, z, w, h, color, opacity) {
+    const p = new T.Sprite(
+      new T.SpriteMaterial({
+        map,
+        color,
+        opacity,
+        transparent: true,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+        fog: false,
+      }),
+    );
+    p.position.set(x, y, z);
+    p.scale.set(w, h, 1);
+    scene.add(p);
+  }
+  glow(0, 1.35, 2.25, 5.4, 4.1, 0x6398b5, 0.46);
+  for (const s of [-1, 1]) {
+    glow(s * 1.54, 1.63, 2.43, 0.65, 4.2, 0x61caff, 0.42);
+    glow(s * 1.85, 0.84, 1.19, 1.24, 0.74, 0xff820f, 0.72);
+  }
+  const contact = new T.Mesh(
+    new T.PlaneGeometry(1.13, 0.82),
+    new T.MeshBasicMaterial({
+      map,
+      transparent: true,
+      color: 0x000000,
+      opacity: 0.9,
+      depthWrite: false,
+    }),
+  );
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.y = 0.009;
+  scene.add(contact);
+  const rigs = [0, 1, 2].map((i) => actor(i, 0, 0));
+  let rig = rigs[0];
+  scene.add(rig.g);
+  return {
+    show(i, params) {
+      if (rig !== rigs[i]) {
+        scene.remove(rig.g);
+        rig = rigs[i];
+        scene.add(rig.g);
+      }
+      dress(rig, params);
+    },
+    fit(box) {
+      const w = box.width,
+        h = box.height;
+      if (!w || !h) return;
+      camera.position.set(0, 1.31, -4.35 * Math.max(1, (0.74 * h) / w));
+      camera.lookAt(0, 0.915, 0);
+      camera.setViewOffset(w, h, -box.left, -box.top, innerWidth, innerHeight);
+    },
+    draw(angle, time) {
+      rig.g.rotation.set(0, angle, 0);
+      displayPose(rig, time);
+      renderer.render(scene, camera);
+    },
+  };
+}

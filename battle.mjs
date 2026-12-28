@@ -47,6 +47,98 @@ export const kit = [
     kick: 0.155,
   },
 ];
+// Equipment is resolved once per combatant. Never mutate the shared starter
+// definitions or a saved loadout when a mission or an upgrade begins.
+const alternate = [
+  {
+    weapon: "Drum LMG",
+    damage: 6,
+    interval: 0.115,
+    mag: 36,
+    load: 2.3,
+    burst: 7,
+    spread: 0.098,
+    kick: 0.066,
+  },
+  {
+    weapon: "Burst rifle",
+    damage: 9,
+    interval: 0.08,
+    mag: 21,
+    load: 1.62,
+    burst: 3,
+    spread: 0.059,
+    kick: 0.068,
+    burstPause: 0.46,
+  },
+  {
+    weapon: "Lever rifle",
+    damage: 22,
+    interval: 0.52,
+    mag: 9,
+    load: 1.7,
+    burst: 2,
+    spread: 0.05,
+    kick: 0.12,
+  },
+];
+export function buildKit(i, loadout = {}) {
+  const level = Math.min(10, Math.max(1, Math.floor(loadout.level) || 1));
+  const {
+    weapon = 0,
+    mod = 0,
+    armour = 0,
+    gear = 0,
+    perk = 0,
+    finish = 0,
+    path = 0,
+  } = loadout;
+  const k = {
+    ...kit[i],
+    ...(weapon === 1 ? alternate[i] : {}),
+    level,
+    mod,
+    armour,
+    gear,
+    perk,
+    finish,
+    path,
+    weaponId: weapon,
+  };
+  if (mod === 1) {
+    if (i === 0) k.spread *= 0.65;
+    if (i === 1) {
+      k.mag -= 4;
+      k.load -= 0.4;
+    }
+    if (i === 2) k.spread *= 0.55;
+  }
+  if (mod === 2) {
+    if (i === 0) {
+      k.mag += 8;
+      k.load += 0.35;
+    }
+    if (i === 1) {
+      k.mag += 8;
+      k.load += 0.4;
+    }
+    if (i === 2) {
+      k.interval *= 0.8;
+      k.spread *= 1.25;
+    }
+  }
+  k.hp = Math.round(k.hp * (1 + (level - 1) * 0.02)) + (armour === 2 ? 24 : 0);
+  k.moveSpeed = 4.25 * (armour === 2 ? 0.85 : 1);
+  k.rollWait = armour === 1 ? 0.7 : 1.3;
+  k.load = Math.round(k.load * (gear === 1 ? 0.8 : 1) * 100) / 100;
+  const rank = Math.max(0, Math.floor((level - 4) / 2));
+  k.baseDamage = k.damage;
+  k.damage *= 1 + (path === 1 ? rank * 0.05 : 0);
+  k.cooldown =
+    Math.round(k.cooldown * (path === 2 ? 1 - rank * 0.1 : 1) * 10) / 10;
+  return k;
+}
+
 export const barriers = [-3.25, 0, 3.25].map((x) => ({
   x,
   z: x === 0 ? 3.82 : 2.75,
@@ -70,6 +162,16 @@ const encounters = [
     [230, "Gunner", "Raider", "Medic", "Gunner"],
     [300, "Rifle", "Gunner", "Raider", "Rifle"],
     [342, "Medic", "Warden", "Raider", "Gunner"],
+  ],
+  [
+    [233, "Rifle", "Captain", "Gunner", "Rifle"],
+    [278, "Medic", "Gunner", "Captain", "Medic"],
+    [331, "Rifle", "Captain", "Captain", "Gunner"],
+  ],
+  [
+    [239, "Gunner", "Medic", "Gunner", "Rifle"],
+    [269, "Captain", "Rifle", "Medic", "Warden"],
+    [315, "Medic", "Warden", "Warden", "Rifle"],
   ],
 ];
 // Base damage increases by six each wave for single shots. Burst damage
@@ -114,10 +216,10 @@ function unit(i, x, z, max) {
     aim: 0,
     down: 0,
     mark: null,
+    tag: 0,
     aid: null,
     enraged: false,
     focus: null,
-    ammo: kit[i]?.mag,
     reload: 0,
     bloom: 0,
     climb: 0,
@@ -170,7 +272,7 @@ export function warningOrder(a, b) {
 const checkpoint = (a) => ({ x: a.x, z: a.z, y: a.i < 3 ? 1.4 : center(a) });
 // Gun handling and sight projection use world units in the enemy firing line.
 export function sight(h, point, zoom = false) {
-  const k = kit[h.i],
+  const k = h.kit,
     gain = zoom ? 0.54 : 1;
   const spread = k.spread * gain * (1 + h.bloom * 2.3 + Math.abs(h.speed) * 2);
   return { x: point.x, y: point.y + h.climb * gain, z: -8.45, spread };
@@ -184,12 +286,26 @@ export function hitZone(f, x, y) {
   return null;
 }
 export class Battle {
-  constructor(send = () => {}, mission = 0) {
+  constructor(send = () => {}, mission = 0, loadouts = [], hard = false) {
     this.send = send;
     this.mission = mission;
-    this.heroes = kit.map((k, i) =>
-      unit(i, barriers[i].x, barriers[i].z + 0.8, k.hp),
-    );
+    this.hard = hard;
+    this.heroes = kit.map((_, i) => {
+      const k = buildKit(i, loadouts[i]);
+      return {
+        ...unit(i, barriers[i].x, barriers[i].z + 0.8, k.hp),
+        kit: k,
+        ammo: k.mag,
+        specialty: false,
+        chain: 0,
+        chainAim: null,
+        refunded: false,
+        damageCredit: 0,
+        regen: 0,
+        regenWait: 0,
+      };
+    });
+    this.shieldTrigger = false;
     this.walls = barriers.map((b) => ({ ...b, hp: 100, max: 100 }));
     this.heroes.forEach((h) => (h.walls = this.walls));
     this.stats = {
@@ -222,7 +338,7 @@ export class Battle {
     const [health, ...roles] = encounters[this.mission][this.wave - 1];
     this.foes.forEach((f, j) => {
       const role = roles[j];
-      const max = Math.round(health * troops[role].hp);
+      const max = Math.round(health * troops[role].hp * (this.hard ? 1.25 : 1));
       Object.assign(f, unit(f.i, f.home, f.start, max), {
         role,
         cd: [1.55, 0.55, 2.12, 1.04][j],
@@ -266,16 +382,36 @@ export class Battle {
       !living(this.foes).length
     )
       return;
-    h.skill = kit[h.i].cooldown;
-    if (h.i === 0) this.shield = 4;
-    if (h.i === 1)
-      for (const a of living(this.heroes)) {
-        const gain = Math.min(40, a.max - a.hp);
-        a.hp += gain;
-        if (gain) this.send("heal", a, gain);
+    h.skill = h.kit.cooldown;
+    if (h.i === 0) {
+      this.shield = h.kit.perk === 1 ? 6 : 4;
+      this.shieldTrigger = h.kit.perk === 2;
+      if (h.kit.gear === 2)
+        for (const wall of this.walls)
+          if (wall.hp) wall.hp = Math.min(wall.hp + 25, wall.max);
+    }
+    if (h.i === 1) {
+      const allies = living(this.heroes);
+      const weakest = allies.reduce((a, b) =>
+        a.hp / a.max <= b.hp / b.max ? a : b,
+      );
+      for (const a of allies) {
+        this.restore(a, h.kit.gear === 2 && a === weakest ? 65 : 40);
+        if (h.kit.perk === 2) {
+          a.regen = 4;
+          a.regenWait = 1;
+        }
       }
+    }
     if (h.i === 2) h.volley = 0.4;
     this.send("ability", h);
+  }
+  restore(a, amount) {
+    const gain = Math.min(amount, a.max - a.hp);
+    if (!a.hp || !gain) return;
+    this.heroes[1].specialty = true;
+    a.hp += gain;
+    this.send("heal", a, gain);
   }
   shoot(a, point, damage) {
     const shot = { ...point, source: a, damage, left: 0.15 };
@@ -312,7 +448,50 @@ export class Battle {
         : h.role === "Warden" && !s.head
           ? 0.6
           : 1;
-    const amount = Math.min(h.hp, Math.round(s.damage * defence));
+    let damage = s.damage;
+    if (h.i < 3 && this.shield > 0) {
+      this.heroes[0].specialty = true;
+      if (this.shieldTrigger) {
+        h.skill = Math.max(0, h.skill - 4);
+        this.shieldTrigger = false;
+      }
+    }
+    if (h.i >= 3 && s.source?.i < 3) {
+      const shooter = s.source;
+      if (h.tag > 0 && shooter.i !== 1) {
+        h.tag = 0;
+        damage *= 1.25;
+        this.send("tagHit", h);
+      }
+      if (shooter.i === 2) {
+        if (s.volley) {
+          if (s.salvo && ++s.salvo.hits >= 2) shooter.specialty = true;
+          if (shooter.kit.perk === 2) {
+            // Preserve elapsed warning progress and defer the actual shot.
+            if (h.mark) {
+              h.mark.left++;
+              h.mark.duration++;
+            } else if (h.aid) h.aid.delay = 1;
+            else h.cd++;
+          }
+        } else {
+          if (shooter.kit.gear === 2 && h.mark) damage *= 1.2;
+          if (
+            s.head &&
+            shooter.kit.perk === 1 &&
+            !shooter.refunded &&
+            shooter.ammo < shooter.kit.mag
+          ) {
+            // The last round can land just after an empty reload starts.
+            if (!shooter.ammo) shooter.reload = 0;
+            shooter.refunded = true;
+            shooter.ammo++;
+            this.send("refund", shooter);
+          }
+        }
+      }
+    }
+    const amount = Math.min(h.hp, Math.round(damage * defence));
     h.hp -= amount;
     h.hit = 0.26;
     this.send("impact", s, amount);
@@ -335,6 +514,7 @@ export class Battle {
         h.stress = 0;
         h.mark = h.aid = null;
         h.cd = 1.58;
+        if (s.source?.i === 1 && s.source.kit.perk === 1) h.tag = 2;
         this.send("pin", h);
       }
     }
@@ -345,9 +525,10 @@ export class Battle {
     this.send("fall", h);
   }
   reload(h) {
-    if (!h?.hp || h.reload || h.ammo === kit[h.i].mag || this.mode !== "play")
+    if (!h?.hp || h.reload || h.ammo === h.kit.mag || this.mode !== "play")
       return;
-    h.reload = kit[h.i].load;
+    h.reload = h.kit.load;
+    h.chain = 0;
     h.fired = 0;
     this.send("reload", h);
   }
@@ -398,7 +579,8 @@ export class Battle {
       duration: Math.max(0.62, total / 7.9),
       dir,
     };
-    h.rollCD = h.roll.duration + 1.3;
+    h.chain = 0;
+    h.rollCD = h.roll.duration + h.kit.rollWait;
     this.send("roll", h);
     return true;
   }
@@ -424,7 +606,7 @@ export class Battle {
     }
   }
   move(h, mx, mz, dt) {
-    const scale = (dt * 4.25) / Math.max(1, Math.hypot(mx, mz));
+    const scale = (dt * h.kit.moveSpeed) / Math.max(1, Math.hypot(mx, mz));
     const x = clamp(h.x + scale * mx, -5.43, 5.43),
       z = clamp(h.z + scale * mz, 1.66, 6);
     // Slide along cover and squadmates. All three stations are accessible from the back lane.
@@ -444,13 +626,14 @@ export class Battle {
   }
   survivor(h, dt, input) {
     const manual = h === this.player,
-      k = kit[h.i];
+      k = h.kit;
     const threatened = danger(this, h);
     if (!h.ammo && !h.reload) this.reload(h);
     if (h.reload) {
       h.reload = Math.max(0, h.reload - dt);
       if (!h.reload) {
         h.ammo = k.mag;
+        h.refunded = false;
         this.send("ready", h);
       }
     }
@@ -483,6 +666,7 @@ export class Battle {
         const firepower = (f) =>
           (f.pinned || f.duck > 0.55 ? -200 : 0) +
           (f.mark ? 22 : 0) +
+          (f.tag && h.i !== 1 ? 45 : 0) +
           (f.aid ? 18 : 0) +
           (f.role === "Rifle" ? 19 : f.role === "Captain" ? 10 : 0) +
           (f.hp < 48 ? 22 : 0) -
@@ -535,9 +719,11 @@ export class Battle {
     const burst = h.volley > 0 && !h.reload;
     const holding = (duck || h.reload) && behind(h) && !burst;
     h.duck = clamp(h.duck + (holding ? 5 : -6) * dt, 0, 1);
+    if (holding) h.chain = 0;
     const attack =
       !holding &&
-      (burst || (!h.reload && (manual ? input.fire : !h.focus?.pinned))) &&
+      (burst ||
+        (!h.reload && (h.chain || (manual ? input.fire : !h.focus?.pinned)))) &&
       h.focus?.hp;
     if (manual && input.point && h.focus)
       h.pitch = Math.atan2(
@@ -549,22 +735,30 @@ export class Battle {
     if (!attack || h.aim < 0.82 || h.duck > 0.06) return;
     if (burst) {
       h.volley = 0;
+      const salvo = { hits: 0 };
       for (const f of living(this.foes))
         this.shoot(
           h,
-          { ...checkpoint(f), target: f, volley: true },
+          { ...checkpoint(f), target: f, volley: true, salvo },
           Math.round(32 * h.power),
         );
     } else if (!h.cd) {
       h.ammo--;
       h.fired++;
       h.cd = k.interval;
-      if (!manual && h.fired % k.burst === 0) h.cd += h.i === 2 ? 0.46 : 0.54;
-      const point = sight(
-        h,
-        (manual && input.point) || checkpoint(h.focus),
-        manual && input.zoom,
-      );
+      let aim = manual && input.point;
+      if (k.burstPause) {
+        // Each trigger commits three shots. Keep a released click on its
+        // original point until the burst ends or the shooter takes cover.
+        if (!h.chain) {
+          h.chain = Math.min(k.burst, h.ammo + 1);
+          h.chainAim = aim;
+        }
+        if (manual) aim = aim || h.chainAim;
+        if (!--h.chain) h.cd = manual ? k.burstPause : k.burstPause + 0.16;
+      } else if (!manual && h.fired % k.burst === 0)
+        h.cd += h.i === 2 ? 0.46 : 0.54;
+      const point = sight(h, aim || checkpoint(h.focus), manual && input.zoom);
       const rng = () =>
         (this.ballisticSeed =
           (Math.imul(this.ballisticSeed, 1664525) + 1013904223) >>> 0) /
@@ -583,13 +777,17 @@ export class Battle {
       }
       const head = zone === "head",
         flank = Math.abs(h.x) > 4.65 && h.z < 3.12;
-      const damage = Math.round(
-        k.damage *
-          h.power *
-          (head ? 2 : 1) *
-          (flank ? 1.25 : 1) *
-          (manual ? 1.1 : 1),
-      );
+      const multiplier =
+        h.power * (head ? 2 : 1) * (flank ? 1.25 : 1) * (manual ? 1.1 : 1);
+      // Carry fractional Assault bonuses between hits so even low-damage
+      // weapons benefit from the first 5% instead of rounding it to zero.
+      let damage = Math.round(k.baseDamage * multiplier);
+      if (victim && k.damage > k.baseDamage) {
+        h.damageCredit += (k.damage - k.baseDamage) * multiplier;
+        const bonus = Math.floor(h.damageCredit + 1e-8);
+        h.damageCredit -= bonus;
+        damage += bonus;
+      }
       this.shoot(
         h,
         {
@@ -624,8 +822,8 @@ export class Battle {
         target.hp += gain;
         this.send("enemyHeal", target, gain);
       }
+      f.cd = 0.55 + (f.aid.delay || 0);
       f.aid = f.focus = null;
-      f.cd = 0.55;
       return;
     }
     if (f.mark && !f.mark.target.hp) {
@@ -682,7 +880,10 @@ export class Battle {
       target: h,
       duration: spec.wind,
       left: spec.wind,
-      damage: spec.damage + this.wave * (spec.rounds ? 2 : 6),
+      damage: Math.round(
+        (spec.damage + this.wave * (spec.rounds ? 2 : 6)) *
+          (this.hard ? 1.2 : 1),
+      ),
       rounds: spec.rounds ?? 1,
       cover: spec.cover,
       delay: spec.delay,
@@ -710,15 +911,26 @@ export class Battle {
         "resolve",
       ])
         a[field] = Math.max(0, a[field] - dt);
+      if (a.tag) a.tag = a.tag <= dt + 1e-8 ? 0 : a.tag - dt;
       if (!a.hp) a.down += dt;
+      else if (a.regen && (a.regenWait -= dt) <= 1e-8) {
+        this.restore(a, 6);
+        a.regen--;
+        a.regenWait = 1;
+      }
     }
     if (this.mode === "break") {
       for (const a of living(this.heroes)) {
         if (a.roll) this.traverse(a, dt);
-        if (!a.reload && a.ammo < kit[a.i].mag) a.reload = kit[a.i].load;
+        if (!a.reload && a.ammo < a.kit.mag) {
+          a.reload = a.kit.load;
+        }
         if (a.reload) {
           a.reload = Math.max(0, a.reload - dt);
-          if (!a.reload) a.ammo = kit[a.i].mag;
+          if (!a.reload) {
+            a.ammo = a.kit.mag;
+            a.refunded = false;
+          }
         }
       }
       if ((this.rest -= dt) <= 0) {
@@ -742,7 +954,7 @@ export class Battle {
       this.mode = this.wave === 3 ? "won" : "break";
       this.rest = 2.65;
       this.heroes.forEach((a) => {
-        a.aim = a.speed = a.duck = a.volley = 0;
+        a.aim = a.speed = a.duck = a.volley = a.chain = 0;
       });
     } else {
       for (const f of living(this.foes)) this.raider(f, dt);
