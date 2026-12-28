@@ -3156,3 +3156,219 @@ body.precision #scene {
     font-size: 0.91em;
   }
 }
+
+/* Mercenary selection */
+#rosterTop,
+#signature b {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+#rosterTop {
+  justify-content: space-between;
+}
+#rosterTop h2 {
+  margin: 0;
+  line-height: 1;
+}
+#fieldTrio {
+  color: var(--g);
+  border-color: #ffca668c;
+  min-height: 44px;
+  padding: 0.7em 0.95em;
+}
+#signature b {
+  color: var(--g);
+}
+#signature svg {
+  width: 1.6em;
+  height: 1.6em;
+}
+#brief #people {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#brief #people button {
+  justify-content: flex-start;
+  gap: 0.56em;
+  padding: 0;
+  overflow: hidden;
+  height: 4.9em;
+  text-align: left;
+}
+#people img {
+  height: 100%;
+  width: 42%;
+  object-fit: cover;
+  background: linear-gradient(115deg, #506778, #162a35);
+}
+#people span {
+  font-size: 1.16em;
+}
+#people small {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.72em;
+  color: #a9c2ce;
+}
+#people .deployed small {
+  color: #89ead4;
+}
+#ops[data-page="roster"] #displayBox {
+  cursor: grab;
+}
+#crew button {
+  width: clamp(110px, 10.7vw, 9.6em);
+  gap: 0.5em;
+}
+@media (max-width: 1100px) {
+  #opsTabs button {
+    min-width: 0;
+  }
+  #missions button {
+    padding: 0.5em 0.65em;
+    gap: 0.38em;
+  }
+  #crew {
+    gap: 0.36em;
+  }
+  #crew button {
+    width: 10vw;
+    font-size: 0.9em;
+    gap: 0.28em;
+  }
+  #crew img {
+    width: 34%;
+  }
+}
+@media (max-width: 900px) {
+  #crew {
+    flex: 1;
+    justify-content: center;
+  }
+  #crew button {
+    width: 16%;
+    font-size: 1em;
+    justify-content: center;
+  }
+  #crew img {
+    display: none;
+  }
+  #crew button span {
+    text-align: center;
+  }
+  #missions button {
+    padding: 0.5em 0.25em;
+  }
+  #brief #people button {
+    height: 4.1em;
+    gap: 0.36em;
+  }
+  #people span {
+    font-size: 1em;
+  }
+}
+@media (max-width: 840px) {
+  #missions button > svg {
+    display: none;
+  }
+  #opsTabs button svg {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  #opsTabs button {
+    font-size: clamp(10px, 3vw, 14px);
+    padding: 0.5em 0.08em;
+  }
+  #crew {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+  }
+  #crew button {
+    width: 100%;
+    min-width: 0;
+    font-size: clamp(9px, 2.55vw, 12px);
+    height: 44px;
+  }
+  #crew button span {
+    letter-spacing: 0;
+    font-size: 1em;
+  }
+  #crew small {
+    font-size: 0.82em;
+    letter-spacing: 0;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape), (max-width: 460px) {
+  #brief #people button {
+    height: 3.55em;
+    min-height: 40px;
+    gap: 0.3em;
+  }
+  #people img {
+    width: 36%;
+  }
+  #ops[data-page="roster"] #briefBody {
+    gap: 0.42em;
+  }
+  #ops[data-page="roster"] #brief h3 {
+    font-size: 0.98em;
+  }
+  #rosterTop h2 {
+    font-size: 1.6em;
+  }
+  #fieldTrio {
+    padding: 0.5em 0.8em;
+    min-height: 40px;
+  }
+}
+@media (orientation: landscape) and (max-height: 432px) {
+  #ops[data-page="roster"] #briefBody {
+    gap: 4px;
+  }
+  #rosterTop .over {
+    display: none;
+  }
+  #rosterTop button {
+    min-height: 34px;
+    padding: 0.45em 0.7em;
+  }
+  #ops[data-page="roster"] #briefFoot {
+    border: 0;
+    padding: 0;
+    margin-top: 4px;
+  }
+  #ops[data-page="roster"] #brief .note {
+    padding: 0.15em 0.35em;
+  }
+  #ops[data-page="roster"] #people button {
+    height: 38px;
+    min-height: 38px;
+  }
+}
+@media (orientation: landscape) and (max-height: 375px) {
+  #ops[data-page="roster"] #briefBody {
+    gap: 3px;
+  }
+  #rosterTop > div {
+    display: none;
+  }
+  #rosterTop {
+    position: fixed;
+    bottom: calc(var(--space) + 4px);
+    right: 52%;
+    z-index: 2;
+  }
+  #rosterTop button {
+    background: #0d1c26f0;
+    min-height: 40px;
+  }
+  #ops[data-page="roster"] #brief .note {
+    font-size: 12px;
+  }
+  #ops[data-page="roster"] #brief #signature {
+    gap: 0.3em;
+  }
+}

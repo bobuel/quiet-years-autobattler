@@ -150,13 +150,335 @@ const tan = 0xa27549,
   coal = 0x171e24,
   steel = 0x7f8a86,
   red = 0xd83921;
+const rust = 0xdf4818,
+  ceramic = 0xe6f6ef,
+  violet = 0x9650ea,
+  ink = 0x17172f;
+
+function specialistHead(i, loft, oval, slab, pipe) {
+  if (i === 4) {
+    // Close curls, safety goggles pushed up over the brow and ear defenders.
+    oval(0x21191b, 0, 0.118, 0.021, 0.284, 0.173, 0.258);
+    for (let j = 0; j < 11; j++) {
+      const a = (j * Math.PI * 2) / 11;
+      oval(
+        0x281e1d,
+        0.094 * Math.cos(a),
+        0.143,
+        0.025 + 0.09 * Math.sin(a),
+        0.093,
+        0.098,
+        0.091,
+      );
+    }
+    pipe(0x52281c, 0, 0.067, 0.019, 0.301, 0.061);
+    pipe(rust, 0, 0.068, 0.019, 0.307, 0.028);
+    slab(iron, 0, 0.078, -0.143, 0.075, 0.031, 0.022);
+    for (let s of sides) {
+      const yaw = -s * 0.24;
+      slab(iron, s * 0.068, 0.079, -0.127, 0.139, 0.099, 0.069, 0, yaw);
+      slab(0xd97020, s * 0.068, 0.079, -0.151, 0.123, 0.084, 0.032, 0, yaw);
+      slab(0x482933, s * 0.068, 0.081, -0.161, 0.102, 0.066, 0.022, 0, yaw);
+      slab(0xffbc58, s * 0.068, 0.095, -0.176, 0.073, 0.014, 0.007, 0, yaw);
+      oval(coal, s * 0.135, -0.015, 0.016, 0.093, 0.153, 0.132);
+      oval(rust, s * 0.162, -0.009, 0.016, 0.067, 0.127, 0.114);
+      slab(tan, s * 0.189, -0.019, 0.016, 0.014, 0.037, 0.071);
+    }
+  } else if (i === 5) {
+    // Flight helmet with raised visor, low black bun and a boom microphone.
+    oval(0x221720, 0, -0.023, 0.148, 0.177, 0.173, 0.149);
+    pipe(0x077699, 0, 0.017, 0.069, 0.214, 0.047);
+    loft(
+      ceramic,
+      0,
+      0,
+      0.016,
+      [
+        [0.036, 0.293, 0.307],
+        [0.083, 0.312, 0.337],
+        [0.14, 0.266, 0.276],
+        [0.183, 0.169, 0.175],
+        [0.196, 0.079, 0.082],
+      ],
+      14,
+    );
+    oval(0x1d516d, 0, 0.105, -0.064, 0.308, 0.128, 0.232, 0.23);
+    oval(0x229db1, 0, 0.113, -0.078, 0.293, 0.105, 0.222, 0.23);
+    oval(mint, -0.035, 0.124, -0.174, 0.114, 0.021, 0.022, 0.25, 0.26, 0.07);
+    slab(0x20738b, 0, 0.162, 0.111, 0.057, 0.031, 0.146, 0.87);
+    for (let s of sides) {
+      pipe(iron, s * 0.138, -0.004, 0.006, 0.138, 0.058, 0, axial);
+      pipe(ceramic, s * 0.167, -0.004, 0.006, 0.115, 0.035, 0, axial);
+      pipe(0x14c3d9, s * 0.188, -0.004, 0.006, 0.074, 0.015, 0, axial);
+      oval(
+        0x23181c,
+        s * 0.107,
+        -0.072,
+        0.033,
+        0.053,
+        0.173,
+        0.112,
+        -0.3,
+        0,
+        -s * 0.188,
+      );
+      pipe(brass, s * 0.127, -0.096, -0.016, 0.023, 0.069);
+      oval(0xf0ae32, s * 0.127, -0.126, -0.016, 0.045, 0.061, 0.045);
+      oval(
+        0x391728,
+        s * 0.069,
+        0.002,
+        -0.114,
+        0.036,
+        0.008,
+        0.013,
+        0,
+        -s * 0.27,
+        s * 0.3,
+      );
+    }
+    slab(iron, 0.13, -0.051, -0.075, 0.015, 0.018, 0.19, -0.29);
+    slab(iron, 0.104, -0.078, -0.155, 0.068, 0.018, 0.024);
+    oval(coal, 0.066, -0.078, -0.155, 0.057, 0.038, 0.038);
+    oval(0xbe5042, 0, -0.096, -0.117, 0.059, 0.014, 0.02);
+    oval(brass, 0, 0.012, -0.124, 0.012, 0.016, 0.011);
+  } else {
+    // Deep folded cowl. A narrow opening keeps the eyes readable at HUD size.
+    loft(
+      ink,
+      0,
+      0,
+      0.026,
+      [
+        [-0.155, 0.303, 0.256, 0.032],
+        [-0.08, 0.322, 0.305, 0.042],
+        [0.064, 0.301, 0.284, 0.025],
+        [0.144, 0.268, 0.282],
+        [0.193, 0.16, 0.166],
+        [0.218, 0.051, 0.064],
+      ],
+      12,
+      0.84,
+    );
+    for (let s of sides) {
+      oval(
+        0x2b2748,
+        s * 0.115,
+        -0.024,
+        -0.051,
+        0.097,
+        0.302,
+        0.153,
+        -0.226,
+        0,
+        s * 0.125,
+      );
+      slab(
+        0x6639a6,
+        s * 0.097,
+        -0.049,
+        -0.115,
+        0.029,
+        0.025,
+        0.052,
+        0,
+        -s * 0.3,
+        s * 0.25,
+      );
+    }
+    loft(
+      0x222039,
+      0,
+      0,
+      -0.034,
+      [
+        [-0.158, 0.189, 0.189],
+        [-0.101, 0.254, 0.247],
+        [-0.059, 0.263, 0.231],
+        [-0.036, 0.247, 0.221],
+        [-0.022, 0.115, 0.125, -0.051],
+      ],
+      12,
+      0.73,
+    );
+    slab(0x322849, 0, -0.086, -0.159, 0.075, 0.06, 0.028, 0.15, 0, 0.785);
+    pipe(0x583079, 0, 0.066, 0.003, 0.321, 0.066);
+    slab(0x392754, 0, 0.069, -0.125, 0.251, 0.067, 0.059);
+    slab(brass, 0, 0.073, -0.163, 0.054, 0.054, 0.014, 0, 0, 0.785);
+    slab(violet, 0, 0.073, -0.171, 0.033, 0.033, 0.012, 0, 0, 0.785);
+    for (let s of sides)
+      slab(violet, s * 0.078, 0.069, -0.155, 0.078, 0.014, 0.009);
+  }
+}
+
+function fieldKit(i, slab, pipe) {
+  if (i === 4) {
+    // Linked cartridges on the chest. Three large charges in a steel cradle.
+    slab(leather, 0, 0.281, -0.193, 0.118, 0.462, 0.047, 0, 0, -0.78);
+    for (let k = -2; k <= 2; k++) {
+      const x = k * 0.061,
+        y = 0.274 + k * 0.061;
+      pipe(rust, x, y, -0.232, 0.064, 0.131, 0, 0.78);
+      pipe(brass, x - 0.041, y + 0.041, -0.232, 0.066, 0.036, 0, 0.78);
+    }
+    slab(iron, 0, 0.274, 0.247, 0.421, 0.467, 0.192);
+    for (let k = -1; k <= 1; k++) {
+      const x = k * 0.136;
+      pipe(0x9b3316, x, 0.282, 0.319, 0.137, 0.389);
+      pipe(rust, x, 0.331, 0.319, 0.141, 0.237);
+      pipe(0xffb330, x, 0.412, 0.319, 0.145, 0.052);
+      pipe(coal, x, 0.488, 0.319, 0.108, 0.054);
+      pipe(brass, x, 0.521, 0.319, 0.052, 0.04);
+    }
+    for (let y of [0.127, 0.325]) {
+      slab(web, 0, y, 0.341, 0.443, 0.064, 0.168);
+      slab(steel, 0, y, 0.433, 0.103, 0.071, 0.023);
+      slab(iron, 0, y, 0.449, 0.062, 0.032, 0.014);
+    }
+  } else if (i === 5) {
+    // Radio with a circular beacon, asymmetrical antennae and a chest panel.
+    slab(0x1e4455, 0, 0.301, -0.174, 0.235, 0.176, 0.073);
+    slab(mint, 0, 0.317, -0.212, 0.163, 0.064, 0.012);
+    slab(0x153248, 0, 0.275, 0.23, 0.396, 0.449, 0.228);
+    slab(ceramic, 0, 0.331, 0.338, 0.357, 0.324, 0.088);
+    for (const s of sides) {
+      const x = s * 0.184,
+        h = s === 1 ? 0.238 : 0.342;
+      pipe(iron, x, 0.556, 0.255, 0.048, 0.171);
+      pipe(coal, x, 0.579 + h * 0.5, 0.255, 0.021, h);
+      pipe(mint, x, 0.579 + h, 0.255, 0.027, 0.048);
+      slab(0x44bec6, x, 0.287, 0.316, 0.061, 0.402, 0.121);
+    }
+    pipe(iron, 0, 0.339, 0.382, 0.236, 0.053, axial);
+    pipe(mint, 0, 0.339, 0.404, 0.189, 0.033, axial);
+    pipe(0x185273, 0, 0.339, 0.421, 0.133, 0.026, axial);
+    for (let j = -1; j <= 1; j++)
+      slab(mint, j * 0.075, 0.119, 0.36, 0.054, 0.024, 0.026);
+  } else {
+    slab(ink, 0, 0.231, 0.142, 0.354, 0.392, 0.159);
+    for (let s of sides) {
+      slab(0x52327f, 0, 0.263, -0.172, 0.067, 0.489, 0.046, 0, 0, s * 0.68);
+      slab(violet, s * 0.1, 0.063, 0.16, 0.233, 0.067, 0.09);
+    }
+    // Long ends of Rei's knotted scarf trail over the left shoulder.
+    slab(violet, -0.189, 0.413, 0.284, 0.107, 0.409, 0.04, -0.49, 0, -0.47);
+    slab(0x6237b0, -0.205, 0.497, 0.246, 0.081, 0.342, 0.042, -0.32, 0, -0.99);
+  }
+}
+
+function specialistGear(i, gear) {
+  return (_, oval, slab, pipe) => {
+    const x = i === 6 ? 0.158 : 0,
+      z = i === 4 ? 0.449 : i === 5 ? 0.388 : 0.283;
+    const c = gear === 1 ? leather : binding[i];
+    slab(c, x, 0.065, z, 0.304, 0.192, 0.129);
+    slab(
+      gear === 1 ? tan : piping[i],
+      x,
+      0.118,
+      z + 0.064,
+      0.302,
+      0.069,
+      0.035,
+    );
+    if (gear === 1 || i === 4) {
+      for (let k = -1; k <= 1; k++) {
+        const pos = x + k * 0.079;
+        pipe(gear === 1 ? 0xb84b23 : iron, pos, 0.06, z + 0.076, 0.071, 0.161);
+        pipe(brass, pos, 0.14, z + 0.076, 0.058, 0.036);
+      }
+      slab(web, x, 0.048, z + 0.112, 0.274, 0.051, 0.019);
+    } else if (i === 5) {
+      for (let k = -2; k <= 2; k++)
+        slab(
+          k === 2 ? steel : mint,
+          k * 0.047,
+          0.029,
+          z + 0.069,
+          0.032,
+          0.063,
+          0.011,
+        );
+    } else {
+      pipe(0xeee4db, x, 0.048, z + 0.062, 0.125, 0.279, 0, axial);
+      for (const s of sides)
+        pipe(violet, x + s * 0.088, 0.048, z + 0.062, 0.133, 0.035, 0, axial);
+    }
+  };
+}
+
+function specialistGun(i, alt, mod, body, accent, z, slab, pipe) {
+  if (i === 4) {
+    slab(body, 0, 0.008, -0.426, 0.126, 0.129, 0.372);
+    pipe(body, 0, 0, (z - 0.51) / 2, 0.113, -z - 0.51, axial);
+    pipe(coal, 0, 0, z + 0.045, 0.137, 0.09, axial);
+    pipe(accent, 0, 0, z + 0.072, 0.14, 0.02, axial);
+    pipe(accent, 0, 0, z + 0.003, 0.067, 0.006, axial);
+    if (mod === 1) pipe(accent, 0, 0, z + 0.118, 0.117, 0.026, axial);
+    if (alt) slab(body, 0, 0.121, -0.352, 0.061, 0.039, 0.189);
+    for (const s of sides) {
+      slab(accent, s * 0.064, 0.012, -0.476, 0.011, 0.07, 0.182);
+      for (let k = 0; k < 3; k++)
+        slab(
+          iron,
+          s * 0.071,
+          0.012,
+          -0.439 - k * 0.044,
+          0.012,
+          0.073,
+          0.023,
+          -0.32,
+        );
+    }
+  } else if (i === 5) {
+    slab(body, 0, 0.009, -0.389, 0.101, 0.103, 0.467);
+    pipe(body, 0, 0, z + 0.083, 0.08, 0.166, axial);
+    if (!alt)
+      for (let k = 0; k < 4; k++)
+        pipe(accent, 0, 0, z + 0.155 + k * 0.036, 0.092, 0.019, axial);
+    for (const s of sides)
+      slab(accent, s * 0.053, 0.029, -0.389, 0.009, 0.022, 0.364);
+    if (mod === 1) {
+      pipe(iron, 0, 0.103, -0.288, 0.091, 0.198, axial);
+      pipe(accent, 0, 0.103, -0.388, 0.074, 0.013, axial);
+    }
+  } else {
+    if (alt) {
+      pipe(coal, 0, 0, z + 0.134, 0.083, 0.268, axial);
+      for (let j = 0; j < 3; j++)
+        pipe(accent, 0, 0, z + 0.198 + j * 0.026, 0.087, 0.013, axial);
+    }
+    for (const s of sides) {
+      slab(body, s * 0.045, 0.007, -0.31, 0.021, 0.067, 0.223);
+      for (let j = 0; j < 3; j++)
+        slab(
+          accent,
+          s * 0.057,
+          0.009,
+          -0.296 + j * 0.024,
+          0.008,
+          0.048,
+          0.011,
+          0.39,
+        );
+    }
+  }
+}
+
 function face(i, parent) {
   const head = node(parent),
     med = i === 1,
-    masked = i === 3;
-  let skin = [0xe3a070, 0xffc095, 0x9d5941, 0x242930][i],
-    hair = [0xacaaa0, 0xad4119, 0x21191b, 0x2a2b30][i],
-    dark = [0x726158, 0x74281b, 0x141214, 0x171923][i];
+    masked = i === 3,
+    pilot = i === 5;
+  let skin = [
+      0xe3a070, 0xffc095, 0x9d5941, 0x242930, 0x985134, 0xc46d47, 0xecad81,
+    ][i],
+    hair = [
+      0xacaaa0, 0xad4119, 0x21191b, 0x2a2b30, 0x23191a, 0x261923, 0x1b1728,
+    ][i],
+    dark = [
+      0x726158, 0x74281b, 0x141214, 0x171923, 0x181519, 0x170f19, 0x151229,
+    ][i];
   head.userData.face = part(head, "head" + i, (loft, oval, slab, pipe) => {
     // Origin is at the eye line.
     loft(
@@ -166,8 +488,8 @@ function face(i, parent) {
       0,
       [
         [-0.149, 0.092, 0.096, -0.056, 0.5],
-        [-0.123, 0.167, 0.166, -0.025, 0.74],
-        [-0.084, 0.197, 0.225, -0.003, 0.93],
+        [-0.123, pilot ? 0.142 : 0.167, 0.166, -0.025, 0.74],
+        [-0.084, pilot ? 0.179 : 0.197, 0.225, -0.003, 0.93],
         [-0.042, 0.233, 0.247, 0.003],
         [0.001, 0.223, 0.227, 0.002, 0.78],
         [0.024, 0.228, 0.256, 0.003],
@@ -217,7 +539,15 @@ function face(i, parent) {
           -s * 0.27,
           r,
         );
-        oval(0x312621, s * 0.047, -0.005, -0.121, 0.019, 0.02, 0.008);
+        oval(
+          0x312621,
+          s * 0.047,
+          -0.005,
+          -0.121,
+          pilot ? 0.024 : 0.019,
+          pilot ? 0.024 : 0.02,
+          0.008,
+        );
         oval(0xffebe0, s * 0.047 + 0.004, 0, -0.126, 0.005, 0.005, 0.003);
         oval(
           dark,
@@ -225,7 +555,7 @@ function face(i, parent) {
           0.022,
           -0.118,
           0.079,
-          med ? 0.014 : 0.022,
+          med || pilot || i === 6 ? 0.014 : 0.022,
           0.022,
           0,
           -s * 0.3,
@@ -233,23 +563,32 @@ function face(i, parent) {
         );
         oval(hair, s * 0.104, 0.031, 0.027, 0.046, 0.126, 0.133, -0.32);
       }
-      loft(
-        skin,
+      if (i !== 6)
+        loft(
+          skin,
+          0,
+          0,
+          -0.118,
+          [
+            [-0.067, 0.034, 0.038, -0.013, 0.51],
+            [-0.053, pilot ? 0.041 : 0.05, pilot ? 0.051 : 0.065, -0.018, 1.1],
+            [0.018, 0.024, 0.025, 0, 0.83],
+          ],
+          8,
+        );
+      oval(
+        med ? 0xab5340 : pilot ? 0x993332 : 0x672e24,
         0,
-        0,
+        -0.09,
         -0.118,
-        [
-          [-0.067, 0.034, 0.038, -0.013, 0.51],
-          [-0.053, 0.05, 0.065, -0.018, 1.1],
-          [0.018, 0.024, 0.025, 0, 0.83],
-        ],
-        8,
+        0.076,
+        0.015,
+        0.012,
       );
-      oval(med ? 0xab5340 : 0x672e24, 0, -0.09, -0.118, 0.076, 0.015, 0.012);
       oval(hair, 0, 0.089, 0.029, 0.263, 0.157, 0.252, -0.29, 0, 0, 14);
       oval(dark, 0, 0.011, 0.085, 0.222, 0.24, 0.166, -0.1);
     }
-    if (i === 0 || i === 2) {
+    if (i === 0 || i === 2 || i === 4) {
       let long = i === 0;
       loft(
         hair,
@@ -281,7 +620,8 @@ function face(i, parent) {
         oval(hair, 0.091 * s, -0.077, -0.031, 0.057, 0.129, 0.093, 0.58);
       }
     }
-    if (i === 0) {
+    if (i > 3) specialistHead(i, loft, oval, slab, pipe);
+    else if (i === 0) {
       // Ribbed watch cap with a folded band
       loft(
         0x723d23,
@@ -1550,11 +1890,18 @@ function equip(a) {
   a.muzzle.position.z = heavy ? -1.066 : a.role === "Rifle" ? -1.098 : -0.86;
 }
 
+// Mesh family 3 belongs to raiders. Keep the original actor entry point
+// for their variants, while survivor IDs match the six-slot roster.
+export function survivor(kind, x = 0, z = 0) {
+  return kind < 3 ? actor(kind, x, z) : buildActor(kind + 1, x, z, kind + 1);
+}
 export function actor(index, x, z) {
-  const i = Math.min(3, index);
+  return buildActor(index, x, z, Math.min(3, index));
+}
+function buildActor(index, x, z, i) {
   let enemy = i === 3,
     med = i === 1,
-    max = [160, 105, 120, 70][i],
+    max = [160, 105, 120, 70, 148, 108, 118][i],
     g = new T.Group();
   g.position.set(x, 0, z);
   let balance = node(g),
@@ -1562,12 +1909,18 @@ export function actor(index, x, z) {
     torso = node(pelvis),
     head = face(i, torso),
     arms = node(torso),
-    coat = [0x327681, 0xf4a620, 0x59713f, 0x3f424c][i],
-    trim = [0x194353, 0xb25310, 0x303f2c, 0x27232a][i],
-    bag = [0x527077, 0x82442a, 0x987247, iron][i],
-    scarf = [0xbc5425, 0x6b3327, 0x3e5c61, red][i],
+    coat = [
+      0x327681, 0xf4a620, 0x59713f, 0x3f424c, 0xd84b16, 0x35b7c9, 0x252144,
+    ][i],
+    trim = [
+      0x194353, 0xb25310, 0x303f2c, 0x27232a, 0x522616, 0x165473, 0x13152a,
+    ][i],
+    bag = [0x527077, 0x82442a, 0x987247, iron, iron, iron, iron][i],
+    scarf = [0xbc5425, 0x6b3327, 0x3e5c61, red, 0xf28227, 0xe9f5ee, 0x9a4feb][
+      i
+    ],
     pants = i === 1 ? 0x444045 : 0x293439;
-  let width = [1.08, 0.93, 1, 1.04][i];
+  let width = [1.08, 0.93, 1, 1.04, 1.15, 0.95, 0.94][i];
   part(torso, "coat" + i, (loft, oval, slab, pipe) => {
     loft(
       coat,
@@ -1668,6 +2021,7 @@ export function actor(index, x, z) {
         0,
         k % 2 ? 0.146 : -0.14,
       );
+    if (i > 3) return fieldKit(i, slab, pipe);
     // Folded rain hood, framed pack and strapped bedroll
     oval(trim, 0, 0.439, 0.126, 0.444, 0.205, 0.268, 0.5);
     oval(coat, 0, 0.466, 0.111, 0.422, 0.164, 0.245, 0.5);
@@ -1758,7 +2112,14 @@ export function actor(index, x, z) {
         [0.084, 0.09, 0.082],
       ]);
       pipe(enemy ? red : trim, 0, -0.093, 0, 0.199, 0.092);
-      pipe(enemy ? 0xff552d : stitch, 0, -0.12, 0, 0.202, 0.016);
+      pipe(
+        enemy ? 0xff552d : i > 3 ? piping[i] : stitch,
+        0,
+        -0.12,
+        0,
+        0.202,
+        0.016,
+      );
     });
     const lower = part(torso, "cuff" + i, (loft, oval, slab, pipe) => {
       loft(coat, 0, 0, 0, [
@@ -1772,6 +2133,17 @@ export function actor(index, x, z) {
       ]);
       pipe(web, 0, -0.268, 0, 0.137, 0.071);
       pipe(trim, 0, -0.22, 0, 0.148, 0.026);
+      if (i === 6)
+        for (let k = 0; k < 3; k++)
+          pipe(
+            k === 1 ? 0xb57be9 : 0x633b9f,
+            0,
+            -0.197 + 0.034 * k,
+            0,
+            0.173,
+            0.021,
+            -0.16,
+          );
     });
     sleeves.push({ s, upper, lower });
     let thigh = part(balance, "thigh" + i, (loft, oval, slab, pipe) => {
@@ -1784,6 +2156,17 @@ export function actor(index, x, z) {
       ]);
       slab(web, 0, -0.221, 0.101, 0.121, 0.148, 0.051);
       pipe(coal, 0, -0.282, 0, 0.198, 0.026);
+      if (i === 4) {
+        slab(leather, 0, -0.212, 0.102, 0.163, 0.127, 0.055);
+        slab(tan, 0, -0.177, 0.128, 0.158, 0.067, 0.032);
+        slab(brass, 0, -0.19, 0.151, 0.035, 0.024, 0.012);
+      } else if (i === 5) {
+        pipe(binding[i], 0, -0.255, 0, 0.206, 0.073);
+        pipe(piping[i], 0, -0.271, 0, 0.21, 0.015);
+      } else if (i === 6) {
+        for (const y of [-0.218, -0.276])
+          pipe(y < -0.26 ? 0x614591 : ink, 0, y, 0, 0.209, 0.037, 0.21);
+      }
     });
     let shin = part(balance, "shin" + i, shinBody(i));
     let foot = part(balance, "boot", (loft, oval, slab, pipe) => {
@@ -1805,6 +2188,8 @@ export function actor(index, x, z) {
   }
   return {
     i: index,
+    kind: enemy ? null : i > 3 ? i - 1 : i,
+    ...(i === 6 ? makeSword(torso) : {}),
     kit: enemy ? raiderKit(head, torso, arms) : null,
     g,
     balance,
@@ -1953,6 +2338,10 @@ function loadMagazine(a, phase, reload) {
 
 export function pose(a, time, dt, move, duck, aim) {
   let { i, head, torso, pelvis, arms, legs, width } = a;
+  if (a.sword) {
+    a.arms.visible = a.hilt.visible = true;
+    a.sword.visible = a.fist.visible = false;
+  }
   const givingAid = a.role === "Medic" && !!a.aid;
   const enraged = a.role === "Warden" && !!a.enraged;
   if (a.kit) {
@@ -2138,6 +2527,9 @@ export function displayPose(a, time = 0) {
 
 const axial = Math.PI / 2;
 function barrelEnd(i, weapon, mod) {
+  if (i === 4) return (weapon ? -0.977 : -0.856) - (mod === 1 ? 0.069 : 0);
+  if (i === 5) return weapon ? -0.745 : -0.946;
+  if (i === 6) return weapon ? -0.916 : -0.677;
   const length = weapon
     ? [0.969, 0.927, 0.892][i]
     : [0.91, 0.716, 1.062, 0.86][i];
@@ -2200,7 +2592,18 @@ function gunBody(i, alt, mod, finish) {
       for (let j = 0; j < 6; j++)
         slab(coal, 0, 0.014, -0.43 - j * 0.031, 0.083, 0.041, 0.013);
     if (!lever || mod === 1) slab(body, 0, 0.066, -0.287, 0.042, 0.056, 0.1);
-    if (machine) {
+    if (i > 3)
+      specialistGun(
+        i,
+        alt,
+        mod,
+        body,
+        finish ? high : piping[i],
+        muzzleZ,
+        slab,
+        pipe,
+      );
+    else if (machine) {
       // Belt cover, ring sight and thick, slotted barrel shroud.
       slab(body, 0, 0.005, -0.339, 0.119, 0.125, 0.256);
       slab(high, 0, 0.079, -0.337, 0.099, 0.035, 0.171);
@@ -2360,7 +2763,7 @@ function magazineBody(i, alt, mod, finish) {
   return (_, oval, slab, pipe) => {
     const main = [0x454b4e, 0xce7641, 0x5488bc][finish],
       accent = [tan, 0xfab664, 0xb6efff][finish];
-    if (i === 0 && alt) {
+    if ((i === 0 || i === 4) && alt) {
       // A ribbed drum, hinged latch and winding cap, all one moving part.
       const diameter = mod === 2 ? 0.255 : 0.211;
       slab(iron, 0, -0.041, 0, 0.082, 0.076, 0.089);
@@ -2386,18 +2789,18 @@ function magazineBody(i, alt, mod, finish) {
       return;
     }
     const length =
-        i === 1 && mod === 1
+        (i === 1 || i === 6) && mod === 1
           ? 0.104
-          : mod === 2 && i < 2
+          : mod === 2 && (i < 2 || i > 3)
             ? 0.277
             : alt && i === 1
               ? 0.192
-              : [0.17, 0.203, 0.108, 0.165][i],
+              : [0.17, 0.203, 0.108, 0.165, 0.186, 0.203, 0.158][i],
       size = i === 1 && !alt ? 0.051 : 0.082;
     slab(main, 0, -length * 0.5, 0, 0.053, length, size);
     slab(coal, 0, -length, 0, 0.06, 0.03, size + 0.013);
     slab(accent, 0, -length * 0.71, 0, 0.058, 0.025, size + 0.005);
-    if (mod === 2 && i < 2)
+    if (mod === 2 && (i < 2 || i > 3))
       slab(accent, 0, -length * 0.84, 0, 0.058, 0.012, size + 0.005);
     for (const s of sides)
       slab(iron, 0.027 * s, -length * 0.33, 0, 0.008, length * 0.46, 0.012);
@@ -2407,9 +2810,25 @@ function magazineBody(i, alt, mod, finish) {
 
 // Role colours are kept on the collar, cuffs and shoulders. The broad shapes
 // on the back remain distinct after switching from the rack to the squad view.
-const piping = [0x61c7d8, 0xffc444, 0xadde8e],
-  binding = [0x15526a, 0xb5531b, 0x355834];
-const plating = [0x35566d, 0x81422e, 0x53694c];
+const piping = [
+    0x61c7d8,
+    0xffc444,
+    0xadde8e,
+    null,
+    0xffb443,
+    0x72fffb,
+    0xcd99ff,
+  ],
+  binding = [0x15526a, 0xb5531b, 0x355834, null, 0x723328, 0x255479, 0x483c85];
+const plating = [
+  0x35566d,
+  0x81422e,
+  0x53694c,
+  null,
+  0x774338,
+  0x41688a,
+  0x403a64,
+];
 function shinBody(i, armour = 0, accent = piping[i], paint = plating[i]) {
   return (loft, oval, slab, pipe) => {
     const pants = i === 1 ? 0x444045 : 0x293439;
@@ -2462,7 +2881,15 @@ function armourBody(i, armour) {
       edge = binding[i];
     if (armour === 1) {
       // Lightweight crossover harness, diagonal sash and windblown scarf.
-      const sash = [0xcd5421, 0x148881, 0x407794][i];
+      const sash = [
+        0xcd5421,
+        0x148881,
+        0x407794,
+        null,
+        0xdd5a24,
+        0xb0eae8,
+        0x9650ee,
+      ][i];
       for (const s of sides) {
         slab(
           0x523026,
@@ -2694,6 +3121,7 @@ function armourBody(i, armour) {
 }
 
 function backpack(i, gear) {
+  if (i > 3) return specialistGear(i, gear);
   return (_, oval, slab, pipe) => {
     const accent = piping[i],
       edge = binding[i];
@@ -2882,7 +3310,7 @@ export function dress(
     magazineBody(i, weapon, mod, finish),
   );
   a.muzzle.position.z = barrelEnd(i, weapon, mod);
-  a.drum = i === 0 && weapon === 1;
+  a.drum = (i === 0 || i === 4) && weapon === 1;
   const shin = shape(
     armour ? "shin" + i + "." + armour : "shin" + i,
     shinBody(i, armour),
@@ -2922,4 +3350,153 @@ export function enemyDisplayPose(rig, role, time = 0) {
     rig.arms.rotation.set(0.913, -0.391, 0.07, "YXZ");
   } else return;
   loadMagazine(rig, 0, 0);
+}
+
+// Keep the scabbard on Rei's back. The same wrapped hilt sits at the mouth
+// when stowed and in the right hand for the draw, cut and recovery.
+function makeSword(torso) {
+  const sheath = node(torso, 0.268, 0.566, 0.311);
+  sheath.rotation.set(-axial, 0, -0.707, "ZXY");
+  part(sheath, "scabbard", (_, oval, slab, pipe) => {
+    slab(ink, 0, 0, -0.428, 0.078, 0.089, 0.864);
+    slab(0x694793, 0, 0.046, -0.428, 0.051, 0.009, 0.804);
+    for (const side of sides)
+      slab(violet, side * 0.036, 0, -0.428, 0.012, 0.07, 0.812);
+    for (const z of [-0.02, -0.293, -0.512, -0.826]) {
+      slab(
+        z < -0.8 || z > -0.05 ? brass : violet,
+        0,
+        0,
+        z,
+        0.089,
+        0.098,
+        0.043,
+      );
+    }
+  });
+  const grip = (_, oval, slab, pipe) => {
+    pipe(brass, 0, 0, 0.023, 0.173, 0.033, axial);
+    pipe(ink, 0, 0, 0.175, 0.065, 0.287, axial);
+    for (let j = 0; j < 6; j++)
+      pipe(
+        j === 5 ? brass : violet,
+        0,
+        0,
+        0.066 + j * 0.046,
+        0.071,
+        0.023,
+        axial,
+      );
+  };
+  const hilt = part(sheath, "wrappedGrip", grip, gunmetal);
+  const sword = node(torso);
+  part(sword, "wrappedGrip", grip, gunmetal).position.z = -0.122;
+  part(
+    sword,
+    "blade",
+    (loft) => {
+      loft(
+        0xe0e1ff,
+        0,
+        0,
+        -0.12,
+        [
+          [0, 0.095, 0.047],
+          [0.613, 0.081, 0.034, 0.022],
+          [0.805, 0.054, 0.018, 0.056],
+          [0.904, 0.005, 0.005, 0.092],
+        ],
+        6,
+        0.59,
+        -axial,
+      );
+      loft(
+        0xaa68fb,
+        0,
+        0.013,
+        -0.12,
+        [
+          [0, 0.017, 0.048],
+          [0.613, 0.015, 0.034, 0.022],
+          [0.805, 0.009, 0.02, 0.056],
+          [0.904, 0.002, 0.005, 0.092],
+        ],
+        6,
+        0.59,
+        -axial,
+      );
+    },
+    lamps,
+  );
+  const glove = (_, oval, slab) => {
+    oval(ink, 0, 0, 0, 0.149, 0.132, 0.14);
+    for (let j = 0; j < 4; j++)
+      slab(0x52378e, 0.054, 0.021, 0.047 - j * 0.032, 0.053, 0.082, 0.027);
+  };
+  part(sword, "closedHand", glove);
+  const fist = part(torso, "closedHand", glove);
+  fist.rotation.y = Math.PI;
+  sword.visible = fist.visible = false;
+  return { hilt, sword, fist };
+}
+
+// The combat layer sets the world-space arc. Pose the strike in local space
+// so the blade crosses straight ahead at the exact damage frame (phase .5).
+export function leapPose(a, phase) {
+  if (!a.sword || phase <= 0 || phase >= 1) return;
+  const lift = fade(phase, 0, 0.2) * (1 - fade(phase, 0.78, 1));
+  const swing = fade(phase, 0.32, 0.68) * 2 - 1;
+  const reach = 1 - swing * swing;
+  const draw = fade(phase, 0.055, 0.294);
+  const recover = fade(phase, 0.672, 0.936);
+  const hold = draw * (1 - recover);
+  const drawn = phase > 0.055 && phase < 0.936;
+  a.arms.visible = a.hilt.visible = !drawn;
+  a.sword.visible = a.fist.visible = drawn;
+  for (const { s, thigh, shin, foot } of a.legs) {
+    A.set(s * 0.113, 0, 0).add(a.pelvis.position);
+    foot.position.lerp(
+      P.set(
+        s * 0.2,
+        s === 1 ? 0.473 + 0.09 * draw : 0.327 + 0.071 * reach,
+        s === 1 ? 0.426 - 0.25 * recover : -0.18 + 0.44 * recover,
+      ),
+      lift,
+    );
+    foot.rotation.x -= lift * (s === 1 ? 1.3 : 0.55);
+    chain(thigh, shin, A, foot.position, P.set(s * 0.34, 0.38, -1), 0.435);
+  }
+  if (!drawn) return;
+  a.torso.rotation.set(
+    -0.16 - 0.14 * hold - 0.14 * reach,
+    0.47 * swing * hold,
+    -0.14 * reach,
+    "YXZ",
+  );
+  a.head.rotation.set(0.17 + 0.09 * hold, -0.43 * swing * hold, 0);
+  a.sword.position.set(
+    0.11 - 0.36 * swing,
+    0.347 - 0.204 * swing,
+    -0.36 - 0.226 * reach,
+  );
+  a.sword.position.lerp(P.set(0.397, 0.681, 0.128), 1 - draw);
+  a.sword.position.lerp(P.set(0.311, 0.397, -0.35), recover);
+  a.sword.rotation.set(
+    0.217 - 0.396 * swing - 0.48 * (1 - draw) + 0.55 * recover,
+    1.064 * swing - 0.36 * (1 - draw) - 1.856 * recover,
+    0.308 - 0.53 * swing,
+    "YXZ",
+  );
+  a.fist.position.set(-0.48, 0.204, 0.23 - 0.24 * swing - 0.21 * recover);
+  for (const { s, upper, lower } of a.sleeves) {
+    A.set(s * 0.237, 0.397, 0);
+    chain(
+      upper,
+      lower,
+      A,
+      s === 1 ? a.sword.position : a.fist.position,
+      P.set(s * 0.61, -1, 0.3),
+      0.345,
+    );
+  }
 }

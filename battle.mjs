@@ -47,6 +47,57 @@ export const kit = [
     kick: 0.155,
   },
 ];
+// Roster IDs identify people. Combat indices 0–2 identify the three active
+// slots, followed by four enemies. Existing saves default to the original trio.
+export const roster = [
+  ...kit,
+  {
+    name: "Malik",
+    role: "Sapper",
+    ability: "Grenade",
+    hp: 148,
+    cooldown: 10,
+    weapon: "Breach gun",
+    damage: 28,
+    interval: 0.68,
+    mag: 6,
+    load: 1.92,
+    burst: 2,
+    spread: 0.094,
+    kick: 0.147,
+  },
+  {
+    name: "Priya",
+    role: "Operator",
+    ability: "Airstrike",
+    hp: 108,
+    cooldown: 14,
+    weapon: "Pulse rifle",
+    damage: 8,
+    interval: 0.1,
+    mag: 21,
+    load: 1.62,
+    burst: 3,
+    burstPause: 0.39,
+    spread: 0.056,
+    kick: 0.063,
+  },
+  {
+    name: "Rei",
+    role: "Ninja",
+    ability: "Leap",
+    hp: 118,
+    cooldown: 9,
+    weapon: "Machine pistol",
+    damage: 6,
+    interval: 0.1,
+    mag: 16,
+    load: 1.2,
+    burst: 5,
+    spread: 0.091,
+    kick: 0.065,
+  },
+];
 // Equipment is resolved once per combatant. Never mutate the shared starter
 // definitions or a saved loadout when a mission or an upgrade begins.
 const alternate = [
@@ -81,6 +132,37 @@ const alternate = [
     spread: 0.05,
     kick: 0.12,
   },
+  {
+    weapon: "Drum cannon",
+    damage: 14,
+    interval: 0.31,
+    mag: 12,
+    load: 2.32,
+    burst: 4,
+    spread: 0.108,
+    kick: 0.091,
+  },
+  {
+    weapon: "Compact SMG",
+    damage: 4,
+    interval: 0.08,
+    mag: 28,
+    load: 1.55,
+    burst: 6,
+    burstPause: 0,
+    spread: 0.108,
+    kick: 0.066,
+  },
+  {
+    weapon: "Silent carbine",
+    damage: 11,
+    interval: 0.23,
+    mag: 12,
+    load: 1.58,
+    burst: 3,
+    spread: 0.044,
+    kick: 0.052,
+  },
 ];
 export function buildKit(i, loadout = {}) {
   const level = Math.min(10, Math.max(1, Math.floor(loadout.level) || 1));
@@ -94,7 +176,7 @@ export function buildKit(i, loadout = {}) {
     path = 0,
   } = loadout;
   const k = {
-    ...kit[i],
+    ...roster[i],
     ...(weapon === 1 ? alternate[i] : {}),
     level,
     mod,
@@ -106,19 +188,19 @@ export function buildKit(i, loadout = {}) {
     weaponId: weapon,
   };
   if (mod === 1) {
-    if (i === 0) k.spread *= 0.65;
-    if (i === 1) {
+    if (i === 0 || i === 3 || i === 4) k.spread *= 0.65;
+    if (i === 1 || i === 5) {
       k.mag -= 4;
       k.load -= 0.4;
     }
     if (i === 2) k.spread *= 0.55;
   }
   if (mod === 2) {
-    if (i === 0) {
-      k.mag += 8;
+    if (i === 0 || i === 3 || i === 4) {
+      k.mag += i === 3 ? 4 : 8;
       k.load += 0.35;
     }
-    if (i === 1) {
+    if (i === 1 || i === 5) {
       k.mag += 8;
       k.load += 0.4;
     }
@@ -308,6 +390,7 @@ export const danger = (game, h) =>
 export function intercept(shot) {
   const { target: h } = shot;
   if (h.i >= 3) return shot.miss ? "miss" : "hit";
+  if (h.leap) return "dodge";
   if (h.roll && h.roll.phase > 0.16 && h.roll.phase < 0.84) return "dodge";
   if (Math.abs(h.x - shot.x) > 0.44) return "dodge";
   const wall = behind(h);
@@ -350,13 +433,18 @@ export class Battle {
     const lanes = kit.map((_, i) => loadouts[i]?.lane);
     const valid = validLanes(lanes);
     this.heroes = kit.map((_, i) => {
-      const k = buildKit(i, loadouts[i] ?? {});
+      const id = loadouts[i]?.kind;
+      const kind = Number.isInteger(id) && roster[id] ? id : i;
+      const k = buildKit(kind, loadouts[i] ?? {});
       const lane = valid ? lanes[i] : i;
       const { x, z } = barriers[lane];
       const order = loadouts[i]?.order;
       return {
         ...unit(i, x, z + 0.8, k.hp),
         lane,
+        kind,
+        leap: null,
+        droneWait: 0.8,
         order: orders.includes(order) ? order : "auto",
         kit: k,
         ammo: k.mag,
@@ -384,6 +472,7 @@ export class Battle {
     this.all = this.heroes.concat(this.foes);
     this.player = this.lock = null;
     this.shots = [];
+    this.abilities = [];
     this.time = this.kills = this.shield = 0;
     this.wave = 1;
     this.mode = "ready";
@@ -442,38 +531,143 @@ export class Battle {
     if (
       !h?.hp ||
       h.skill > 0 ||
+      h.leap ||
+      (h.kind === 5 && h.roll) ||
       this.mode !== "play" ||
       !living(this.foes).length
     )
       return;
     h.skill = h.kit.cooldown;
-    if (h.i === 0) {
+    if (h.kind === 0) {
+      this.shieldOwner = h;
       this.shield = h.kit.perk === 1 ? 6 : 4;
       this.shieldTrigger = h.kit.perk === 2;
       if (h.kit.gear === 2)
         for (const wall of this.walls)
           if (wall.hp) wall.hp = Math.min(wall.hp + 25, wall.max);
     }
-    if (h.i === 1) {
+    if (h.kind === 1) {
       const allies = living(this.heroes);
       const weakest = allies.reduce((a, b) =>
         a.hp / a.max <= b.hp / b.max ? a : b,
       );
       for (const a of allies) {
-        this.restore(a, h.kit.gear === 2 && a === weakest ? 65 : 40);
+        this.restore(a, h.kit.gear === 2 && a === weakest ? 65 : 40, h);
         if (h.kit.perk === 2) {
+          a.healer = h;
           a.regen = 4;
           a.regenWait = 1;
         }
       }
     }
-    if (h.i === 2) h.volley = 0.4;
+    if (h.kind === 2) h.volley = 0.4;
+    if (h.kind >= 3) {
+      const target = h.focus?.hp ? h.focus : this.preferred(h);
+      if (h.kind === 5) {
+        h.leap = { target, x: target.x, z: target.z, phase: 0, duration: 1.2 };
+        h.duck = h.aim = h.pitch = h.lean = h.speed = h.chain = 0;
+      } else {
+        const grenade = h.kind === 3;
+        const effect = {
+          type: grenade ? "grenade" : "airstrike",
+          source: h,
+          target,
+          x: target.x,
+          y: 0.6,
+          z: target.z,
+          phase: 0,
+          duration: grenade ? 0.75 : 1.5,
+          radius: grenade ? (h.kit.gear === 2 ? 7 : 4.4) : 1.8,
+        };
+        this.abilities.push(effect);
+        this.send(effect.type, effect);
+      }
+    }
     this.send("ability", h);
   }
-  restore(a, amount) {
+  // Specials use the existing damage resolver. They don't spend ammunition
+  // or inflate weapon accuracy, kills or headshot counts on a handoff.
+  specialHit(source, target, damage, slash = false) {
+    this.impact({
+      ...checkpoint(target),
+      source,
+      target,
+      damage: Math.round(damage * source.power),
+      slash,
+    });
+  }
+  delayAttack(f) {
+    if (f.mark) {
+      f.mark.left++;
+      f.mark.duration++;
+    } else if (f.aid) f.aid.delay = (f.aid.delay || 0) + 1;
+    else f.cd++;
+  }
+  detonate(effect) {
+    const { source, target, type, x, y, z, radius } = effect;
+    const grenade = type === "grenade";
+    const blast = (x, z) =>
+      this.send("blast", { source, x, y, z, radius, kind: type });
+    // Grenades travel to one fixed point. Air support tracks the firing
+    // line and lands on each surviving enemy once, even if the caller fell.
+    if (grenade) blast(x, z);
+    let hits = 0;
+    for (const foe of living(this.foes)) {
+      if (grenade && Math.hypot(x - foe.x, z - foe.z) > radius) continue;
+      if (!grenade) blast(foe.x, foe.z);
+      const direct = foe === target;
+      const damage = grenade
+        ? direct
+          ? 75
+          : 42 + (source.kit.perk === 1 ? 20 : 0)
+        : 35 + (direct ? 25 : 0) + (source.kit.perk === 2 ? 15 : 0);
+      this.specialHit(source, foe, damage);
+      if (foe.hp && grenade && source.kit.perk === 2) this.delayAttack(foe);
+      hits++;
+    }
+    if (hits >= 2) source.specialty = true;
+  }
+  drone(h, dt) {
+    h.droneWait -= dt;
+    if (h.droneWait > 1e-8) return;
+    const target = h.focus?.hp ? h.focus : this.preferred(h);
+    if (!target) return;
+    h.droneWait = h.kit.gear === 2 ? 1 : 1.6;
+    this.send("drone", { ...checkpoint(target), source: h, target });
+    this.specialHit(h, target, h.kit.perk === 1 ? 18 : 9);
+  }
+  advanceLeap(h, dt) {
+    const jump = h.leap;
+    const old = jump.phase;
+    jump.phase = Math.min(1, old + dt / jump.duration);
+    if (old < 0.5) {
+      const target = jump.target;
+      jump.x = target.x;
+      jump.z = target.z;
+      if (jump.phase >= 0.5 - 1e-8) {
+        jump.phase = 0.5;
+        this.send("slash", { ...checkpoint(target), source: h, target });
+        if (target.hp) {
+          this.specialHit(h, target, h.kit.perk === 1 ? 155 : 120, true);
+          h.specialty = true;
+          if (h.kit.gear === 2) this.restore(h, 18, h);
+        }
+      }
+    }
+    if (jump.phase >= 1 - 1e-8) {
+      h.leap = null;
+      if (h.kit.perk === 2) {
+        h.reload = 0;
+        h.ammo = h.kit.mag;
+        h.fired = 0;
+        this.send("ready", h);
+      }
+    }
+  }
+  restore(a, amount, healer) {
     const gain = Math.min(amount, a.max - a.hp);
     if (!a.hp || !gain) return;
-    this.heroes[1].specialty = true;
+    if (healer) healer.specialty = true;
     a.hp += gain;
     this.send("heal", a, gain);
   }
@@ -509,14 +703,16 @@ export class Battle {
     const defence =
       h.i < 3 && this.shield > 0
         ? 0.2
-        : shieldRaised(h) && !s.head
-          ? 0.4
-          : h.role === "Warden" && !s.head
-            ? 0.6
-            : 1;
+        : s.slash
+          ? 1
+          : shieldRaised(h) && !s.head
+            ? 0.4
+            : h.role === "Warden" && !s.head
+              ? 0.6
+              : 1;
     let damage = s.damage;
     if (h.i < 3 && this.shield > 0) {
-      this.heroes[0].specialty = true;
+      if (this.shieldOwner) this.shieldOwner.specialty = true;
       if (this.shieldTrigger) {
         h.skill = Math.max(0, h.skill - 4);
         this.shieldTrigger = false;
@@ -524,21 +720,17 @@ export class Battle {
     }
     if (h.i >= 3 && s.source?.i < 3) {
       const shooter = s.source;
-      if (h.tag > 0 && shooter.i !== 1) {
+      if (h.tag > 0 && shooter.kind !== 1) {
         h.tag = 0;
         damage *= 1.25;
         this.send("tagHit", h);
       }
-      if (shooter.i === 2) {
+      if (shooter.kind === 2) {
         if (s.volley) {
           if (s.salvo && ++s.salvo.hits >= 2) shooter.specialty = true;
           if (shooter.kit.perk === 2) {
             // Preserve elapsed warning progress and defer the actual shot.
-            if (h.mark) {
-              h.mark.left++;
-              h.mark.duration++;
-            } else if (h.aid) h.aid.delay = 1;
-            else h.cd++;
+            this.delayAttack(h);
           }
         } else {
           if (shooter.kit.gear === 2 && h.mark) damage *= 1.2;
@@ -580,7 +772,7 @@ export class Battle {
         h.stress = 0;
         h.mark = h.aid = null;
         h.cd = 1.58;
-        if (s.source?.i === 1 && s.source.kit.perk === 1) h.tag = 2;
+        if (s.source?.kind === 1 && s.source.kit.perk === 1) h.tag = 2;
         this.send("pin", h);
       }
     }
@@ -591,7 +783,13 @@ export class Battle {
     this.send("fall", h);
   }
   reload(h) {
-    if (!h?.hp || h.reload || h.ammo === h.kit.mag || this.mode !== "play")
+    if (
+      !h?.hp ||
+      h.leap ||
+      h.reload ||
+      h.ammo === h.kit.mag ||
+      this.mode !== "play"
+    )
       return;
     h.reload = h.kit.load;
     h.chain = 0;
@@ -622,7 +820,8 @@ export class Battle {
     return null;
   }
   shift(h, dir) {
-    if (!h?.hp || h.roll || h.rollCD > 0 || this.mode !== "play") return false;
+    if (!h?.hp || h.leap || h.roll || h.rollCD > 0 || this.mode !== "play")
+      return false;
     const goal = this.destination(h, dir);
     if (!goal) return false;
     const path = [{ x: h.x, z: h.z }];
@@ -703,6 +902,12 @@ export class Battle {
         this.send("ready", h);
       }
     }
+    if (h.leap) {
+      this.advanceLeap(h, dt);
+      return;
+    }
+    // While on Auto, wait for this tick’s orders before the drone fires.
+    if (h.kind === 4 && (manual || h.roll)) this.drone(h, dt);
     if (h.roll) {
       this.traverse(h, dt);
       return;
@@ -745,7 +950,7 @@ export class Battle {
         const firepower = (f) =>
           (f.pinned || f.duck > 0.55 ? -200 : 0) +
           (f.mark ? 22 : 0) +
-          (f.tag && h.i !== 1 ? 45 : 0) +
+          (f.tag && h.kind !== 1 ? 45 : 0) +
           (f.aid ? 18 : 0) +
           (f.role === "Rifle" ? 19 : f.role === "Captain" ? 10 : 0) +
           (f.hp < 48 ? 22 : 0) -
@@ -756,6 +961,7 @@ export class Battle {
         )[0];
         h.think = 0.43 + 0.09 * h.i;
       }
+      if (h.kind === 4) this.drone(h, dt);
       const own = this.walls.find((w) => Math.abs(h.home - w.x) < 1.14);
       // A collapsed position or an exposed flank triggers a real relocation.
       if (
@@ -763,7 +969,7 @@ export class Battle {
         !h.volley &&
         this.elapsed > 2 &&
         (own?.hp === 0 ||
-          (h.i === 0 &&
+          (h.kind === 0 &&
             this.wave === 2 &&
             this.elapsed > 4 &&
             h.home === barriers[0].x &&
@@ -773,16 +979,39 @@ export class Battle {
         if (this.shift(h, dir) || this.shift(h, -dir)) return;
       }
       if (!h.skill && this.elapsed > 2.3) {
-        if (h.i === 1 && living(this.heroes).some((a) => a.max - a.hp >= 39))
+        if (h.kind === 1 && living(this.heroes).some((a) => a.max - a.hp >= 39))
           this.use(h);
         if (
-          h.i === 0 &&
+          h.kind === 0 &&
           this.foes.some((a) => a.mark?.target.hp && a.mark.left < 0.3) &&
           this.elapsed > 4
         )
           this.use(h);
-        if (h.i === 2 && living(this.foes).length >= 3 && this.elapsed > 3.6)
+        if (h.kind === 2 && living(this.foes).length >= 3 && this.elapsed > 3.6)
           this.use(h);
+        // Stagger the three mercenaries so Auto does not spend every
+        // special on the same half-empty target at once.
+        if (h.focus?.hp) {
+          if (
+            h.kind === 3 &&
+            (living(this.foes).length > 1 || h.focus.hp >= 65)
+          )
+            this.use(h);
+          if (
+            h.kind === 4 &&
+            this.elapsed > 3.3 &&
+            living(this.foes).length >= 2
+          )
+            this.use(h);
+          if (
+            h.kind === 5 &&
+            (threatened || this.elapsed > 4.1) &&
+            (h.focus.hp >= 45 || threatened)
+          ) {
+            this.use(h);
+            if (h.leap) return;
+          }
+        }
       }
       // AI prioritises the lethal marksman and takes cover against some ordinary shots.
       if (
@@ -836,7 +1065,7 @@ export class Battle {
         if (manual) aim = aim || h.chainAim;
         if (!--h.chain) h.cd = manual ? k.burstPause : k.burstPause + 0.16;
       } else if (!manual && h.fired % k.burst === 0)
-        h.cd += h.i === 2 ? 0.46 : 0.54;
+        h.cd += h.kind === 2 ? 0.46 : 0.54;
       const point = sight(h, aim || checkpoint(h.focus), manual && input.zoom);
       const rng = () =>
         (this.ballisticSeed =
@@ -996,7 +1225,7 @@ export class Battle {
       if (a.tag) a.tag = a.tag <= dt + 1e-8 ? 0 : a.tag - dt;
       if (!a.hp) a.down += dt;
       else if (a.regen && (a.regenWait -= dt) <= 1e-8) {
-        this.restore(a, 6);
+        this.restore(a, 6, a.healer);
         a.regen--;
         a.regenWait = 1;
       }
@@ -1031,8 +1260,22 @@ export class Battle {
         this.impact(s);
       }
     }
+    for (let j = this.abilities.length - 1; j >= 0; j--) {
+      const effect = this.abilities[j];
+      effect.phase += dt / effect.duration;
+      if (effect.phase >= 1 - 1e-8) {
+        effect.phase = 1;
+        this.abilities.splice(j, 1);
+        this.detonate(effect);
+      }
+    }
     if (!living(this.heroes).length) this.mode = "lost";
-    else if (!living(this.foes).length && !this.shots.length) {
+    else if (
+      !living(this.foes).length &&
+      !this.shots.length &&
+      !this.abilities.length &&
+      !this.heroes.some((h) => h.leap)
+    ) {
       this.mode = this.wave === 3 ? "won" : "break";
       this.rest = 2.65;
       this.heroes.forEach((a) => {

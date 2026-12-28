@@ -1,4 +1,4 @@
-import { buildKit, kit } from "./battle.mjs";
+import { buildKit, roster } from "./battle.mjs";
 import {
   progress,
   ids,
@@ -6,7 +6,7 @@ import {
   nextReward,
   pathTier,
   unlocked,
-  loadouts,
+  memberLoadout,
   equipItem,
   restoreStock,
 } from "./progress.mjs";
@@ -107,6 +107,47 @@ const items = {
     ][i],
   ]),
 };
+items.weapon.push(
+  [
+    ["Breach gun", "Heavy single shots at close range."],
+    ["Drum cannon", "More rounds and faster fire with less damage per shot."],
+  ],
+  [
+    ["Pulse rifle", "Precise three-round bursts."],
+    ["Compact SMG", "Rapid automatic fire with a wider spread."],
+  ],
+  [
+    ["Machine pistol", "Short magazine with rapid automatic fire."],
+    ["Silent carbine", "Slower, steadier fire with heavier hits."],
+  ],
+);
+items.mod.push(
+  [
+    ...items.mod[0].slice(0, 2),
+    ["Box magazine", "+4 rounds. Adds 0.35s to each reload."],
+  ],
+  items.mod[0],
+  items.mod[1],
+);
+items.gear.push(
+  ["Blast pouch", "Extends grenade radius from 4.4 to 7 metres."],
+  ["Drone battery", "Drone fires every 1s instead of 1.6s."],
+  ["Field wrap", "Restore 18 HP on a successful slash."],
+);
+items.perk.push(
+  [
+    ["Shrapnel", "+20 grenade damage to nearby enemies."],
+    ["Shockwave", "Delay each blast victim’s next shot by 1s."],
+  ],
+  [
+    ["Overclock", "Double drone damage."],
+    ["Payload", "+15 airstrike damage per enemy."],
+  ],
+  [
+    ["Keen edge", "+35 damage on a successful slash."],
+    ["Quickdraw", "Reload automatically on landing."],
+  ],
+);
 const glyph = (p) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>';
 const checkmark = glyph("M4 12l5 5L20 6"),
@@ -123,7 +164,7 @@ function options(slot, i, level) {
     ];
   if (slot === "perk")
     return [
-      ["No perk", kit[i].ability + " uses its standard effect."],
+      ["No perk", roster[i].ability + " uses its standard effect."],
       ...items.perk[i],
     ];
   if (slot === "path")
@@ -150,7 +191,7 @@ export function createArmoury(studio, profile, cards, back) {
       '<img alt="" src="' +
       card.querySelector("img").src +
       '"><span>' +
-      kit[i].name +
+      roster[i].name +
       "<small></small></span>";
     b.dataset.hero = i;
     b.onclick = () => choose(i);
@@ -170,8 +211,8 @@ export function createArmoury(studio, profile, cards, back) {
     angle = -0.21;
     const m = profile.members[ids[i]];
     const { level, xp, need, fill } = progress(m);
-    $("survivor").textContent = kit[i].name;
-    $("role").textContent = kit[i].role + "   /   " + kit[i].ability;
+    $("survivor").textContent = roster[i].name;
+    $("role").textContent = roster[i].role + "   /   " + roster[i].ability;
     $("xp").textContent = need ? xp + " / " + need + " XP" : "Max level";
     $("xpBar").style.width = fill * 100 + "%";
     $("next").textContent = need
@@ -213,7 +254,7 @@ export function createArmoury(studio, profile, cards, back) {
   function preview(index) {
     inspect = index;
     const member = profile.members[ids[selected]],
-      base = loadouts(profile)[selected],
+      base = memberLoadout(profile, selected),
       draft = { ...base, [slot]: index };
     if (slot === "gear") angle = -Math.PI + 0.44;
     else if (Math.abs(angle) > 1.7 && slot !== "armour") angle = -0.21;
@@ -323,7 +364,7 @@ export function createArmoury(studio, profile, cards, back) {
     },
     key(k) {
       if (k === "escape" || k === "b") back();
-      else if (/^[123]$/.test(k)) choose(+k - 1);
+      else if (/^[1-6]$/.test(k)) choose(+k - 1);
       else if (k === "arrowleft" || k === "arrowright")
         angle += k === "arrowleft" ? -0.39 : 0.39;
     },

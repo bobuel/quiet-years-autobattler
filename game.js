@@ -30,7 +30,8 @@ import { buildDistrict } from "./districts.js";
 import { squadFrame } from "./framing.mjs";
 import * as T from "three";
 import { createGunFX } from "./gunfx.js";
-import { actor, pose, dress } from "./actors.js";
+import { createMercFX, leapPoint } from "./mercfx.js";
+import { actor, survivor, leapPose, pose, dress } from "./actors.js";
 import { buildArena } from "./arena.js";
 import { buildCover } from "./cover.js";
 import {
@@ -46,7 +47,7 @@ import {
   intercept,
   warningOrder,
   danger,
-  kit,
+  roster,
   living,
   step,
 } from "./battle.mjs";
@@ -91,7 +92,8 @@ function locationScene(index) {
 }
 locationScene(0);
 const updateCover = buildCover(S, barriers),
-  fx = createGunFX(S);
+  fx = createGunFX(S),
+  mercFX = createMercFX(S);
 let game = new Battle(event, 0, loadouts(profile)),
   anim = 0,
   paused = false,
@@ -114,7 +116,11 @@ let notice = "",
   hold = {},
   bursts = [],
   fireQueue = 0;
-const rigs = game.all.map((a) => actor(Math.min(3, a.i), a.x, a.z));
+// Each mercenary has a persistent rig. Slots 0–2 are the current deployment.
+const party = roster.map((_, kind) => survivor(kind, 0, 0));
+const rigs = game.all.map((a) =>
+  a.i < 3 ? party[a.kind] : actor(3, a.x, a.z),
+);
 // Soft contact at the feet even when dynamic shadow maps are off.
 const cv = document.createElement("canvas");
 cv.width = cv.height = 64;
@@ -133,12 +139,20 @@ const footprint = new T.Mesh(
     transparent: true,
   }),
 );
-for (const rig of rigs) {
+for (const rig of [...party, ...rigs.slice(3)]) {
   rig.shadow = footprint.clone();
   rig.shadow.rotation.x = -Math.PI / 2;
-  S.add(rig.g, rig.shadow);
+  if (rig.enemy) S.add(rig.g, rig.shadow);
 }
 const icons = {
+  roster:
+    "M3 4h18v16H3zM8 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-4 5c0-6 8-6 8 0m2-10h4m-4 4h4m-4 4h3",
+  Grenade:
+    "M12 7V4h5l4 5M8 6h6v3M6 9h10l3 5-4 7H7l-4-7ZM3 14h16M9 10v10m4-10v10M8 5a2 2 0 1 0 -4 0 2 2 0 1 0 4 0Z",
+  Airstrike:
+    "M12 2c-1 0-2 2-2 4v3L2 14v2l8-2v4l-3 3v1l5-1 5 1v-1l-3-3v-4l8 2v-2l-8-5V6c0-2-1-4-2-4Z",
+  Leap: "M4 21l6-6m-4-4 7 7M8 13l6-7 8-4-4 8-7 6M3 8L9 2M2 5l3-3",
+
   regions: "M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15M16 6v15",
   orders:
     "M6 21v-3a6 6 0 0 1 12 0v3M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 18v-2a5 5 0 0 1 4-5M3 5a3 3 0 0 0 1 5M22 18v-2a5 5 0 0 0-4-5M21 5a3 3 0 0 1-1 5",
@@ -200,8 +214,8 @@ function portraits() {
   booth.add(new T.HemisphereLight(0xe4f2ff, 0x887466, 1.8), key, rim);
   pc.position.set(-0.62, 1.67, -1.38);
   pc.lookAt(0, 1.59, 0);
-  return kit.map((k, i) => {
-    const rig = rigs[i],
+  return roster.map((k, i) => {
+    const rig = party[i],
       el = document.createElement("button");
     booth.add(rig.g);
     rig.p.set(0, 0, 0);
@@ -217,16 +231,25 @@ function portraits() {
       "</small></span><i></i><b>" +
       (i + 1) +
       "</b>";
-    $("team").append(el);
-    el.onclick = () => select(game.heroes[i]);
-    S.add(rig.g);
+    booth.remove(rig.g);
     return el;
   });
 }
-const cards = portraits();
+const portraitsByKind = portraits(),
+  cards = [];
 function outfit() {
-  const builds = loadouts(profile);
-  builds.forEach((v, i) => dress(rigs[i], v));
+  for (const rig of party) S.remove(rig.g, rig.shadow);
+  cards.length = 0;
+  loadouts(profile).forEach((v, i) => {
+    const rig = (rigs[i] = party[v.kind]),
+      card = portraitsByKind[v.kind];
+    S.add(rig.g, rig.shadow);
+    dress(rig, v);
+    card.querySelector("b").textContent = i + 1;
+    card.onclick = () => select(game.heroes[i]);
+    cards.push(card);
+  });
+  $("team").replaceChildren(...cards);
 }
 outfit();
 let returnMission = 0,
@@ -234,20 +257,25 @@ let returnMission = 0,
 let room,
   editingSquad = false;
 const studio = () => (room ??= workbench(R));
-const armoury = createArmoury(studio, profile, cards, () => {
+const armoury = createArmoury(studio, profile, portraitsByKind, () => {
   armoury.hide();
   document.querySelector("main").hidden = false;
   $("marks").hidden = $("shade").hidden = false;
   reset(returnMission, returnPlayer);
   if (editingSquad) {
+    const tab = editingSquad;
     editingSquad = false;
     openOps(
-      "orders",
+      tab,
       Number($("crew").querySelector("[aria-pressed=true]").dataset.hero),
     );
   }
 });
-function inspectKit(i = game.player?.i ?? 0, slot = "weapon", item) {
+function inspectKit(
+  i = game.player?.kind ?? profile.team[0],
+  slot = "weapon",
+  item,
+) {
   if (!["won", "lost", "ready"].includes(game.mode)) return;
   const end = game.mode !== "ready";
   returnMission =
@@ -281,12 +309,12 @@ function starsHTML(n) {
 const ops = createOps({
   renderer: R,
   studio,
-  cards,
+  cards: portraitsByKind,
   svg,
   starsHTML,
   profile,
   stars,
-  finish({ what, site, hard: difficulty, selected, live }) {
+  finish({ what, site, hard: difficulty, selected, live, tab }) {
     document.querySelector("main").hidden = false;
     $("marks").hidden = $("shade").hidden = false;
     if (live) {
@@ -296,12 +324,15 @@ const ops = createOps({
     hard = difficulty;
     reset(site, game.player?.i);
     if (what === "gear") {
-      editingSquad = true;
+      editingSquad = tab;
       inspectKit(selected);
     }
   },
 });
-function openOps(tab, i = game.player?.i ?? 0) {
+function openOps(
+  tab,
+  i = game.player?.kind ?? (tab === "roster" ? 3 : profile.team[0]),
+) {
   const live = game.mode === "play";
   if (!live && game.mode !== "ready") return;
   if (live && tab !== "intel") return;
@@ -313,8 +344,9 @@ function openOps(tab, i = game.player?.i ?? 0) {
 }
 for (const [id, name] of Object.entries({
   regions: "Regions",
+  roster: "Roster",
   orders: "Squad",
-  intel: "Enemy intel",
+  intel: "Intel",
 })) {
   const b = $(id + "Btn");
   b.innerHTML = svg(id) + "<span>" + name + "</span>";
@@ -339,11 +371,8 @@ function campaignHeader() {
     : hard
       ? "The Quiet Years · Hard"
       : "The Quiet Years";
-  $("location").textContent = ready
-    ? "The Quiet Years"
-    : missions[game.mission].name;
-  if (!ready) return;
   $("location").textContent = missions[game.mission].name;
+  if (!ready) return;
   const zone = regions[regionOf(game.mission)];
   $("regionsBtn").title =
     zone.name + " · " + regionStatus(zone, scores).total + " / 6 stars (M)";
@@ -502,7 +531,7 @@ function camera(dt, cut = false) {
     tx = target.x;
     ty = 1.2;
     tz = target.z;
-    const mag = p.i === 2 ? 2.95 : 4.18;
+    const mag = p.kind === 2 ? 2.95 : 4.18;
     fov =
       (Math.atan(
         (mag * Math.max(1, 0.85 / aspect)) / (2 * Math.hypot(tz - z, tx - x)),
@@ -521,6 +550,7 @@ function camera(dt, cut = false) {
 $("sound").onclick = () => {
   muted = !muted;
   fx.sound(!muted);
+  mercFX.sound(!muted);
   $("sound").innerHTML = svg(muted ? "mute" : "sound");
   $("sound").setAttribute("aria-pressed", String(!muted));
 };
@@ -529,6 +559,12 @@ function say(text, duration = 1.45) {
   until = game.time + duration;
 }
 function event(type, v, n) {
+  mercFX.event(type, v, n, game.time);
+  if (type === "ability" && v.leap && v === game.player) {
+    zoom = false;
+    aimCursor = null;
+    fireQueue = 0;
+  }
   if (type === "tagHit") say("Mark hit  ·  +25% damage", 0.9);
   if (type === "refund") say("Deadeye  ·  +1 round", 0.9);
   if (type === "rage") say("Warden · Five-round bursts", 2.1);
@@ -551,7 +587,13 @@ function event(type, v, n) {
     confirmation = 0.17;
     if (v.head) headTime = 0.64;
   }
-  if (type === "ability") say(kit[v.i].name + " · " + kit[v.i].ability);
+  if (type === "ability") {
+    // Leave the middle of the sky clear as the aircraft crosses.
+    say(
+      v.kit.name + " · " + v.kit.ability,
+      v.kind === 4 && !reduced ? 0.48 : 1.45,
+    );
+  }
   if (type === "breakCover") say("Cover destroyed", 1.1);
   if (type === "roll" && v === game.player) {
     zoom = false;
@@ -559,7 +601,7 @@ function event(type, v, n) {
     trigger = null;
     delete hold.scene;
   }
-  if (type === "fall" && v.i < 3) say(kit[v.i].name + " down");
+  if (type === "fall" && v.i < 3) say(v.kit.name + " down");
   if (type === "wave") say("Wave 0" + v + "   /   03");
   if (["impact", "block", "dodge", "heal"].includes(type)) {
     const p = type === "heal" ? v : v.target;
@@ -623,6 +665,7 @@ function ui() {
     p && !!behind(p),
     game.shield > 0,
     ...game.heroes.flatMap((h) => [
+      h.leap ? (h.leap.phase < 0.5 ? 1 : 2) : 0,
       h.hp,
       danger(game, h),
       Math.ceil(h.skill),
@@ -642,7 +685,7 @@ function ui() {
   $("hint").textContent =
     mode === "ready"
       ? p
-        ? kit[p.i].name + " selected · Start in control"
+        ? p.kit.name + " selected · Start in control"
         : hard
           ? "Hard  ·  +50% XP  ·  Stronger enemies"
           : missions[game.mission].level +
@@ -652,28 +695,32 @@ function ui() {
               : "Pick a survivor or start on Auto")
       : !p
         ? "Tap a portrait to take control"
-        : p.roll
-          ? "Changing cover"
-          : p.reload
-            ? "Reloading · Switch or take cover"
-            : p.duck >= 0.78 && behind(p)
-              ? "In cover · Release to fire"
-              : danger(game, p)
-                ? behind(p)
-                  ? "Incoming · Hold Duck or dodge"
-                  : "Incoming · Move sideways"
-                : Math.abs(p.x) > 4.65 && p.z < 3.12
-                  ? "Flanking · +25% damage"
-                  : zoom
-                    ? "Drag to aim · Fire for a burst"
-                    : "Hold Fire · Drag to aim";
+        : p.leap
+          ? p.leap.phase < 0.5
+            ? "Leaping · Dodging shots"
+            : "Returning to cover"
+          : p.roll
+            ? "Changing cover"
+            : p.reload
+              ? "Reloading · Switch or take cover"
+              : p.duck >= 0.78 && behind(p)
+                ? "In cover · Release to fire"
+                : danger(game, p)
+                  ? behind(p)
+                    ? "Incoming · Hold Duck or dodge"
+                    : "Incoming · Move sideways"
+                  : Math.abs(p.x) > 4.65 && p.z < 3.12
+                    ? "Flanking · +25% damage"
+                    : zoom
+                      ? "Drag to aim · Fire for a burst"
+                      : "Hold Fire · Drag to aim";
   $("count").textContent = "0" + wave;
   Array.from($("bars").children).forEach((bar, i) =>
     bar.classList.toggle("on", i < wave),
   );
   cards.forEach((el, i) => {
     const a = game.heroes[i],
-      member = profile.members[ids[i]];
+      member = profile.members[ids[a.kind]];
     const lobby = mode === "ready";
     const xp = progress(member);
     el.querySelector("small").classList.toggle("grade", lobby);
@@ -689,18 +736,21 @@ function ui() {
     el.classList.toggle("load", !!a.reload);
     el.querySelector("small").textContent = a.hp
       ? mode === "ready"
-        ? "Lv " + xp.level + " · " + kit[i].role
-        : a.roll
-          ? "Rolling"
-          : a.reload
-            ? "Reload"
-            : a === p
-              ? "You"
-              : kit[i].ability + (a.skill ? " " + Math.ceil(a.skill) + "s" : "")
+        ? "Lv " + xp.level + " · " + a.kit.role
+        : a.leap
+          ? "Leaping"
+          : a.roll
+            ? "Rolling"
+            : a.reload
+              ? "Reload"
+              : a === p
+                ? "You"
+                : a.kit.ability +
+                  (a.skill ? " " + Math.ceil(a.skill) + "s" : "")
       : "Down";
     el.setAttribute(
       "aria-label",
-      kit[i].name + ", " + a.hp + " of " + a.max + " health",
+      a.kit.name + ", " + a.hp + " of " + a.max + " health",
     );
   });
   if (manual) {
@@ -715,18 +765,21 @@ function ui() {
     $("reload").querySelector("i").style.width =
       (p.reload ? 1 - p.reload / k.load : p.ammo / k.mag) * 100 + "%";
     $("reload").classList.toggle("loading", !!p.reload);
-    $("reload").disabled = !!p.reload || p.ammo === k.mag || mode !== "play";
+    $("reload").disabled =
+      !!p.leap || !!p.reload || p.ammo === k.mag || mode !== "play";
     $("left").disabled =
-      !!p.rollCD || !game.destination(p, -1) || mode !== "play";
+      !!p.leap || !!p.rollCD || !game.destination(p, -1) || mode !== "play";
     $("right").disabled =
-      !!p.rollCD || !game.destination(p, 1) || mode !== "play";
-    $("zoom").disabled = !!p.roll || mode !== "play";
+      !!p.leap || !!p.rollCD || !game.destination(p, 1) || mode !== "play";
+    $("zoom").disabled = !!p.leap || !!p.roll || mode !== "play";
     if (button.dataset.label !== label + k.ability) {
       button.innerHTML = svg(k.ability) + label;
       button.dataset.label = label + k.ability;
     }
-    button.disabled = p.skill > 0 || mode !== "play";
-    $("duck").disabled = !behind(p);
+    button.disabled =
+      (p.kind === 5 && !!p.roll) || p.skill > 0 || mode !== "play";
+    $("duck").disabled = !!p.leap || !behind(p);
+    $("fire").disabled = !!p.leap;
     $("duck").classList.toggle("active", p.duck >= 0.78);
   }
 }
@@ -757,7 +810,7 @@ function results() {
       '"><span><b>+' +
       m.gained +
       " XP</b>" +
-      kit[i].name +
+      roster[m.kind].name +
       " · Lv " +
       m.level +
       '<i><i style="width:' +
@@ -768,7 +821,7 @@ function results() {
       svg("go");
     b.onclick = () =>
       inspectKit(
-        i,
+        m.kind,
         upgraded
           ? [
               "",
@@ -789,14 +842,21 @@ function results() {
   });
   $("salvage").textContent = [
     loot
-      ? "Rare finish  ·  " + kit[loot.i].name + "  /  " + finishes[loot.index]
+      ? "Rare finish  ·  " +
+        roster[loot.i].name +
+        "  /  " +
+        finishes[loot.index]
       : "",
     !profile.stored ? "Storage unavailable · Progress lasts this session" : "",
   ]
     .filter(Boolean)
     .join(" · ");
   $("equipReward").onclick = () =>
-    inspectKit(loot?.i ?? 0, loot ? "finish" : "weapon", loot?.index);
+    inspectKit(
+      loot?.i ?? profile.team[0],
+      loot ? "finish" : "weapon",
+      loot?.index,
+    );
 }
 function panel(end = false) {
   paused = true;
@@ -906,6 +966,7 @@ function reset(index, selected) {
   ui.mode = null;
   ui.previous = null;
   fx.reset();
+  mercFX.reset();
   zoom = false;
   confirmation = headTime = 0;
   bursts = [];
@@ -925,7 +986,13 @@ $("skill").onclick = () => {
 };
 $("target").onclick = () => game.cycle();
 function toggleZoom() {
-  if (game.mode !== "play" || !game.player || game.player.roll || paused)
+  if (
+    game.mode !== "play" ||
+    !game.player ||
+    game.player.roll ||
+    game.player.leap ||
+    paused
+  )
     return;
   zoom = !zoom;
   aimCursor = null;
@@ -1066,13 +1133,13 @@ window.onkeydown = (e) => {
     !e.metaKey &&
     !e.ctrlKey &&
     !e.altKey &&
-    ["m", "i", "g"].includes(k)
+    ["m", "i", "g", "t"].includes(k)
   ) {
     if (
       (!paused && game.mode === "ready") ||
       (k === "i" && game.mode === "play")
     )
-      openOps({ m: "regions", i: "intel", g: "orders" }[k]);
+      openOps({ m: "regions", i: "intel", g: "orders", t: "roster" }[k]);
     return;
   }
   if (
@@ -1150,19 +1217,26 @@ function position(a, dt) {
   r.hit = a.hit;
   r.recoil = a.recoil;
   r.p.set(a.x, 0, a.z);
-  const yaw = a.roll
-    ? 0
-    : f
-      ? Math.atan2(a.x - f.x, a.z - f.z)
-      : foe
-        ? Math.PI
-        : 0;
+  const yaw = a.leap
+    ? Math.atan2(a.x - a.leap.x, a.z - a.leap.z)
+    : a.roll
+      ? 0
+      : f
+        ? Math.atan2(a.x - f.x, a.z - f.z)
+        : foe
+          ? Math.PI
+          : 0;
   r.g.rotation.set(-drop * 1.42, yaw, drop * 0.28, "YXZ");
   const size = height(a);
   r.g.scale.setScalar(size);
   r.g.visible = r.shadow.visible = drop < 1;
   r.shadow.position.set(a.x, 0.028, a.z);
   if (r.g.visible) pose(r, anim, dt, a.speed, a.duck, a.aim);
+  if (a.leap) {
+    leapPoint(r.p, a);
+    r.shadow.position.set(r.p.x, 0.028, r.p.z);
+    leapPose(r, a.leap.phase);
+  }
 }
 const pt = V(),
   gold = "#ffcf68",
@@ -1242,7 +1316,7 @@ function markers() {
     mask.addColorStop(1, "#01080ace");
     ctx.fillStyle = mask;
     ctx.fillRect(0, 0, w, h);
-    if (p.i === 2) {
+    if (p.kind === 2) {
       // Optic graduations stay on the lens. The dynamic sight below shows barrel aim.
       const r = Math.min(w, h) * 0.455,
         x = w / 2,
@@ -1404,7 +1478,7 @@ function markers() {
       );
     }
   }
-  if (p && lock?.hp && mode !== "break" && !p.roll) {
+  if (p && lock?.hp && mode !== "break" && !p.roll && !p.leap) {
     const aim = sight(p, aimPoint() || { x: lock.x, y: center(lock) }, zoom);
     const [x, y] = screen(aim);
     const spread = Math.abs(project(aim.x + aim.spread, aim.y, aim.z)[0] - x);
@@ -1463,10 +1537,15 @@ function markers() {
       label(what, tx, ty - (reduced ? 8 : t * 30), c, size + 3, dodged);
     ctx.globalAlpha = 1;
   }
-  if (p && !zoom && !closeView && mode !== "break") {
+  if (p && !p.leap && !zoom && !closeView && mode !== "break") {
     // A small grounded compass arc makes possession readable at squad scale.
-    const [x, y] = project(p.x, 0.03, p.z);
-    const r = clamp(Math.abs(project(p.x + 0.53, 0.03, p.z)[0] - x), 9, 61);
+    const base = rigs[p.i].p;
+    const [x, y] = project(base.x, 0.03, base.z);
+    const r = clamp(
+      Math.abs(project(base.x + 0.53, 0.03, base.z)[0] - x),
+      9,
+      61,
+    );
     for (const [color, width] of [
       [ink, 4.7],
       [gold, 2.6],
@@ -1545,6 +1624,7 @@ function draw(dt) {
   updateCover(game.walls);
   fx.update(0, cam, low, reduced);
   weather(anim, cam, low || reduced, dt);
+  mercFX.update(game, cam, dt, low, reduced);
   R.render(S, cam);
   markers();
   ui();

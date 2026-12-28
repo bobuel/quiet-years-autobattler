@@ -1,6 +1,13 @@
 // Persistent rewards are separate from each battle's temporary supplies.
 import { missions, score } from "./campaign.mjs";
-export const ids = ["arthur", "rosie", "nathan"];
+import { orders, validLanes } from "./battle.mjs";
+export const ids = ["arthur", "rosie", "nathan", "malik", "priya", "rei"];
+const starters = [0, 1, 2];
+const validTeam = (list) =>
+  Array.isArray(list) &&
+  list.length === 3 &&
+  new Set(list).size === 3 &&
+  list.every((i) => Number.isInteger(i) && i >= 0 && i < ids.length);
 export const thresholds = [0, 100, 200, 300, 420, 550, 700, 870, 1060, 1270];
 export const slots = {
   weapon: [1, 1],
@@ -19,28 +26,56 @@ const integer = (n, cap = 1000000) =>
   Number.isSafeInteger(n) && n >= 0 ? Math.min(n, cap) : 0;
 const victories = new WeakMap();
 
-import { orders, validLanes } from "./battle.mjs";
+// Old plans were three loadouts in the original survivor order. In v1.2
+// each plan stores a three-person lineup and equipment for all six people.
 function cleanPlan(raw, members) {
-  if (!Array.isArray(raw) || raw.length !== ids.length) return null;
-  const lanes = raw.map((x) => x?.lane);
-  return ids.map((id, i) => {
-    const opts = raw[i];
-    const plan = {
-      lane: validLanes(lanes) ? lanes[i] : i,
-      order: orders.includes(opts?.order) ? opts.order : "auto",
-    };
-    for (const slot of Object.keys(slots))
-      plan[slot] = unlocked(members[id], slot, opts?.[slot]) ? opts[slot] : 0;
-    return plan;
-  });
+  const items = Array.isArray(raw) ? raw : raw?.items;
+  if (!Array.isArray(items) || ![3, ids.length].includes(items.length))
+    return null;
+  const team = validTeam(raw?.team) ? [...raw.team] : [...starters];
+  const lanes = team.map((i) => items[i]?.lane);
+  const valid = validLanes(lanes);
+  return {
+    team,
+    items: ids.map((id, i) => {
+      const opts = items[i],
+        active = team.indexOf(i);
+      const plan = {
+        lane: active >= 0 ? (valid ? lanes[active] : active) : i % 3,
+        order: orders.includes(opts?.order) ? opts.order : "auto",
+      };
+      for (const slot of Object.keys(slots))
+        plan[slot] = unlocked(members[id], slot, opts?.[slot]) ? opts[slot] : 0;
+      return plan;
+    }),
+  };
 }
 function applyPlan(profile, plan) {
-  ids.forEach((id, i) => Object.assign(profile.members[id], plan[i]));
+  profile.team = [...plan.team];
+  ids.forEach((id, i) => Object.assign(profile.members[id], plan.items[i]));
 }
 function snapshot(profile) {
   return cleanPlan(
-    ids.map((id) => profile.members[id]),
+    { team: profile.team, items: ids.map((id) => profile.members[id]) },
     profile.members,
+  );
+}
+// A reserve replaces one slot and inherits its opening position. Gear and
+// targeting orders stay with the individual, including while in reserve.
+export function deployTeam(profile, team) {
+  if (!validTeam(team)) return false;
+  const lanes = profile.team.map((i) => profile.members[ids[i]].lane);
+  profile.team = [...team];
+  team.forEach((i, j) => (profile.members[ids[i]].lane = lanes[j]));
+  persist(profile);
+  return true;
+}
+export function substitute(profile, outgoing, incoming) {
+  if (!profile.team.includes(outgoing) || profile.team.includes(incoming))
+    return false;
+  return deployTeam(
+    profile,
+    profile.team.map((i) => (i === outgoing ? incoming : i)),
   );
 }
 // Only positions, orders and equipped items are per-plan. Experience and
@@ -62,8 +97,10 @@ export function switchPlan(profile, index) {
 }
 export function setLane(profile, i, lane) {
   const member = profile.members[ids[i]],
-    other = ids.map((id) => profile.members[id]).find((m) => m.lane === lane);
-  if (!member || !other) return false;
+    other = profile.team
+      .map((kind) => profile.members[ids[kind]])
+      .find((m) => m.lane === lane);
+  if (!profile.team.includes(i) || !member || !other) return false;
   other.lane = member.lane;
   member.lane = lane;
   persist(profile);
@@ -114,9 +151,9 @@ export function restore(stars) {
   const profile = {
     version: 1,
     members: Object.fromEntries(
-      ids.map((id) => [
+      ids.map((id, i) => [
         id,
-        cleanMember(valid ? data.members?.[id] : null, credit),
+        cleanMember(valid ? data.members?.[id] : null, i < 3 ? credit : 0),
       ]),
     ),
     hardStars: missions.map((_, i) =>
@@ -132,7 +169,10 @@ export function restore(stars) {
   );
   // The current member equipment is authoritative for legacy v1.0 saves.
   const saved = ids.map((id) => (valid ? data.members?.[id] : null));
-  const current = cleanPlan(saved, profile.members);
+  const current = cleanPlan(
+    { team: valid ? data.team : null, items: saved },
+    profile.members,
+  );
   applyPlan(profile, current);
   profile.plans[profile.active] = current;
   if (!valid) persist(profile);
@@ -140,11 +180,21 @@ export function restore(stars) {
 }
 export function persist(profile) {
   try {
-    const { version, members, hardStars, wins, dry, active, plans } = profile;
+    const { version, members, hardStars, wins, dry, active, plans, team } =
+      profile;
     plans[active] = snapshot(profile);
     localStorage.setItem(
       profileKey,
-      JSON.stringify({ version, members, hardStars, wins, dry, active, plans }),
+      JSON.stringify({
+        version,
+        members,
+        hardStars,
+        wins,
+        dry,
+        active,
+        plans,
+        team,
+      }),
     );
     profile.stored = true;
   } catch {
@@ -153,15 +203,17 @@ export function persist(profile) {
   return profile.stored;
 }
 export function loadouts(profile) {
-  return ids.map((id) => {
-    const member = profile.members[id];
-    return {
-      lane: member.lane,
-      order: member.order,
-      level: levelOf(member.xp),
-      ...Object.fromEntries(Object.keys(slots).map((s) => [s, member[s]])),
-    };
-  });
+  return profile.team.map((kind) => memberLoadout(profile, kind));
+}
+export function memberLoadout(profile, kind) {
+  const member = profile.members[ids[kind]];
+  return {
+    kind,
+    lane: member.lane,
+    order: member.order,
+    level: levelOf(member.xp),
+    ...Object.fromEntries(Object.keys(slots).map((s) => [s, member[s]])),
+  };
 }
 export function equipItem(profile, i, slot, n) {
   const member = profile.members[ids[i]];
@@ -206,16 +258,24 @@ export function award(profile, game, rng = Math.random) {
   if (victories.has(game)) return victories.get(game);
   const won = game.mode === "won",
     waves = won ? 3 : game.wave - 1;
-  const members = ids.map((id, i) => {
-    const member = profile.members[id],
+  // A result always belongs to the people in the actual battle snapshot.
+  const members = game.heroes.map((hero) => {
+    const kind = hero.kind ?? hero.i;
+    const member = profile.members[ids[kind]],
       before = levelOf(member.xp);
-    const specialty = !!game.heroes[i].specialty;
+    const specialty = !!hero.specialty;
     const gained =
       (waves * 20 + (won ? 40 : 0) + (specialty ? 10 : 0)) *
       (game.hard ? 1.5 : 1);
     const old = member.xp;
     member.xp = Math.min(thresholds.at(-1), member.xp + gained);
-    return { gained: member.xp - old, specialty, before, ...progress(member) };
+    return {
+      kind,
+      gained: member.xp - old,
+      specialty,
+      before,
+      ...progress(member),
+    };
   });
   let loot = null;
   if (won) {
@@ -227,9 +287,9 @@ export function award(profile, game, rng = Math.random) {
     profile.wins++;
     profile.dry++;
     // A first clear and every Hard win guarantee a new finish while any remain.
-    const pool = ids.flatMap((id, i) =>
+    const pool = members.flatMap(({ kind: i }) =>
       [1, 2]
-        .filter((index) => !unlocked(profile.members[id], "finish", index))
+        .filter((index) => !unlocked(profile.members[ids[i]], "finish", index))
         .map((index) => ({ i, index })),
     );
     if (

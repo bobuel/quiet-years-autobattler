@@ -12,7 +12,25 @@ const advance = n => {for(let i=0;i<n;i++)tick()}
 async function inspect(){
  await document.fonts.ready
  if (state !== "ready") {
-   if(["regions","orders","whitecliff","spotter","bulwark","exposed","guarded","phone-map","phone-squad","phone-intel","incombat"].includes(state)){
+   if (["roster","phone-roster","malik","priya","rei","specialists","leap","slash","airstrike","grenade","blast","drone","bombardment","phone-leap","phone-strike","phone-kit"].includes(state)){
+     if(state==="roster" || state==="phone-roster"){
+       openOps("roster",state==="phone-roster"?4:3)
+     }else{
+       profile.team=[3,4,5]
+       const leap=["phone-leap","leap","slash"].includes(state)
+       const grenade=["grenade","blast"].includes(state)
+       reset(leap?0:grenade?2:5)
+       if(state==="specialists")openOps("orders",3)
+       else if(state==="phone-kit")inspectKit(4,"gear",2)
+       else if(["malik","priya","rei"].includes(state))openOps("roster",({malik:3,priya:4,rei:5})[state])
+       else{
+         select(game.heroes[leap?2:grenade?0:1]);start()
+         if(grenade)game.target(game.foes[1])
+         if(state!=="drone")game.use(game.player)
+         advance(({slash:39,grenade:26,blast:53,drone:50,airstrike:51,bombardment:98})[state]??(leap?16:42))
+       }
+     }
+   }else if(["regions","orders","whitecliff","spotter","bulwark","exposed","guarded","phone-map","phone-squad","phone-intel","incombat"].includes(state)){
      if(state==="orders"||state==="phone-squad"){
        Object.assign(profile.members.arthur,{lane:1,order:"heavy",weapon:1,armour:2,xp:550})
        Object.assign(profile.members.rosie,{lane:0,order:"medic",gear:2,xp:550})

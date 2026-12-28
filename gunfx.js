@@ -346,7 +346,7 @@ export function createGunFX(scene) {
     // Volley and pellet spreads are one mechanical discharge per simulation tick.
     if (fired.get(id) === clock || !v.origin) return;
     fired.set(id, clock);
-    const k = Math.min(id, 3),
+    const k = id >= 3 ? 3 : [0, 1, 2, 2, 0, 1][v.source.kind ?? id],
       p = v.origin;
     audio.play(k, v.source.x);
     dir.set(v.x, v.y, v.z).sub(p).normalize();

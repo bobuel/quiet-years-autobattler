@@ -45,7 +45,7 @@ function storage(t) {
   return store;
 }
 
-const xp = (profile) => ids.map((id) => profile.members[id].xp);
+const xp = (profile) => profile.team.map((i) => profile.members[ids[i]].xp);
 function result(mission = 0, hard = false) {
   const game = new Battle(undefined, mission, [], hard);
   game.mode = "won";

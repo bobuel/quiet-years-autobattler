@@ -1,7 +1,7 @@
 import * as T from "three";
 import { actor, enemyDisplayPose } from "./actors.js";
 import {
-  kit,
+  roster,
   buildKit,
   orders,
   enemyIntel,
@@ -9,7 +9,15 @@ import {
   coordinating,
   shieldRaised,
 } from "./battle.mjs";
-import { loadouts, setLane, setOrder, switchPlan } from "./progress.mjs";
+import {
+  memberLoadout,
+  deployTeam,
+  substitute,
+  loadouts,
+  setLane,
+  setOrder,
+  switchPlan,
+} from "./progress.mjs";
 import {
   regions,
   regionOf,
@@ -76,7 +84,12 @@ const orderInfo = {
   heavy: ["Heavies", "Hunt captains, wardens, gunners and bulwarks."],
   assist: ["Assist", "Help your shooter focus fire. Balanced on full Auto."],
 };
-const tabs = { regions: "Regions", orders: "Squad", intel: "Enemy intel" };
+const tabs = {
+  regions: "Regions",
+  roster: "Roster",
+  orders: "Squad",
+  intel: "Intel",
+};
 const lanes = ["Left", "Centre", "Right"],
   planNames = ["Alpha", "Bravo", "Charlie"];
 const emblems = ["station", "docks", "north"];
@@ -165,7 +178,7 @@ export function createOps({
   function exit(what = "back") {
     root.hidden = true;
     drag = null;
-    finish({ what, site, hard, selected, live });
+    finish({ what, site, hard, selected, live, tab });
   }
   $("opsBack").innerHTML = svg("back") + "<span>Back</span>";
   $("opsBack").onclick = () => exit();
@@ -268,23 +281,121 @@ export function createOps({
       "pickSite",
     ).className = "primary";
   }
-  function drawSquad() {
-    const builds = loadouts(profile),
-      b = builds[selected],
+  const descriptions = [
+    "Cut squad damage by 80%. Raise the shield just before shots land.",
+    "Restore up to 40 health to each living teammate.",
+    "Hit every enemy at once. Fire early while all four are standing.",
+    "Lob a grenade into a group. Aim at the middle enemy to hit both neighbours.",
+    "Bomb the line. Your target takes extra damage. Your drone fires automatically.",
+    "Leap in, slash through armour and spring back. Dodge shots while airborne.",
+  ];
+  function drawRoster() {
+    const b = memberLoadout(profile, selected),
       k = buildKit(selected, b);
-    studio().formation(builds, selected);
+    const team = profile.team,
+      active = team.includes(selected);
+    const specialists = team.every((i) => i >= 3);
+    studio().show(selected, b);
+    $("legend").innerHTML =
+      "<small>" +
+      k.role +
+      " &nbsp; / &nbsp; Level " +
+      k.level +
+      "</small><b>" +
+      k.name +
+      "</b>";
+    body.innerHTML =
+      '<div id="rosterTop"><div>' +
+      heading("Squad " + planNames[profile.active], "Roster") +
+      "</div></div>";
+    btn(
+      $("rosterTop"),
+      svg("orders") + (specialists ? "Field originals" : "Field specialists"),
+      () => {
+        deployTeam(profile, specialists ? [0, 1, 2] : [3, 4, 5]);
+        selected = profile.team[0];
+        refresh();
+      },
+      null,
+      "fieldTrio",
+    );
+    const people = row("people", "Inspect mercenary");
+    const reserves = roster.map((_, i) => i).filter((i) => !team.includes(i));
+    for (const i of [...team, ...reserves]) {
+      const slot = team.indexOf(i);
+      const el = btn(
+        people,
+        '<img alt="" src="' +
+          cards[i].querySelector("img").src +
+          '"><span>' +
+          roster[i].name +
+          "<small>" +
+          (slot < 0 ? "Reserve" : "Active " + (slot + 1)) +
+          "</small></span>",
+        () => {
+          selected = i;
+          angle = -0.25;
+          refresh();
+        },
+        selected === i,
+      );
+      el.dataset.kind = i;
+      el.classList.toggle("deployed", slot >= 0);
+      el.title = roster[i].role + " · " + roster[i].ability;
+    }
+    body.insertAdjacentHTML(
+      "beforeend",
+      '<h3 id="signature"><b>' +
+        svg(k.ability) +
+        k.ability +
+        " · " +
+        k.cooldown +
+        "s</b><span>" +
+        k.weapon +
+        '</span></h3><p class="note">' +
+        descriptions[selected] +
+        "</p><h3>" +
+        (active
+          ? "Replace " + k.name + " with"
+          : "Deploy " + k.name + " in place of") +
+        "</h3>",
+    );
+    const swaps = row("swaps", "Swap mercenaries");
+    for (const i of active ? reserves : team) {
+      const incoming = active ? i : selected,
+        outgoing = active ? selected : i;
+      const swap = btn(swaps, roster[i].name, () => {
+        substitute(profile, outgoing, incoming);
+        selected = incoming;
+        refresh();
+      });
+      swap.dataset.kind = i;
+      swap.setAttribute(
+        "aria-label",
+        "Replace " + roster[outgoing].name + " with " + roster[incoming].name,
+      );
+    }
+    planActions();
+  }
+  function drawSquad() {
+    if (!profile.team.includes(selected)) selected = profile.team[0];
+    const builds = loadouts(profile),
+      b = memberLoadout(profile, selected),
+      k = buildKit(selected, b);
+    studio().formation(builds, profile.team.indexOf(selected));
     const strip = $("lineup");
     strip.replaceChildren();
     for (let n = 0; n < 3; n++) {
-      const i = builds.findIndex((m) => m.lane === n);
+      const slot = builds.findIndex((m) => m.lane === n),
+        i = builds[slot].kind;
       const el = btn(
         strip,
         '<img alt="" src="' +
           cards[i].querySelector("img").src +
           '"><span>' +
-          kit[i].name +
+          roster[i].name +
           "<small>" +
-          orderInfo[builds[i].order][0] +
+          orderInfo[builds[slot].order][0] +
           "</small></span>",
         () => {
           selected = i;
@@ -328,7 +439,7 @@ export function createOps({
             refresh();
           },
           i === profile.active,
-        ).title = "Switch saved equipment, formation and orders"),
+        ).title = "Switch lineup, equipment, formation and orders"),
     );
     body.insertAdjacentHTML(
       "beforeend",
@@ -364,6 +475,9 @@ export function createOps({
       "beforeend",
       '<p class="note">' + orderInfo[b.order][1] + "</p>",
     );
+    planActions();
+  }
+  function planActions() {
     btn(foot, svg("armoury") + "Armoury", () => exit("gear"), null, "planGear");
     btn(
       foot,
@@ -389,7 +503,7 @@ export function createOps({
           : active.aid
             ? "Healing"
             : active.mark
-              ? "Aiming at " + kit[active.mark.target.i].name
+              ? "Aiming at " + active.mark.target.kit.name
               : shieldRaised(active)
                 ? "Shield raised"
                 : coordinating(active)
@@ -480,7 +594,7 @@ export function createOps({
     root.dataset.page = tab;
     $("chart").hidden = !isMap;
     $("display").hidden = isMap;
-    $("spin").hidden = tab !== "intel";
+    $("spin").hidden = tab !== "intel" && tab !== "roster";
     $("lineup").hidden = tab !== "orders";
     $("opsMode").innerHTML = svg("difficulty") + (hard ? "Hard" : "Normal");
     $("opsMode").disabled = !!live;
@@ -494,6 +608,7 @@ export function createOps({
     body.scrollTop = 0;
     foot.replaceChildren();
     if (isMap) drawMap();
+    else if (tab === "roster") drawRoster();
     else if (tab === "orders") drawSquad();
     else intel();
     fit();
@@ -504,7 +619,7 @@ export function createOps({
   }
   const pad = $("displayBox");
   pad.onpointerdown = (e) => {
-    if (tab === "intel") {
+    if (tab === "intel" || tab === "roster") {
       drag = { id: e.pointerId, x: e.clientX, angle };
       pad.setPointerCapture(e.pointerId);
     } else {
@@ -513,7 +628,7 @@ export function createOps({
         2,
         Math.max(0, Math.floor(((e.clientX - bounds.left) / bounds.width) * 3)),
       );
-      selected = loadouts(profile).findIndex((m) => m.lane === lane);
+      selected = loadouts(profile).find((m) => m.lane === lane).kind;
       refresh();
     }
   };
@@ -547,10 +662,14 @@ export function createOps({
     },
     key(k) {
       if (k === "escape") return exit();
-      const page = { i: "intel", g: "orders", m: "regions" }[k];
+      const page = { i: "intel", g: "orders", m: "regions", t: "roster" }[k];
       if (page) return page === tab ? exit() : openTab(page);
       if (tab === "orders" && /^[123]$/.test(k)) {
-        selected = +k - 1;
+        selected = profile.team[+k - 1];
+        refresh();
+      }
+      if (tab === "roster" && /^[1-6]$/.test(k)) {
+        selected = +$("people").children[+k - 1].dataset.kind;
         refresh();
       }
       if (tab === "intel" && /^[1234]$/.test(k)) {
@@ -563,9 +682,9 @@ export function createOps({
           pickMission(
             route[(route.indexOf(site) + d + route.length) % route.length],
           );
-        if (tab === "intel") angle += d * 0.35;
+        if (tab === "intel" || tab === "roster") angle += d * 0.35;
         if (tab === "orders") {
-          selected = (selected + d + 3) % 3;
+          selected = profile.team[(profile.team.indexOf(selected) + d + 3) % 3];
           refresh();
         }
       }

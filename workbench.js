@@ -1,5 +1,11 @@
 import * as T from "three";
-import { actor, dress, displayPose, enemyDisplayPose } from "./actors.js";
+import {
+  survivor,
+  actor,
+  dress,
+  displayPose,
+  enemyDisplayPose,
+} from "./actors.js";
 
 // Build only on the first visit. Reuse one renderer, one camera and a roster of rigs.
 export function workbench(renderer) {
@@ -196,7 +202,12 @@ export function workbench(renderer) {
   contact.rotation.x = -Math.PI / 2;
   contact.position.y = 0.009;
   scene.add(contact);
-  const rigs = [0, 1, 2].map((i) => actor(i, 0, 0));
+  const library = new Map();
+  function getRig(kind) {
+    if (!library.has(kind)) library.set(kind, survivor(kind, 0, 0));
+    return library.get(kind);
+  }
+  let rigs = [getRig(0)];
   let rig = rigs[0],
     opponent,
     role,
@@ -234,7 +245,7 @@ export function workbench(renderer) {
   }
   return {
     show(i, params) {
-      solo(rigs[i]);
+      solo(getRig(i));
       dress(rig, params);
     },
     enemy(type) {
@@ -245,6 +256,8 @@ export function workbench(renderer) {
     formation(builds, selected) {
       group = true;
       turning.visible = false;
+      scene.remove(...rigs.map((r) => r.g), rig.g);
+      rigs = builds.map((b) => getRig(b.kind));
       if (opponent) scene.remove(opponent.g);
       contact.visible = false;
       for (const [i, r] of rigs.entries()) {
