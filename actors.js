@@ -1,0 +1,906 @@
+import * as T from "three";
+
+// Small rigid clothing panels share a material and are baked together
+// by joint. Profiles follow the body's cross-section instead of cubes.
+const cloth = new T.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.68,
+  metalness: 0.04,
+});
+const gunmetal = new T.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.38,
+  metalness: 0.27,
+});
+const V = (...a) => new T.Vector3(...a),
+  sides = [-1, 1],
+  down = V(0, -1, 0);
+const node = (parent, x = 0, y = 0, z = 0) => {
+  let g = new T.Group();
+  parent.add(g);
+  g.position.set(x, y, z);
+  return g;
+};
+const shapes = new Map();
+function part(parent, id, draw, material = cloth) {
+  if (!shapes.has(id)) {
+    let pos = [],
+      colors = [],
+      idx = [];
+    const col = new T.Color(),
+      v = V(),
+      rot = new T.Euler();
+    // Horizontal rings [height, width, depth, z offset, shade].
+    function loft(
+      color,
+      x,
+      y,
+      z,
+      profile,
+      n = 10,
+      ex = 1,
+      rx = 0,
+      ry = 0,
+      rz = 0,
+    ) {
+      rot.set(rx, ry, rz);
+      col.set(color);
+      let begin = pos.length / 3;
+      const power = (t) => Math.sign(t) * Math.pow(Math.abs(t), ex);
+      for (let [h, w, d, dz = 0, k = 1] of profile) {
+        let start = pos.length / 3;
+        for (let j = 0; j < n; j++) {
+          let a = ((j + 0.5) * Math.PI * 2) / n;
+          v.set(
+            power(Math.sin(a)) * w * 0.5,
+            h,
+            power(Math.cos(a)) * d * 0.5 + dz,
+          ).applyEuler(rot);
+          pos.push(v.x + x, v.y + y, v.z + z);
+          let f = k * (0.977 + 0.023 * Math.sin(41 * j + start));
+          colors.push(col.r * f, col.g * f, col.b * f);
+          if (start > begin) {
+            let l = start + j,
+              m = start + ((j + 1) % n);
+            idx.push(l - n, m - n, l, m - n, m, l);
+          }
+        }
+      }
+      let cap = pos.length / 3 - n;
+      for (let j = 1; j < n - 1; j++)
+        idx.push(begin, begin + j + 1, begin + j, cap, cap + j, cap + j + 1);
+    }
+    function oval(c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0, n = 8) {
+      loft(
+        c,
+        x,
+        y,
+        z,
+        [
+          [-h * 0.5, w * 0.22, d * 0.22, 0, 0.5],
+          [-h * 0.29, w * 0.85, d * 0.85, 0, 0.76],
+          [0, w, d],
+          [h * 0.32, w * 0.78, d * 0.78],
+          [h * 0.5, w * 0.19, d * 0.19],
+        ],
+        n,
+        1,
+        rx,
+        ry,
+        rz,
+      );
+    }
+    function slab(c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0) {
+      loft(
+        c,
+        x,
+        y,
+        z,
+        [
+          [-h * 0.5, w * 0.86, d * 0.88, 0, 0.49],
+          [-h * 0.4, w, d, 0, 0.89],
+          [h * 0.4, w, d],
+          [h * 0.5, w * 0.89, d * 0.89],
+        ],
+        8,
+        0.12,
+        rx,
+        ry,
+        rz,
+      );
+    }
+    function pipe(c, x, y, z, w, h, rx = 0, rz = 0) {
+      loft(
+        c,
+        x,
+        y,
+        z,
+        [
+          [-h * 0.5, w, w, 0, 0.69],
+          [h * 0.5, w, w],
+        ],
+        10,
+        1,
+        rx,
+        0,
+        rz,
+      );
+    }
+    draw(loft, oval, slab, pipe);
+    let geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    shapes.set(id, geo);
+  }
+  let mesh = new T.Mesh(shapes.get(id), material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+const tan = 0xa27549,
+  leather = 0x51382b,
+  iron = 0x29313a,
+  web = 0x393a35,
+  stitch = 0xb5aa85,
+  coal = 0x171e24,
+  steel = 0x7f8a86,
+  red = 0xd83921;
+function face(i, parent) {
+  const head = node(parent),
+    med = i === 1,
+    masked = i === 3;
+  let skin = [0xe3a070, 0xffc095, 0x9d5941, 0x242930][i],
+    hair = [0xacaaa0, 0xad4119, 0x21191b, 0x2a2b30][i],
+    dark = [0x726158, 0x74281b, 0x141214, 0x171923][i];
+  part(head, "head" + i, (loft, oval, slab, pipe) => {
+    // Origin is at the eye line.
+    loft(
+      skin,
+      0,
+      0,
+      0,
+      [
+        [-0.149, 0.092, 0.096, -0.056, 0.5],
+        [-0.123, 0.167, 0.166, -0.025, 0.74],
+        [-0.084, 0.197, 0.225, -0.003, 0.93],
+        [-0.042, 0.233, 0.247, 0.003],
+        [0.001, 0.223, 0.227, 0.002, 0.78],
+        [0.024, 0.228, 0.256, 0.003],
+        [0.085, 0.222, 0.237, 0.006],
+        [0.133, 0.154, 0.165, 0.013],
+      ],
+      14,
+      0.77,
+    );
+    for (let s of sides) {
+      oval(skin, s * 0.109, -0.027, 0.008, 0.043, 0.082, 0.051, -0.19);
+      oval(
+        med ? 0xb76540 : 0x935949,
+        s * 0.126,
+        -0.023,
+        0.002,
+        0.009,
+        0.051,
+        0.035,
+      );
+      if (med) pipe(0xffbf59, s * 0.126, -0.072, 0.008, 0.013, 0.032);
+    }
+    if (!masked) {
+      for (let s of sides) {
+        let r = s * 0.14;
+        oval(
+          0x48221b,
+          s * 0.048,
+          -0.003,
+          -0.112,
+          0.062,
+          0.023,
+          0.013,
+          0,
+          -s * 0.27,
+          r,
+        );
+        oval(
+          0xf4d8b7,
+          s * 0.048,
+          -0.006,
+          -0.115,
+          0.053,
+          0.016,
+          0.013,
+          0,
+          -s * 0.27,
+          r,
+        );
+        oval(0x312621, s * 0.047, -0.005, -0.121, 0.019, 0.02, 0.008);
+        oval(0xffebe0, s * 0.047 + 0.004, 0, -0.126, 0.005, 0.005, 0.003);
+        oval(
+          dark,
+          s * 0.051,
+          0.022,
+          -0.118,
+          0.079,
+          med ? 0.014 : 0.022,
+          0.022,
+          0,
+          -s * 0.3,
+          s * 0.2,
+        );
+        oval(hair, s * 0.104, 0.031, 0.027, 0.046, 0.126, 0.133, -0.32);
+      }
+      loft(
+        skin,
+        0,
+        0,
+        -0.118,
+        [
+          [-0.067, 0.034, 0.038, -0.013, 0.51],
+          [-0.053, 0.05, 0.065, -0.018, 1.1],
+          [0.018, 0.024, 0.025, 0, 0.83],
+        ],
+        8,
+      );
+      oval(med ? 0xab5340 : 0x672e24, 0, -0.09, -0.118, 0.076, 0.015, 0.012);
+      oval(hair, 0, 0.089, 0.029, 0.263, 0.157, 0.252, -0.29, 0, 0, 14);
+      oval(dark, 0, 0.011, 0.085, 0.222, 0.24, 0.166, -0.1);
+    }
+    if (i === 0 || i === 2) {
+      let long = i === 0;
+      loft(
+        hair,
+        0,
+        0,
+        0,
+        [
+          [-(long ? 0.217 : 0.17), 0.069, 0.098, -0.074, 0.52],
+          [-0.151, 0.157, 0.143, -0.054],
+          [-0.104, 0.213, 0.213, -0.011],
+          [-0.067, 0.209, 0.178, 0.011],
+        ],
+        12,
+        0.79,
+      );
+      for (let s of sides) {
+        oval(
+          dark,
+          0.037 * s,
+          -0.079,
+          -0.127,
+          0.098,
+          0.028,
+          0.039,
+          0,
+          -0.22 * s,
+          -s * 0.18,
+        );
+        oval(hair, 0.091 * s, -0.077, -0.031, 0.057, 0.129, 0.093, 0.58);
+      }
+    }
+    if (i === 0) {
+      // Ribbed watch cap with a folded band
+      loft(
+        0x723d23,
+        0,
+        0,
+        0.009,
+        [
+          [0.049, 0.277, 0.29],
+          [0.165, 0.26, 0.244, 0.021],
+          [0.211, 0.188, 0.169, 0.04],
+          [0.228, 0.061, 0.074, 0.051],
+        ],
+        16,
+      );
+      pipe(0x9c532a, 0, 0.089, 0.012, 0.302, 0.078);
+      for (let k = 0; k < 24; k++)
+        pipe(
+          0xaa6234,
+          0.149 * Math.sin((k * Math.PI) / 12),
+          0.089,
+          0.012 + 0.149 * Math.cos((k * Math.PI) / 12),
+          0.009,
+          0.074,
+        );
+      slab(tan, -0.089, 0.085, -0.113, 0.059, 0.044, 0.012, 0, 0.68);
+    } else if (med) {
+      for (let k = -3; k <= 3; k++)
+        oval(
+          k % 2 ? hair : 0xb74b1f,
+          k * 0.026,
+          0.105 - k * k * 0.0044,
+          0.024,
+          0.116,
+          0.159,
+          0.307,
+          -0.21,
+          k * 0.057,
+          -0.18,
+        );
+      oval(hair, 0.051, 0.079, -0.089, 0.189, 0.077, 0.075, 0.22, -0.17, -0.48);
+      oval(hair, -0.071, 0.081, -0.083, 0.135, 0.071, 0.062, 0, 0.17, 0.58);
+      for (let s of sides)
+        oval(
+          hair,
+          0.099 * s,
+          0.014,
+          -0.041,
+          0.031,
+          0.171,
+          0.067,
+          0.19,
+          0,
+          0.07 * s,
+        );
+      oval(dark, 0.018, 0.023, 0.149, 0.176, 0.177, 0.124);
+      pipe(0x362421, 0, -0.044, 0.187, 0.113, 0.042);
+    } else if (i === 2) {
+      for (let k = 0; k < 16; k++)
+        oval(
+          k % 3 ? hair : 0x34241e,
+          0.104 * Math.sin(k * 2.4),
+          0.114 + 0.025 * Math.sin(k * 4),
+          0.016 + 0.119 * Math.cos(k * 2.4),
+          0.094,
+          0.115,
+          0.108,
+          0.21,
+          0.19,
+          k,
+        );
+      oval(hair, 0, 0.14, 0, 0.265, 0.15, 0.26);
+    } else {
+      oval(0x292f39, 0, 0.076, 0.019, 0.334, 0.265, 0.36);
+      slab(coal, 0, 0, -0.11, 0.254, 0.096, 0.091);
+      slab(0xa02416, 0, 0.006, -0.16, 0.201, 0.055, 0.023);
+      slab(0xff6531, 0, 0.015, -0.174, 0.158, 0.011, 0.008);
+      for (let s of sides)
+        oval(iron, s * 0.118, -0.067, -0.072, 0.093, 0.132, 0.117);
+      oval(coal, 0, -0.089, -0.119, 0.118, 0.122, 0.114);
+    }
+  });
+  if (med) {
+    let braid = node(head, 0, -0.056, 0.185);
+    part(braid, "braid", (_, oval, slab, pipe) => {
+      for (let k = 0; k < 10; k++) {
+        let j = k % 2 ? 1 : -1,
+          r = 1 - k * 0.042;
+        oval(
+          k % 2 ? hair : 0xbf501b,
+          0.017 * j,
+          -k * 0.038,
+          0,
+          0.085 * r,
+          0.112 * r,
+          0.114 * r,
+          0,
+          0,
+          -j * 0.74,
+        );
+      }
+      pipe(0x48241d, 0, -0.39, 0, 0.077, 0.035);
+      oval(hair, 0, -0.44, 0, 0.066, 0.103, 0.079);
+    });
+    head.userData.braid = braid;
+  }
+  return head;
+}
+
+// Enemy loadouts can change between waves without rebuilding a skeleton.
+function raiderKit(head, torso, arms) {
+  const hood = part(head, "rifleHood", (loft, oval, slab) => {
+    loft(
+      0x8b3628,
+      0,
+      0,
+      0.045,
+      [
+        [-0.194, 0.438, 0.294, 0.015, 0.51],
+        [-0.053, 0.356, 0.304],
+        [0.089, 0.372, 0.362],
+        [0.179, 0.288, 0.306, 0.018],
+        [0.229, 0.117, 0.161, 0.04],
+      ],
+      12,
+    );
+    slab(red, 0, 0.071, -0.101, 0.311, 0.053, 0.207, 0.1);
+  });
+  const rifle = part(
+    arms,
+    "rifleSight",
+    (_, oval, slab, pipe) => {
+      pipe(iron, 0, 0.102, -0.348, 0.085, 0.28, Math.PI / 2);
+      pipe(steel, 0, 0.102, -0.456, 0.101, 0.074, Math.PI / 2);
+      pipe(0xff8051, 0, 0.102, -0.492, 0.073, 0.014, Math.PI / 2);
+      pipe(coal, 0, 0, -0.974, 0.048, 0.247, Math.PI / 2);
+    },
+    gunmetal,
+  );
+  const helmet = part(head, "captainHelmet", (loft, oval, slab) => {
+    loft(
+      red,
+      0,
+      0,
+      0.009,
+      [
+        [0.049, 0.348, 0.364, 0, 0.65],
+        [0.104, 0.355, 0.377],
+        [0.156, 0.339, 0.361],
+        [0.22, 0.252, 0.244],
+        [0.242, 0.133, 0.12],
+      ],
+      12,
+    );
+    slab(iron, 0, 0.058, -0.151, 0.334, 0.032, 0.177, 0.07);
+    slab(
+      0xffc359,
+      0,
+      0.149,
+      -0.164,
+      0.074,
+      0.077,
+      0.043,
+      -0.14,
+      0,
+      Math.PI / 4,
+    );
+  });
+  const armor = part(torso, "captainArmor", (_, oval, slab) => {
+    slab(iron, 0, 0.259, -0.149, 0.427, 0.298, 0.168);
+    for (let s of sides) {
+      slab(
+        red,
+        s * 0.287,
+        0.409,
+        -0.017,
+        0.242,
+        0.212,
+        0.399,
+        0.06,
+        0,
+        -s * 0.4,
+      );
+      slab(
+        coal,
+        s * 0.298,
+        0.379,
+        -0.036,
+        0.249,
+        0.041,
+        0.398,
+        0.06,
+        0,
+        -s * 0.4,
+      );
+      for (let k = 0; k < 3; k++)
+        slab(
+          0xe7b177,
+          s * 0.058,
+          0.252 - 0.035 * k,
+          -0.241,
+          0.133,
+          0.017,
+          0.021,
+          0,
+          0,
+          s * 0.36,
+        );
+    }
+  });
+  return { hood, rifle, helmet, armor };
+}
+
+export function actor(index, x, z) {
+  const i = Math.min(3, index);
+  let enemy = i === 3,
+    med = i === 1,
+    max = [160, 105, 120, 70][i],
+    g = new T.Group();
+  g.position.set(x, 0, z);
+  let pelvis = node(g),
+    torso = node(pelvis),
+    head = face(i, torso),
+    arms = node(torso),
+    coat = [0x327681, 0xf4a620, 0x59713f, 0x3f424c][i],
+    trim = [0x194353, 0xb25310, 0x303f2c, 0x27232a][i],
+    bag = [0x527077, 0x82442a, 0x987247, iron][i],
+    scarf = [0xbc5425, 0x6b3327, 0x3e5c61, red][i],
+    pants = i === 1 ? 0x444045 : 0x293439;
+  let width = [1.08, 0.93, 1, 1.04][i];
+  part(torso, "coat" + i, (loft, oval, slab, pipe) => {
+    loft(
+      coat,
+      0,
+      0,
+      0,
+      [
+        [-0.127, 0.51, 0.372, 0, 0.5],
+        [-0.109, 0.523, 0.372],
+        [-0.055, 0.488, 0.351],
+        [0.04, 0.436, 0.315, 0, 0.6],
+        [0.105, 0.456, 0.326],
+        [0.133, 0.445, 0.318, 0, 0.8],
+        [0.298, 0.528, 0.359],
+        [0.403, 0.573, 0.311],
+        [0.482, 0.43, 0.271, 0, 0.84],
+        [0.535, 0.289, 0.24, 0, 0.53],
+      ],
+      12,
+      0.84,
+    );
+    pipe(trim, 0, 0.546, 0, 0.195, 0.204);
+    slab(iron, 0, 0.211, -0.172, 0.024, 0.505, 0.023);
+    for (let s of sides) {
+      slab(
+        leather,
+        s * 0.167,
+        0.306,
+        -0.132,
+        0.056,
+        0.38,
+        0.06,
+        0.17,
+        0,
+        -0.21 * s,
+      );
+      slab(stitch, s * 0.142, 0.235, -0.169, 0.065, 0.037, 0.035);
+      slab(
+        trim,
+        s * 0.193,
+        0.152,
+        -0.098,
+        0.099,
+        0.162,
+        0.11,
+        0.12,
+        -0.66 * s,
+        -0.14 * s,
+      );
+      slab(
+        coat,
+        s * 0.199,
+        0.198,
+        -0.109,
+        0.104,
+        0.044,
+        0.115,
+        0.07,
+        -0.66 * s,
+      );
+    }
+    loft(
+      web,
+      0,
+      0,
+      0,
+      [
+        [0.005, 0.474, 0.353],
+        [0.09, 0.475, 0.349],
+      ],
+      12,
+      0.78,
+    );
+    slab(steel, 0, 0.049, -0.174, 0.087, 0.053, 0.021);
+    for (let s of sides)
+      slab(
+        leather,
+        s * 0.211,
+        0.017,
+        0.103,
+        0.12,
+        0.132,
+        0.131,
+        0.04,
+        0,
+        s * 0.19,
+      );
+    for (let k = 0; k < 3; k++)
+      oval(
+        k === 1 ? trim : scarf,
+        0,
+        0.478 + k * 0.038,
+        -0.023,
+        0.426 - k * 0.035,
+        0.123,
+        0.396,
+        0.115,
+        0,
+        k % 2 ? 0.146 : -0.14,
+      );
+    // Folded rain hood, framed pack and strapped bedroll
+    oval(trim, 0, 0.439, 0.126, 0.444, 0.205, 0.268, 0.5);
+    oval(coat, 0, 0.466, 0.111, 0.422, 0.164, 0.245, 0.5);
+    slab(web, 0, 0.207, 0.216, 0.355, 0.498, 0.118);
+    slab(bag, 0, 0.205, 0.268, 0.377, 0.471, 0.194);
+    slab(leather, 0, 0.032, 0.306, 0.385, 0.138, 0.169);
+    slab(bag, 0, 0.188, 0.369, 0.301, 0.212, 0.091);
+    slab(trim, 0, 0.276, 0.386, 0.314, 0.062, 0.083);
+    slab(bag, 0, 0.384, 0.356, 0.399, 0.116, 0.098);
+    for (let s of sides) {
+      slab(web, s * 0.128, 0.217, 0.409, 0.033, 0.46, 0.036);
+      slab(stitch, s * 0.128, 0.321, 0.43, 0.048, 0.041, 0.012);
+      slab(web, s * 0.128, 0.32, 0.439, 0.03, 0.021, 0.011);
+      slab(bag, s * 0.193, 0.166, 0.266, 0.096, 0.232, 0.147);
+      slab(trim, s * 0.194, 0.26, 0.263, 0.101, 0.077, 0.152);
+      pipe(steel, s * 0.193, 0.295, 0.267, 0.066, 0.034);
+    }
+    if (!enemy) {
+      // Equipment identifies the squad at shoulder-camera distance.
+      for (let s of sides) {
+        slab(tan, s * 0.127, 0.064, 0.429, 0.041, 0.052, 0.013);
+        pipe(steel, s * 0.127, 0.066, 0.438, 0.013, 0.007, Math.PI / 2);
+      }
+      if (i === 0) {
+        // Compact radio with marker stripe.
+        slab(iron, -0.205, 0.31, 0.307, 0.092, 0.176, 0.084);
+        pipe(iron, -0.226, 0.484, 0.307, 0.012, 0.204);
+        slab(0xdba146, -0.206, 0.343, 0.352, 0.065, 0.018, 0.011);
+        for (let k = 0; k < 3; k++)
+          slab(coal, -0.206, 0.314 - 0.017 * k, 0.351, 0.052, 0.009, 0.009);
+      }
+      if (i === 2) {
+        pipe(steel, 0.209, 0.186, 0.372, 0.099, 0.186);
+        pipe(web, 0.209, 0.185, 0.372, 0.102, 0.043);
+        pipe(iron, 0.209, 0.299, 0.372, 0.058, 0.039);
+      }
+    }
+    if (med) {
+      slab(0x25735b, 0, 0.181, 0.423, 0.153, 0.139, 0.012);
+      slab(0xfff6ce, 0, 0.182, 0.433, 0.031, 0.103, 0.01);
+      slab(0xfff6ce, 0, 0.182, 0.433, 0.102, 0.031, 0.011);
+    } else if (!enemy) {
+      let roll = i === 2 ? 0xcb6128 : 0x928569;
+      pipe(roll, 0, 0.454, 0.313, 0.144, 0.467, 0, Math.PI / 2);
+      for (let s of sides) {
+        pipe(leather, s * 0.147, 0.454, 0.313, 0.154, 0.036, 0, Math.PI / 2);
+        pipe(web, s * 0.232, 0.454, 0.313, 0.101, 0.01, 0, Math.PI / 2);
+        pipe(roll, s * 0.237, 0.454, 0.313, 0.058, 0.013, 0, Math.PI / 2);
+      }
+      for (let k = 0; k < 3; k++)
+        slab(stitch, 0, 0.131 + 0.043 * k, 0.419, 0.136, 0.012, 0.012);
+    }
+  });
+  part(pelvis, "hips" + i, (_, oval) =>
+    oval(pants, 0, -0.025, 0, 0.44, 0.255, 0.342),
+  );
+  head.position.set(0, 0.728, -0.033);
+  // Each hand belongs to the rifle. The sleeves solve to the moving grips.
+  const muzzleZ = -[0.91, 0.716, 1.062, 0.86][i],
+    muzzle = node(arms, 0, 0, muzzleZ);
+  part(
+    arms,
+    "rifle" + i,
+    (loft, oval, slab, pipe) => {
+      slab(iron, 0, 0, -0.315, 0.076, 0.093, 0.413);
+      slab(coal, 0, -0.025, -0.073, 0.067, 0.11, 0.178);
+      slab(0x606d72, 0, 0.043, -0.332, 0.046, 0.017, 0.301);
+      slab(i === 2 ? leather : iron, 0, -0.009, -0.55, 0.077, 0.083, 0.201);
+      slab(coal, 0, -0.091, -0.393, 0.056, 0.128, 0.086, 0.17);
+      pipe(
+        coal,
+        0,
+        0,
+        (-0.5 + muzzleZ) * 0.5,
+        0.038,
+        -0.5 - muzzleZ,
+        Math.PI / 2,
+      );
+      pipe(iron, 0, 0, muzzleZ + 0.063, 0.054, 0.126, Math.PI / 2);
+      for (let j = 0; j < 6; j++)
+        slab(coal, 0, 0.014, -0.43 - j * 0.031, 0.083, 0.041, 0.013);
+      slab(iron, 0, 0.066, -0.287, 0.042, 0.056, 0.1);
+      if (i === 2) {
+        pipe(coal, 0, 0.097, -0.286, 0.069, 0.23, Math.PI / 2);
+        pipe(steel, 0, 0.097, -0.22, 0.076, 0.012, Math.PI / 2);
+      }
+      oval(web, 0, -0.084, -0.256, 0.103, 0.122, 0.12);
+      oval(web, -0.014, -0.053, -0.549, 0.128, 0.108, 0.139);
+      for (let j = 0; j < 4; j++)
+        oval(iron, 0.028, -0.029, -0.503 - j * 0.029, 0.063, 0.079, 0.027);
+    },
+    gunmetal,
+  );
+  let legs = [],
+    sleeves = [];
+  for (let s of sides) {
+    const upper = part(torso, "sleeve" + i, (loft, oval, slab, pipe) => {
+      loft(coat, 0, 0, 0, [
+        [-0.37, 0.119, 0.129],
+        [-0.31, 0.151, 0.166, 0, 0.6],
+        [-0.277, 0.176, 0.181],
+        [-0.224, 0.159, 0.167, 0, 0.74],
+        [-0.204, 0.177, 0.173],
+        [-0.07, 0.184, 0.192],
+        [0.019, 0.178, 0.175],
+        [0.084, 0.09, 0.082],
+      ]);
+      pipe(enemy ? red : trim, 0, -0.093, 0, 0.199, 0.092);
+      pipe(enemy ? 0xff552d : stitch, 0, -0.12, 0, 0.202, 0.016);
+    });
+    const lower = part(torso, "cuff" + i, (loft, oval, slab, pipe) => {
+      loft(coat, 0, 0, 0, [
+        [-0.303, 0.106, 0.111],
+        [-0.257, 0.146, 0.147],
+        [-0.193, 0.131, 0.132, 0, 0.65],
+        [-0.154, 0.166, 0.152],
+        [-0.114, 0.143, 0.131, 0, 0.71],
+        [-0.069, 0.153, 0.166],
+        [0.04, 0.107, 0.134],
+      ]);
+      pipe(web, 0, -0.268, 0, 0.137, 0.071);
+      pipe(trim, 0, -0.22, 0, 0.148, 0.026);
+    });
+    sleeves.push({ s, upper, lower });
+    let thigh = part(g, "thigh" + i, (loft, oval, slab, pipe) => {
+      loft(pants, 0, 0, 0, [
+        [-0.46, 0.145, 0.157],
+        [-0.386, 0.156, 0.163],
+        [-0.29, 0.193, 0.196],
+        [-0.072, 0.225, 0.251],
+        [0.038, 0.189, 0.184],
+      ]);
+      slab(web, 0, -0.221, 0.101, 0.121, 0.148, 0.051);
+      pipe(coal, 0, -0.282, 0, 0.198, 0.026);
+    });
+    let shin = part(g, "shin" + i, (loft, oval, slab, pipe) => {
+      loft(pants, 0, 0, 0, [
+        [-0.434, 0.128, 0.129],
+        [-0.309, 0.166, 0.162],
+        [-0.26, 0.142, 0.14, 0, 0.78],
+        [-0.183, 0.178, 0.17],
+        [-0.114, 0.157, 0.164],
+        [0.049, 0.154, 0.157],
+      ]);
+      oval(iron, 0, 0, -0.042, 0.151, 0.156, 0.159);
+      pipe(leather, 0, -0.344, 0, 0.164, 0.144);
+    });
+    let foot = part(g, "boot", (loft, oval, slab, pipe) => {
+      slab(0x201f21, 0, -0.075, -0.051, 0.158, 0.048, 0.293);
+      slab(leather, 0, -0.031, -0.048, 0.148, 0.095, 0.285);
+      pipe(web, 0, 0.028, 0, 0.158, 0.108);
+      for (let j = 0; j < 3; j++)
+        slab(
+          tan,
+          0,
+          0.055 - j * 0.015,
+          -0.081 - j * 0.015,
+          0.103,
+          0.016,
+          0.016,
+        );
+    });
+    legs.push({ s, thigh, shin, foot });
+  }
+  return {
+    i: index,
+    kit: enemy ? raiderKit(head, torso, arms) : null,
+    g,
+    torso,
+    head,
+    arms,
+    legs,
+    pelvis,
+    sleeves,
+    muzzle,
+    flash: muzzle,
+    home: x,
+    start: z,
+    hp: max,
+    max,
+    p: g.position,
+    enemy,
+    cd: 0,
+    skill: 0,
+    recoil: 0,
+    hit: 0,
+    phase: 0,
+    width,
+  };
+}
+
+const direction = V(),
+  elbow = V(),
+  axis = V(),
+  A = V(),
+  B = V(),
+  P = V();
+function bone(mesh, from, to, len) {
+  axis.subVectors(to, from);
+  mesh.position.copy(from);
+  mesh.scale.y = axis.length() / len;
+  mesh.quaternion.setFromUnitVectors(down, axis.normalize());
+}
+// Two-link IK with a projected bend pole and a bounded extension at full reach.
+function chain(upper, lower, start, end, pole, length) {
+  direction.subVectors(end, start);
+  const distance = direction.length();
+  direction.normalize();
+  pole.addScaledVector(direction, -pole.dot(direction)).normalize();
+  elbow
+    .lerpVectors(start, end, 0.5)
+    .addScaledVector(
+      pole,
+      Math.sqrt(Math.max(0.0004, length * length - distance * distance * 0.25)),
+    );
+  bone(upper, start, elbow, length);
+  bone(lower, elbow, end, length);
+}
+export function pose(a, time, dt, move, duck, aim) {
+  let { i, head, torso, pelvis, arms, legs, sleeves, width } = a;
+  if (a.kit) {
+    const { hood, rifle, helmet, armor } = a.kit;
+    hood.visible = rifle.visible = a.role === "Rifle";
+    helmet.visible = armor.visible = a.role === "Captain";
+    a.muzzle.position.z = rifle.visible ? -1.098 : -0.86;
+    if (armor.visible) width *= 1.13;
+  }
+  let active = Math.abs(move),
+    kick = Math.min(1, Math.max(0, a.recoil) / 0.14) ** 2,
+    hit = Math.max(0, a.hit) / 0.26;
+  a.phase += dt * active * 20;
+  const breath = Math.sin(time * 2.62 + i * 1.72),
+    shift = Math.sin(a.phase) * active;
+  const chestPitch =
+    -(0.057 + aim * 0.13 + duck * 0.754) +
+    0.086 * kick +
+    0.057 * hit +
+    0.014 * breath;
+  pelvis.position.set(
+    shift * 0.033,
+    0.932 - duck * 0.61 - Math.abs(shift) * 0.036 + breath * 0.004,
+    duck * 0.216,
+  );
+  torso.rotation.set(
+    chestPitch,
+    -0.086 + 0.021 * shift,
+    0.026 * shift - 0.027 * hit,
+  );
+  torso.scale.x = width;
+  head.rotation.set(
+    -chestPitch - 0.07 * aim,
+    -torso.rotation.y + 0.084 * Math.cos(time * 1.2 + i) * (1 - aim),
+    -0.04 * aim,
+  );
+  head.position.set(0.051 * aim, 0.728, -0.033);
+  if (head.userData.braid) {
+    head.userData.braid.rotation.x = -0.88 - 0.11 * shift - 0.11 * duck;
+    head.userData.braid.rotation.z = -0.73 + 0.046 * breath + 0.13 * shift;
+  }
+  arms.position.set(0.142, 0.397 + aim * 0.072, -0.117 + 0.035 * kick);
+  arms.rotation.set(
+    -chestPitch - (0.62 - duck * 0.44) * (1 - aim) + 0.081 * kick - 0.048 * aim,
+    0.087 + (1 - aim) * (0.266 + duck * 0.51),
+    -0.012,
+  );
+  for (let { s, upper, lower } of sleeves) {
+    A.set(s * 0.237, 0.397, 0);
+    if (s === 1) B.set(0.026, -0.093, -0.252);
+    else B.set(-0.045, -0.071, -0.54);
+    B.applyQuaternion(arms.quaternion).add(arms.position);
+    chain(upper, lower, A, B, P.set(s * 0.46, -1, 0.48), 0.33);
+  }
+  for (let { s, thigh, shin, foot } of legs) {
+    let t = a.phase + (s === 1 ? Math.PI : 0);
+    A.set(s * 0.113, 0, 0).add(pelvis.position);
+    let lift = Math.max(0, Math.cos(t)) * active;
+    // The rear boot rolls onto its toe as the back knee settles.
+    const pitch = s === 1 ? 1.16 * duck : 0;
+    foot.rotation.order = "YXZ";
+    foot.rotation.x = -pitch;
+    foot.position.set(
+      s * (0.183 + 0.086 * duck) + 0.166 * Math.sin(t) * move,
+      0.1 * Math.cos(pitch) + 0.19 * Math.sin(pitch) + 0.092 * lift,
+      s * 0.113 + (s === 1 ? 0.573 : -0.223) * duck,
+    );
+    foot.rotation.y = -s * 0.24;
+    chain(
+      thigh,
+      shin,
+      A,
+      foot.position,
+      P.set(s * (0.28 + 0.57 * duck), (s === 1 ? -0.395 : 0.45) * duck, -1),
+      0.435,
+    );
+  }
+}

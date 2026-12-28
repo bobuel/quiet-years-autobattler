@@ -10,6 +10,7 @@ fs.mkdirSync("docs", { recursive: true });
 fs.writeFileSync(
   "docs/index.html",
   read("ui.html")
+    .replace("HUDCSS", () => read("hud.css"))
     .replace(
       "FONTFILE",
       fs
