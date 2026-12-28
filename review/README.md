@@ -1,6 +1,27 @@
-# The Quiet Years · v1.0 playtest
+# The Quiet Years · v1.1 playtest
 
 [Play the game](https://bobuel.github.io/quiet-years-autobattler/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
+
+## Regional campaign
+
+[![Whitecliff Battery on the Channel Coast](whitecliff.jpg)](whitecliff.jpg)
+
+Open the replay viewer with the following fragments. The viewer uses isolated storage. Its prepared squad shows later unlocks and leaves campaign saves alone.
+
+| Replay | What to check |
+|---|---|
+| [#regions](regions.jpg) | Three flags show regional status. The two Channel Coast missions have separate ratings. |
+| [#orders](orders.jpg) | Arthur is in the centre. Check the selected gold platform, drum LMG, plating, positions and Auto orders. |
+| [#spotter](spotter.jpg) and [#bulwark](bulwark.jpg) | Compare the goggles, aerials, shield and visor with the same characters on the firing line. |
+| [#whitecliff](whitecliff.jpg) | At 1.33 seconds the Spotter is still coordinating enemy fire. The Bulwark has the shield up. |
+| [#exposed](exposed.jpg) → [#guarded](guarded.jpg) | Follow the third enemy from the left on Auto. The shield swings clear while aiming, then returns after firing. |
+| [#incombat](incombat.jpg) | The same Bulwark as the briefing has a shorter aim time while the Spotter is active. Enemy intel during combat keeps squad changes unavailable. |
+
+At 390 × 820, check [#phone-map](phone-map.jpg), [#phone-squad](phone-squad.jpg) and [#phone-intel](phone-intel.jpg). These are captures of the game running in Chromium. The [enemy lineup](enemies.jpg) shows all eight character models together in a separate inspection scene.
+
+The campaign was checked at 34 desktop, tablet and phone sizes. The 740 × 390 touch test used reduced motion and a previous profile. It covered the map, Whitecliff, inspecting a Bulwark, saving Bravo with Arthur in the centre, reloading to verify the formation and its independent orders, controlling all three survivors, pausing to read enemy health and resuming with the same survivor selected.
+
+The 91 tests include comparing the briefings with every wave on Normal and Hard, resuming saved plans, swapping lanes, targeting orders, shield timing and the Spotter’s effect on new attacks. Scripted play clears Whitecliff on Normal with starter equipment and on Hard with an upgraded level 6 squad. In a 1280 × 720 software WebGL replay the Whitecliff handoff submitted 277 draws and 236,938 triangles. The squad viewer used 71 draws and the Bulwark viewer used 29. These numbers describe rendering work. Performance on physical phones still needs testing.
 
 ## Squad progression and the armoury
 
@@ -22,7 +43,7 @@ On a [portrait phone](phone-armoury.jpg), switch from the weapon choices to a se
 
 ## Squad camera
 
-Compare the same instant, 1.333 seconds into Millbrook, with both cameras. The older combat reference frames below were captured in v0.3. The squad, mission picker and all the progression and new mission frames above were captured in v1.0.
+Compare the same instant, 1.333 seconds into Millbrook, with both cameras. The older combat reference frames below were captured in v0.3. The squad, armoury, Northfell and Cinder Works frames are from v1.0. The ready screen, debrief and regional campaign frames are from v1.1.
 
 | Squad · default | Shoulder · optional via V |
 |---|---|
@@ -89,7 +110,7 @@ These samples used Three.js r180, Chromium software WebGL, a 640 × 360 viewport
 
 Low preserves target cues while reducing shadow, rain and roadside detail. The [#fallback](fallback.jpg) view shows a 448 × 252 3D buffer with the HUD still at 640 × 360.
 
-## Release checks
+## Earlier v1.0 release checks
 
 The 78 automated tests cover equipment effects, XP, storage recovery, stars, difficulty, combat and camera framing. Scripted play clears Northfell and Cinder Works on Normal with starter kits and Hard with upgraded kits.
 

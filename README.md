@@ -1,10 +1,46 @@
-# The Quiet Years · Squad campaign · v1.0
+# The Quiet Years · Regional campaign · v1.1
 
 [**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/) · [Review the combat and artwork](review/README.md)
 
-Take over any of three survivors in a real-time 3D firefight. Let the others fight on Auto, switch when you need a new angle or a loaded weapon, and build a different kit for each of them between missions. Play all five missions on Normal or Hard.
+Take over any of three survivors in a real-time 3D firefight. Let the others fight on Auto, switch when you need a new angle or a loaded weapon, and build a different kit for each of them between missions. Fight across three regions, six missions and 18 waves on Normal or Hard.
 
-[![Rosie takes a shot on the firing line at Northfell](review/northfell.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+[![Rosie and the squad fighting at Whitecliff Battery](review/whitecliff.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+
+## Try the new campaign
+
+1. Open **Regions** and choose **Channel Coast → Whitecliff Battery**. Select **Intel** to see the enemy firing line for each of the three waves. Turn the models to learn their silhouettes. The yellow goggles belong to a Spotter. The blue shield belongs to a Bulwark.
+2. Tap **Squad** and choose Bravo. Move Arthur to the centre to draw an opening shot. Set him to **Heavies**, Rosie to **Support** and Nathan to **Assist**. Tap **Armoury** to change a survivor’s equipment. Back takes you to the lineup.
+3. Tap **Done**, then **Start battle**. Take over Rosie and pin the Spotter to give your team longer to react to the next attacks. Let Nathan follow your target until you take control of him. Watch the Bulwark’s label change from **Shielded** to **Exposed** and take the shot.
+
+[![The Lowlands, Channel Coast and Iron North on the regional map](review/regions.jpg)](review/regions.jpg)
+
+Each region has two missions. Win both to secure the region. Collect all six stars to master it. The map tracks Normal and Hard independently and keeps the original five mission records in place. Whitecliff follows Blackwater, with Northfell and Cinder Works closing out the route. Every fight is open from the start.
+
+## Set your squad’s orders
+
+[![Squad selection with Arthur taking centre cover](review/orders.jpg)](review/orders.jpg)
+
+Alpha, Bravo and Charlie are three saved setups for the same three survivors. Opening an unused plan copies your current setup. Subsequent changes to gear, starting positions and Auto targeting stay in that plan. XP, unlocked items and rare finishes follow each survivor between plans. To keep a favourite setup intact, switch to another plan before experimenting.
+
+Select a survivor and tap a starting position to swap places. The enemy just left of centre tries to target your centre survivor with their first shot each wave. HUD portraits follow the starting formation. Number keys always select the same person.
+
+| Auto order | Who gets targeted |
+|---|---|
+| Balanced | Enemies in reach, weighted by danger, health, position and active abilities |
+| Support | Exposed enemy medics or spotters |
+| Heavies | Exposed captains, wardens, gunners or bulwarks |
+| Assist | Your manually selected enemy while exposed, with balanced targeting on full Auto |
+
+Manual control overrides the selected survivor’s order. Switching away puts the order back in effect. All orders fall back to balanced targeting when their priority targets are unavailable.
+
+## Know the enemy
+
+[![Enemy lineup, top row Raider, Sniper, Medic and Captain. Bottom row Gunner, Warden, Spotter and Bulwark](review/enemies.jpg)](review/enemies.jpg)
+
+**Enemy intel** shows the four positions in each wave with the selected difficulty’s health, damage per shot, burst size, aim time and damage to cover. During a fight choose **Pause → Enemy intel** or press **I**. Tap a target in the current wave to see [live health and status](review/incombat.jpg). Return to fight continues from the same instant.
+
+- A [Spotter](review/spotter.jpg) reduces the time other enemies need to aim by 20%. Pin the Spotter or take them out to stop that bonus on new attacks. Existing warnings keep their timing.
+- A [Bulwark](review/bulwark.jpg) takes 60% less damage from body shots with the shield raised. Headshots bypass it. Watch for the [open shot](review/exposed.jpg) while the Bulwark aims.
 
 ## Your first upgrade
 
@@ -40,19 +76,20 @@ Each survivor earns 20 XP per wave cleared and another 40 for winning. Replays c
 
 Each level adds 2% of base health. Assault raises shot damage by 5%, 10% and 15% across its ranks. Support reduces ability cooldown by 10%, 20% and 30%. Change paths freely. The first victory awards an early cosmetic finish to one survivor. While any are locked, every third win without a drop guarantees one.
 
-**Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain. Tap **Normal** beside the Start battle button to try it. Each difficulty has 15 stars to collect.
+**Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain. Tap **Normal** beside the Start battle button to try it. Each difficulty has 18 stars to collect.
 
 **Saves** stay in the browser on the current device. Use the same browser and site to continue. On first launch, each original mission with a recorded win grants all three survivors 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
 
 ## Pick a fight
 
-All five locations are available from the start. Pick a tab to see the battlefield, then tap **Start battle**. Each mission lasts three waves.
+On the region map, choose a location and tap **Select mission** to preview the battlefield, then tap **Start battle**. Each mission lasts three waves.
 
 | Mission | What to watch for |
 |---|---|
 | [Millbrook Services](review/battle.jpg) · Standard | Read the sniper’s sight line, crouch before impact and move when the captain breaks your cover. |
 | [Ashford Yard](review/yard.jpg) · Veteran | Gunners fire a three-round burst at one position. Stay down until the last round or roll out of the whole burst. |
 | [Blackwater Docks](review/docks.jpg) · Elite | Follow the mint line to the enemy medic. Pin him within 1.5 seconds to stop the heal. Shoot the Warden’s visor to bypass his body armour. The notch on his health bar marks the switch to five-round bursts. |
+| [Whitecliff Battery](review/whitecliff.jpg) · Coastal assault | Pin the Spotter first. Shoot the Bulwark when the shield drops. Watch for a Warden in the final wave. |
 | [Northfell](review/northfell.jpg) · Siege | Break up the pair of medics in wave two and protect your barriers for the two captains in the last wave. |
 | [Cinder Works](review/cinder.jpg) · Finale | Pin the medic and bring down one Warden first. Watch the other Warden’s burst while you aim. |
 
@@ -72,7 +109,9 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 
 | Action | Touch or mouse | Keyboard |
 |---|---|---|
-| Preview a location | Mission tab | Left or right arrow before starting |
+| Preview a location | Regions → region → mission → Select mission | M for map, left or right arrow before starting |
+| Manage orders and formation | Squad | G, then 1–3 to select |
+| Inspect enemies | Enemy intel before battle or via Pause | I, then 1–4 for position, Escape to return |
 | Open or close the armoury | Armoury or Back | B, or Escape to return |
 | Inspect a survivor in the armoury | Portrait, then drag the model or tap Turn | 1–3, then left or right arrow |
 | Begin | Start battle | Space |
@@ -124,13 +163,14 @@ npm run review
 The build writes `docs/index.html`. The separate [replay viewer](review/README.md) freezes individual moments for inspection.
 
 - `battle.mjs` runs the 60 Hz simulation, enemy lineups and AI.
-- `campaign.mjs` handles supply choices, star awards and local records.
-- `progress.mjs` handles the squad save, XP, level rewards, equipment and separate Hard records.
+- `campaign.mjs` defines region routes, missions, supply choices, star awards and records.
+- `atlas.js` paints the regional map. `operations.js` manages the mission picker, formation and enemy viewer.
+- `progress.mjs` handles the squad save, three plans, XP, level rewards, equipment and separate Hard records.
 - `armoury.js` and `workbench.js` render the equipment comparison panel and turntable.
 - `framing.mjs` calculates the squad camera from the active formation.
 - `game.js` handles controls, camera, animation and combat feedback.
 - `gunfx.js` renders muzzle flashes, casings and impacts and synthesizes positional sound effects with Web Audio.
-- `actors.js`, `arena.js`, `districts.js`, `frontier.js` and `cover.js` generate the articulated characters and the world.
+- `actors.js`, `arena.js`, `districts.js`, `frontier.js`, `whitecliff.js` and `cover.js` generate the articulated characters and the world.
 - `ui.html` and `hud.css` define the touch HUD and field guide.
 
 ## Publish changes

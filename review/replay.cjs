@@ -12,7 +12,7 @@ const advance = n => {for(let i=0;i<n;i++)tick()}
 async function inspect(){
  await document.fonts.ready
  if (state !== "ready") {
-   if(["regions","orders","whitecliff","spotter","bulwark","exposed","phone-map","phone-squad","phone-intel","incombat"].includes(state)){
+   if(["regions","orders","whitecliff","spotter","bulwark","exposed","guarded","phone-map","phone-squad","phone-intel","incombat"].includes(state)){
      if(state==="orders"||state==="phone-squad"){
        Object.assign(profile.members.arthur,{lane:1,order:"heavy",weapon:1,armour:2,xp:550})
        Object.assign(profile.members.rosie,{lane:0,order:"medic",gear:2,xp:550})
@@ -24,9 +24,11 @@ async function inspect(){
      else if(["spotter","bulwark","phone-intel"].includes(state)){
        openOps("intel")
        if(state!=="spotter")$("hostiles").children[2].click()
+     }else if(state==="exposed"||state==="guarded"){
+       start();advance(state==="exposed"?147:189)
+       if(!!game.foes[2].mark!==(state==="exposed")) throw Error("Check the shield timing")
      }else{
        start();advance(40);select(game.heroes[1]);keys[" "]=true;advance(40)
-       if(state==="exposed")advance(57)
        if(state==="incombat")openOps("intel")
      }
    }else if (["armoury","loadout","pack","skills"].includes(state)){
