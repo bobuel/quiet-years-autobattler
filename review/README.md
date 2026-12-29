@@ -1,17 +1,39 @@
-# The Quiet Years · v1.4 playtest
+# The Quiet Years · v1.5 playtest
 
 [Play the game](https://bobuel.github.io/quiet-years-autobattler/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
+
+## Recruit all six bosses
+
+[![Regent leads a volley with Stag and Kraken against the Veil](boss-squad.jpg)](boss-squad.jpg)
+
+Run `npm run review`, then open `review/replay.html` with a fragment from the tables below. The viewer uses isolated storage. The [model sheet](playable-bosses.png) shows the new portraits and the front and back of each playable fighter.
+
+| Replay | What to check |
+|---|---|
+| [#crest](crest.jpg) · [#boss-map](boss-map.jpg) | The first win at Ashford opens Last Train and Dead Current. At Whitecliff, the map links to Kraken and Vince separately. |
+| [#boss-trials](boss-trials.jpg) · [#phone-boss-trials](phone-boss-trials.jpg) | Rook has joined. Kraken has a Hard crest and is ready to play. The remaining four need a crest. |
+| [#barrage](barrage.jpg) · [#harpoon](harpoon.jpg) · [#meltdown](meltdown.jpg) | Follow Rook’s bullets and Kraken’s twin lines. Check both pins during Furnace’s first pulse. |
+| [#hunt](hunt.jpg) · [#siphon](siphon.jpg) · [#edict](edict.jpg) | Follow the marked target, the healing trail and the squad’s coordinated volley. Look for a barrier at each enemy position. |
+| [#boss-welcome](boss-welcome.jpg) · [#commanders](commanders.jpg) · [#boss-kit](boss-kit.jpg) | Kraken joins after the second wave. Inspect an all-boss squad and Regent’s pack. |
+| [#boss-squad](boss-squad.jpg) · [#phone-boss-squad](phone-boss-squad.jpg) | Check the three silhouettes, portraits and manual controls at Drowned Abbey. |
+
+### Release checks
+
+- The v1.5 suite passed all 149 tests. Separate simulations cleared Millbrook on Auto with all 816 distinct trios. Each boss trial passed on Normal and Hard with Auto, manual switching and a signature move followed by Auto.
+- A fresh save earned the Ashford crest, offered both trials, recruited Rook and equipped the Drum rifle. The layout checks covered 34 viewport sizes.
+- Chromium touch emulation covered Oracle in portrait at 390 × 830 and Regent in landscape at 740 × 390. Both runs used existing crests, completed a trial, replaced a teammate and equipped the alternate weapon. The new lineup and weapon survived a reload. Physical phones were not tested.
+- Checked the firing line on all 12 maps. At each of four positions, the centre and both lateral limits were checked at three heights. All 432 samples matched the cover line. The wider Weald barriers shelter Hunters and Stag throughout their sidestep.
 
 ## Regional factions and bosses
 
 [![Stag aims at the squad in Hartwood Keep](stag.jpg)](stag.jpg)
 
-Run `npm run review`, then open `review/replay.html` with one of the fragments below. The viewer uses isolated storage. The six boss replays run the first two waves on Auto with level-six starters, using the suggested supplies at both stops. The phase changes and crest come from live combat.
+The six boss replays run the first two waves on Auto with level-six starters, using the suggested supplies at both stops. The phase changes and crest come from live combat.
 
 | Replay | What to check |
 |---|---|
 | [#map](map.jpg) · [#boss-intel](boss-intel.jpg) · [#phone-boss-intel](phone-boss-intel.jpg) | Six flags fit the map. The selected boss has a crest, a full model and counters in the last wave of Intel. |
-| [#briefing](briefing.jpg) · [#crest](crest.jpg) | Kraken’s counter appears before the fight. A win against Rook grants a crest and opens Silas’s trial. |
+| [#briefing](briefing.jpg) · [#crest](crest.jpg) | Kraken’s counter appears before the fight. A win against Rook grants a crest and opens both Rook’s and Silas’s trials. |
 | [#rook](rook.jpg) · [#kraken](kraken.jpg) · [#furnace](furnace.jpg) | Check the barrage, the harpoon warning through cover and the open core against the foundry lights. |
 | [#weald](weald.jpg) · [#stag](stag.jpg) | Find the Hunters on the lantern road, then track Stag by the antlers at the keep. |
 | [#fens](fens.jpg) · [#oracle](oracle.jpg) | Compare the village with the flooded abbey. Siphon shows the target above the squad. |

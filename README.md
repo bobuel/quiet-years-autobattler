@@ -1,10 +1,28 @@
-# The Quiet Years · Regional bosses · v1.4
+# The Quiet Years · Boss trials · v1.5
 
-[**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/) · [Review the combat and artwork](review/README.md)
+[**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/?v=1.5) · [Review the combat and artwork](review/README.md)
 
-Lead three mercenaries through **six regions and twelve missions**. Take control of any fighter while the other two stay on Auto. Six new specialists join the enemy ranks, and a different boss commands each faction. Recruit six more mercenaries to build any of 220 trios.
+Lead a trio through six regions, twelve campaign missions and twelve recruitment trials. Take control of any fighter while the other two stay on Auto. **Every regional boss can join your squad.** With all eighteen fighters recruited, you can field 816 different trios.
 
-[![The squad faces Regent and the Crown Guard at Crown Palace](review/regent.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+[![Stag, Kraken and Regent take on the Veil at Drowned Abbey](review/boss-squad.jpg)](https://bobuel.github.io/quiet-years-autobattler/?v=1.5)
+
+## Recruit a boss
+
+1. **Win a region’s second mission** on Normal or Hard. The faction crest opens that boss’s trial. Crests saved in v1.4 already count. If you have stars from before bosses were introduced, replay the finale to earn the crest.
+2. Tap the boss on the [victory screen](review/crest.jpg) or open **[Recruits → Bosses](review/boss-trials.jpg)**. Choose a boss and tap **Start trial**. A locked boss has a shortcut to the mission you need. Ashford, Whitecliff and Cinder Works [offer two independent trials](review/boss-map.jpg), one for a boss and one for another mercenary.
+3. **Take command of the boss** in the centre of the squad. Your two flanking mercenaries fight alongside you. Try the signature move, switch fighters or let Auto take over. Win both waves to [recruit the boss permanently](review/boss-welcome.jpg). You can retry as often as you like.
+4. Tap **View roster** and choose whom to replace. Your original lineup stays in place until you make the swap. You can field [three bosses at once](review/commanders.jpg) and customise each in the [Armoury](review/boss-kit.jpg).
+
+| Boss | Earn the crest at | Trial | Signature move |
+|---|---|---|---|
+| Rook | Ashford Yard | Last Train | [Barrage](review/barrage.jpg) fires six shots. If the first target falls, Rook turns on the next. |
+| Kraken | Whitecliff Battery | Cut the Line | [Harpoon](review/harpoon.jpg) pierces two enemies’ armour and delays their shots. |
+| Furnace | Cinder Works | Cold Iron | [Meltdown](review/meltdown.jpg) pins two nearby enemies and burns them in three pulses. |
+| Stag | Hartwood Keep | Turn the Hunt | [Hunt](review/hunt.jpg) refreshes your roll and marks a target for the next hit. |
+| Oracle | Drowned Abbey | Borrowed Time | [Siphon](review/siphon.jpg) drains up to three enemies to heal your weakest ally. |
+| Regent | Crown Palace | No King | [Edict](review/edict.jpg) shields the squad and orders a volley at one target. |
+
+**Try a combination.** Open with Stag’s Hunt, switch to Regent and order Edict on the marked target. Use Kraken’s Harpoon to buy time when two enemies start aiming together.
 
 ## Find a boss
 
@@ -23,12 +41,12 @@ Each region’s second mission ends in a boss fight. Tap **Boss intel** on the m
 | The Fens · The Veil | Hexer heals by stealing health | [Drowned Abbey](review/oracle.jpg) | **Oracle** turns a single draining bolt into three. Duck for the full burst to deny her healing. |
 | Crown District · Crown Guard | Sentinel resists body shots while allies live | [Crown Palace](review/regent.jpg) | **Regent** fires five rounds in [phase II](review/phase.jpg). Kill his escort to remove the guard or land headshots to bypass it. |
 
-## Recruit your first mercenary
+## Recruit Wren and the other mercenaries
 
-1. Open **Recruits** or press **U**. Tap Wren and choose **Play Millbrook**. Win the three-wave campaign mission on Normal or Hard. Existing wins count.
-2. Tap **The Rookery** on the results screen or return to **Recruits → Wren → Start trial**. You start in control of Wren. She temporarily takes the centre position between your two flanking mercenaries.
+1. Open **Recruits** or press **U**. Choose **Mercs**, tap Wren and choose **Play Millbrook**. Win the three-wave campaign mission on Normal or Hard. Existing wins count.
+2. Tap **The Rookery** on the results screen or return to **Recruits → Mercs → Wren → Start trial**. You start in control of Wren. She temporarily takes the centre position between your two flanking mercenaries.
 3. Wait for the snipers to aim, then tap **Flock** or press **E**. Your ravens make three passes over the enemy line. You can hand Wren to **Auto** and switch to a teammate while the birds attack.
-4. Win both waves to [recruit Wren](review/welcome.jpg). Choose **View roster** and select the teammate she should replace. Use **Reserves** to cycle through extra recruits and the page button in the Armoury to switch between the original six and the new hires.
+4. Win both waves to [recruit Wren](review/welcome.jpg). Choose **View roster** and select the teammate she should replace. Use **Reserves** to cycle through extra recruits and the page button in the Armoury to cycle between the original six, additional mercenaries and recruited bosses.
 
 Trials revisit the battlefield with a different enemy lineup, one supply choice and their own two-wave objective. Trial XP belongs to the three people who fight. Your saved lineup stays intact until you edit it. Replaying a trial leaves your campaign stars unchanged.
 
@@ -43,7 +61,7 @@ Trials revisit the battlefield with a different enemy lineup, one supply choice 
 
 | [Inspect all six](review/recruits.jpg) | [Take a new team into battle](review/new-team.jpg) |
 |---|---|
-| [![The six recruitment trials](review/recruits.jpg)](review/recruits.jpg) | [![Wren, Silas and Atlas in formation](review/new-team.jpg)](review/new-team.jpg) |
+| [![The six mercenary trials](review/recruits.jpg)](review/recruits.jpg) | [![Wren, Silas and Atlas in formation](review/new-team.jpg)](review/new-team.jpg) |
 
 ## Try the original specialists
 
@@ -68,7 +86,7 @@ Trials revisit the battlefield with a different enemy lineup, one supply choice 
 
 [![Six regions and faction crests on the campaign map](review/map.jpg)](review/map.jpg)
 
-Win both missions to secure a region. Collect all six stars to master it. All twelve sites are open from the start. The six recruitment trials remain at their original locations across the first three regions. Earlier victories keep their stars. Replay the boss fights to earn the new crests.
+Win both missions to secure a region. Collect all six stars to master it. All twelve sites are open from the start. The first three regions hold six mercenary trials. Every region has a boss trial. Earlier victories keep their stars.
 
 ## Set your squad’s orders
 
@@ -91,6 +109,8 @@ Manual control overrides the selected survivor’s order. Switching away puts th
 
 [![Enemy lineup, top row Raider, Sniper, Medic and Captain. Bottom row Gunner, Warden, Spotter and Bulwark](review/enemies.jpg)](review/enemies.jpg)
 
+On the six newest battlefields, watch for timber barricades in [the Weald](review/weald.jpg), stone parapets at [Drowned Abbey](review/oracle.jpg) and steel defences in [Crown District](review/clocktower.jpg). Each enemy has cover, including Hunters at either end of their sidestep. When a target ducks, switch to an exposed foe.
+
 **Enemy intel** shows the four positions in each wave with the selected difficulty’s health, damage per shot, burst size, aim time and damage to cover. During a fight choose **Pause → Enemy intel** or press **I**. Tap a target in the current wave to see [live health and status](review/incombat.jpg). Return to fight continues from the same instant.
 
 - A [Spotter](review/spotter.jpg) reduces the time other enemies need to aim by 20%. Pin the Spotter or take them out to stop that bonus on new attacks. Existing warnings keep their timing.
@@ -106,7 +126,7 @@ Manual control overrides the selected survivor’s order. Switching away puts th
 
 ## Build your squad
 
-All twelve have two weapons and the option to wear light webbing for faster rolls. Tap an item to preview its appearance and stats, including gear you have yet to earn. Swaps are free. **Stock kit** restores the selected survivor's original equipment and keeps all progress.
+All eighteen fighters have two weapons and the option to wear light webbing for faster rolls. Tap an item to preview its appearance and stats, including gear you have yet to earn. Swaps are free. **Stock kit** restores the selected survivor's original equipment and keeps all progress.
 
 | Survivor | Weapon choices | Specialist pack | Signature perks |
 |---|---|---|---|
@@ -122,6 +142,12 @@ All twelve have two weapons and the option to wear light webbing for faster roll
 | Vince · Gangster | Tommy gun or Trench SMG | Ammo sling extends Rampage by one second. | Vendetta doubles Rampage damage. Iron nerve halves incoming damage during Rampage. |
 | Echo · Cyborg | Plasma rifle or Ion repeater | Relay pack gives each hacked shot 10 more damage. | Feedback shocks the shooter. Override makes hacked shots pierce armour. |
 | Atlas · Mech | Arm cannon or Gatling gun | Repair kit restores 25 HP to each intact barrier on Quake. | Aftershock adds damage. Piston heals Atlas per hit. |
+| Rook · Outlaw | Repeater or Drum rifle | Hot rounds add 5 damage per Barrage shot. | Last word adds 45 to the last shot. Steel jacket pierces armour. |
+| Kraken · Diver | Harpoon gun or Twin spears | Barbed tips add 20 damage per harpoon. | Anchor chain replaces delay with a pin. Deep hooks extend the delay to 2 seconds. |
+| Furnace · Smith | Forge cannon or Slag launcher | Fuel tank adds 10 damage per pulse on the main target. | White heat adds 8 damage per hit. Molten core pierces armour. |
+| Stag · Huntsman | Greatbow or Crossbow | Broadheads add 30 damage to Hunt. | Quarry raises the mark bonus to 50%. Snare pins the target. |
+| Oracle · Seer | Veil staff or Spirit wand | Soul crystal drains 10 extra health per foe. | Blood pact converts 75% of damage to healing. Wither pierces armour. |
+| Regent · Sovereign | Royal rifle or Gilded SMG | Royal seal adds 12 damage per Edict shot. | Royal guard extends protection to 3 seconds. Decree pierces armour. |
 
 Each deployed survivor earns 20 XP per wave cleared and another 40 for winning. Replays count, fallen teammates share the rewards and a defeat keeps the XP for completed waves. Earn 10 extra XP once per survivor per mission when Arthur shields an impact, Rosie restores health or Nathan hits at least two enemies with a Volley. Malik and Priya also earn the bonus for hitting multiple enemies with a grenade or an airstrike, and Rei earns it for landing a slash. Auto can earn these bonuses too. Reserves keep their equipment, level and orders until their next deployment.
 
@@ -141,7 +167,7 @@ Each level adds 2% of base health. Assault raises shot damage by 5%, 10% and 15%
 
 **Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain for that trio. Tap **Normal** beside the Start battle button to try it. Each difficulty tracks stars and crests separately.
 
-**Saves** stay in the browser on the current device. Use the same browser and site to continue. Squad gear, saved plans, XP and wins carry over from v1.1 through v1.3, including existing recruits. New mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
+**Saves** stay in the browser on the current device. Use the same browser and site to continue. Squad gear, saved plans, XP and wins carry over from v1.1 through v1.4, including existing recruits and crests. New mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
 
 ## Pick a fight
 
@@ -222,6 +248,12 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 | Vince · Gangster | Tommy gun | 32 | 1.95 s | Rampage adds 50% damage and double fire rate for 3 seconds | 11 s |
 | Echo · Cyborg | Plasma rifle | 16 | 1.72 s | Hack forces three 32-damage shots. A lone enemy hits itself. | 12 s |
 | Atlas · Mech | Arm cannon | 8 | 2.25 s | Quake deals 70 to the target and 45 to the rest | 15 s |
+| Rook · Outlaw | Repeater | 24 | 1.86 s | Barrage fires 6 shots for 24 damage each | 10 s |
+| Kraken · Diver | Harpoon gun | 6 | 1.97 s | Harpoon deals 70 to each of two enemies and delays attacks by 1 second | 11 s |
+| Furnace · Smith | Forge cannon | 8 | 2.16 s | Meltdown deals 32 to the target and 20 to its nearest ally on each of 3 pulses | 12 s |
+| Stag · Huntsman | Greatbow | 7 | 1.98 s | Hunt deals 130 and boosts the next hit within 4 seconds by 25% | 10 s |
+| Oracle · Seer | Veil staff | 10 | 1.70 s | Siphon drains 38 per foe and converts half the damage into healing | 12 s |
+| Regent · Sovereign | Royal rifle | 18 | 1.90 s | Edict cuts incoming damage by 80% for 2 seconds and orders a 43-damage shot from each survivor | 14 s |
 
 Tap the speaker to hear the gun reports, reloads, near misses and cover impacts. The game starts muted. The field guide has graphics and motion controls. The default camera frames the whole squad in portrait and landscape. Switch to Shoulder in the field guide for a closer view of the selected survivor.
 
@@ -241,10 +273,10 @@ npm run review
 The build writes `docs/index.html`. The separate [replay viewer](review/README.md) freezes individual moments for inspection.
 
 - `battle.mjs` runs the 60 Hz simulation, enemy lineups, boss phases and AI.
-- `factionModels.js` builds the new characters and uniforms. `bossfx.js` renders boss attacks, phase changes and the status bar.
+- `factionModels.js` builds the six factions and playable commanders. `bossfx.js` renders boss attacks, phase changes and the status bar.
 - `realms.js` builds the woodland, marsh and palace battlefields.
 - `contracts.mjs` maps characters to recruitment missions. `progress.mjs` keeps recruits and temporary guest appearances separate.
-- `recruitModels.js` builds the six new characters, while `recruitfx.js` renders their special attacks, projectiles and sounds.
+- `recruitModels.js` builds the six mercenary recruits. `recruitfx.js` handles special attacks, projectiles and sounds for all twelve recruits.
 - `campaign.mjs` defines region routes, missions, supply choices, star awards and records.
 - `atlas.js` paints the regional map. `operations.js` manages the mission picker, roster, formation and enemy viewer.
 - `progress.mjs` handles the squad save, three plans, XP, level rewards, equipment and separate Hard records.
