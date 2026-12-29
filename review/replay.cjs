@@ -12,7 +12,28 @@ const advance = n => {for(let i=0;i<n;i++)tick()}
 async function inspect(){
  await document.fonts.ready
  if (state !== "ready") {
-   if (["roster","phone-roster","malik","priya","rei","specialists","leap","slash","airstrike","grenade","blast","drone","bombardment","phone-leap","phone-strike","phone-kit"].includes(state)){
+   const replayMoves={flock:[6,21],tempest:[7,36],rain:[8,42],rampage:[9,52],hack:[10,25],quake:[11,56],"phone-flock":[6,21],welcome:[6,21]}
+   if(Object.hasOwn(replayMoves,state)){
+     const [kind,frames]=replayMoves[state]
+     stars[forKind(kind).site]=2
+     launchTrial(kind)
+     game.use(game.player)
+     advance(frames)
+     if(state==="welcome"){
+       select(null)
+       for(let i=0;i<5400 && !paused;i++) tick()
+       if(!profile.hired.includes(kind))throw Error("Trial victory required")
+     }
+   }else if(["recruits","phone-recruits","wizard","archer","gangster","cyborg","mech"].includes(state)){
+     stars[0]=2;stars[1]=1
+     profile.hired=[6]
+     openOps("recruits",({wizard:7,archer:8,gangster:9,cyborg:10,mech:11})[state]??7)
+   }else if(state==="new-team"){
+     profile.hired=[6,7,8,9,10,11]
+     profile.team=[6,7,11]
+     reset(0)
+     openOps("orders",7)
+   }else if (["roster","phone-roster","malik","priya","rei","specialists","leap","slash","airstrike","grenade","blast","drone","bombardment","phone-leap","phone-strike","phone-kit"].includes(state)){
      if(state==="roster" || state==="phone-roster"){
        openOps("roster",state==="phone-roster"?4:3)
      }else{
@@ -149,5 +170,5 @@ const html = bundle({
 });
 fs.writeFileSync("review/replay.html", html);
 console.log(
-  "Open review/replay.html. Choose #regions, #orders, #whitecliff, #spotter, #bulwark or a frame listed in review/README.md.",
+  "Open review/replay.html. Choose #recruits, #flock, #tempest, #rain, #rampage, #hack, #quake or a frame listed in review/README.md.",
 );

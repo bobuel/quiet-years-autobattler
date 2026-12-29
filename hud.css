@@ -3372,3 +3372,442 @@ body.precision #scene {
     gap: 0.3em;
   }
 }
+
+/* Recruitment board and regional invitations. */
+#missions button {
+  padding: 0.75em 0.84em;
+  gap: 0.48em;
+  font-size: 1em;
+}
+#missions #recruitsBtn {
+  color: var(--g);
+  border-color: #ffca6699;
+}
+#missions #recruitsBtn.offered {
+  background: linear-gradient(135deg, #514225, #1c2730);
+}
+#opsTabs button {
+  min-width: 7.6em;
+}
+#ops[data-page="recruits"] #displayBox {
+  cursor: grab;
+}
+#siteRecruit,
+#offer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 3.65em;
+  min-height: 44px;
+  gap: 0.76em;
+  padding: 0 0.92em 0 0;
+  overflow: hidden;
+  color: var(--g);
+  text-align: left;
+  border-color: #ffca6666;
+  background: linear-gradient(115deg, #4a3d2b, #12212b 80%);
+  width: 100%;
+}
+#siteRecruit img,
+#offer img {
+  height: 100%;
+  object-fit: cover;
+  background: #304856;
+}
+#siteRecruit span,
+#offer span {
+  flex: 1;
+}
+#siteRecruit small,
+#offer small {
+  display: block;
+  font-size: 0.76em;
+  color: #ffefd5;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.32em;
+}
+#offer {
+  margin: 0.65em auto;
+}
+#ops[data-page="recruits"] #briefBody {
+  gap: 0.65em;
+}
+.trialHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+#brief .trialHeading h2 {
+  margin: 0.12em 0 0;
+  font-size: 2.05em;
+}
+.trialHeading strong {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  color: var(--g);
+  font-size: 1.42em;
+  gap: 0.18em;
+}
+.trialHeading strong small {
+  font-size: 0.52em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #bbd0de;
+}
+#brief #candidates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#brief #candidates button {
+  justify-content: flex-start;
+  height: 4.65em;
+  overflow: hidden;
+  text-align: left;
+  gap: 0.55em;
+  padding: 0;
+}
+#candidates img {
+  height: 100%;
+  width: 45%;
+  object-fit: cover;
+  background: linear-gradient(125deg, #526f7f, #142732);
+}
+#candidates span {
+  font-size: 1.17em;
+}
+#candidates small {
+  display: block;
+  font-size: 0.7em;
+  color: #b6c9d6;
+  margin-top: 0.4em;
+  letter-spacing: 0.07em;
+}
+#candidates [data-status="ready"] small,
+.trialLine b {
+  color: var(--g);
+}
+#candidates [data-status="hired"] small {
+  color: var(--mint);
+}
+.trialLine {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: #edf6ff;
+  text-transform: uppercase;
+  font-size: 0.95em;
+  letter-spacing: 0.055em;
+  min-height: 1.4em;
+}
+.trialLine small {
+  margin-left: auto;
+  letter-spacing: 0.06em;
+  color: var(--mint);
+}
+#rosterTop button,
+#moreCrew {
+  min-height: 44px;
+  font-size: 0.87em;
+  padding: 0.68em 0.75em;
+}
+#rosterTop #moreReserves {
+  gap: 0.25em;
+}
+#rosterTop #moreReserves svg,
+#moreCrew svg {
+  width: 1em;
+}
+#moreCrew {
+  color: var(--g);
+  gap: 0.1em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#crew button {
+  flex-shrink: 1;
+}
+#crew {
+  justify-content: center;
+}
+#locker:has(#moreCrew:not([hidden])) #crew button {
+  width: min(9.7vw, 9.5em);
+}
+@media (max-width: 1160px) {
+  #missions button {
+    font-size: 1em;
+    padding: 0.52em 0.48em;
+    gap: 0.3em;
+  }
+  #opsTabs button {
+    min-width: 0;
+  }
+  #rosterTop button {
+    padding: 0.5em 0.55em;
+  }
+  #brief #candidates button {
+    height: 3.96em;
+    gap: 0.42em;
+  }
+  #candidates span {
+    font-size: 1.02em;
+  }
+}
+@media (max-width: 1000px) {
+  #missions button > svg {
+    display: none;
+  }
+  #missions button {
+    padding: 0.5em 0.55em;
+  }
+  #opsTabs button {
+    padding: 0.5em 0.65em;
+  }
+  #brief .trialHeading h2 {
+    font-size: 1.72em;
+  }
+  #ops[data-page="recruits"] #briefBody {
+    gap: 0.5em;
+  }
+}
+@media (max-width: 860px) {
+  #opsTabs button > svg {
+    display: none;
+  }
+  #opsTabs button {
+    padding: 0.5em 0.2em;
+    font-size: 0.94em;
+  }
+  #missions button {
+    padding: 0.55em 0.25em;
+  }
+  #rosterTop h2 {
+    font-size: 1.5em;
+  }
+  #rosterTop button svg {
+    display: none;
+  }
+  #rosterTop button {
+    padding: 0.45em 0.55em;
+  }
+}
+@media (max-width: 740px) {
+  #missions button {
+    font-size: clamp(10px, 2.84vw, 13px);
+  }
+  #opsTabs button {
+    padding: 0.5em 0.08em;
+    font-size: clamp(10px, 2.75vw, 13px);
+    letter-spacing: 0;
+  }
+  #opsTabs {
+    gap: 3px;
+  }
+  #opsBack {
+    min-width: 40px;
+  }
+  #opsMode {
+    padding: 0.5em 0.37em;
+  }
+  #locker:has(#moreCrew:not([hidden])) #crew button {
+    width: 100%;
+  }
+  #locker:has(#moreCrew:not([hidden])) .lockerTop {
+    gap: 3px;
+  }
+  #moreCrew {
+    padding: 0;
+    width: 32px;
+    min-width: 32px;
+  }
+  #moreCrew svg {
+    display: none;
+  }
+  #rosterTop button {
+    min-height: 38px;
+  }
+}
+@media (orientation: portrait) {
+  #ops[data-page="recruits"] #briefBody {
+    gap: 0.42em;
+  }
+  #brief #candidates button {
+    height: 3.68em;
+  }
+  #brief #candidates img {
+    width: 40%;
+  }
+  #brief .trialHeading h2 {
+    font-size: 1.68em;
+  }
+  .trialHeading strong {
+    font-size: 1.25em;
+  }
+  #ops[data-page="recruits"] #brief p {
+    font-size: 0.97em;
+    line-height: 1.24;
+  }
+  #ops[data-page="recruits"] #brief .note {
+    padding: 0.35em 0.55em;
+  }
+  #ops[data-page="recruits"] #brief .over {
+    display: block;
+  }
+}
+@media (max-width: 380px) {
+  #opsMode {
+    font-size: 10px;
+  }
+  #opsTabs button {
+    font-size: 9.6px;
+  }
+  #opsBack {
+    min-width: 34px;
+    width: 34px;
+  }
+  #rosterTop .over {
+    letter-spacing: 0.05em;
+  }
+  #rosterTop button {
+    padding: 0.3em 0.4em;
+    font-size: 0.8em;
+  }
+  #ops[data-page="recruits"] #brief .story {
+    display: none;
+  }
+  #locker:has(#moreCrew:not([hidden])) #crew button {
+    font-size: 8px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #ops[data-page="recruits"] #briefBody {
+    gap: 0.4em;
+  }
+  #ops[data-page="recruits"] #brief p {
+    line-height: 1.14;
+  }
+  #ops[data-page="recruits"] #brief .note {
+    padding: 0.24em 0.48em;
+  }
+  #brief #candidates button {
+    height: 3.4em;
+    gap: 0.26em;
+    min-height: 37px;
+  }
+  #brief .trialHeading h2 {
+    font-size: 1.48em;
+  }
+  #rosterTop button {
+    min-height: 36px;
+  }
+  .trialHeading strong {
+    font-size: 1.15em;
+  }
+  #brief #candidates img {
+    width: 40%;
+  }
+  #ops[data-page="recruits"] #briefFoot {
+    border: 0;
+    padding: 0;
+    margin-top: 0.35em;
+  }
+}
+@media (orientation: landscape) and (max-height: 421px) {
+  #ops[data-page="recruits"] #brief .story {
+    display: none;
+  }
+  #ops[data-page="recruits"] #briefBody {
+    gap: 3px;
+  }
+  #siteRecruit {
+    height: 3.2em;
+    min-height: 36px;
+  }
+  #ops[data-page="recruits"] #brief .over {
+    display: block;
+  }
+  #brief #candidates button {
+    height: 3.04em;
+  }
+  #ops[data-page="recruits"] #brief .note {
+    font-size: 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 375px) {
+  #rosterTop:has(#moreReserves) {
+    left: calc(var(--space) + 4px);
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  #rosterTop:has(#moreReserves) button {
+    font-size: 10.5px;
+    padding: 0 0.4em;
+  }
+  #rosterTop #moreReserves svg {
+    display: none;
+  }
+}
+
+#panel:not(.debrief) article nav {
+  margin-top: 0.8em;
+}
+#panel:not(.debrief) article nav button {
+  padding: 0.5em 0.35em;
+  min-height: 44px;
+}
+#panel:not(.debrief) article nav #resume {
+  order: 4;
+  flex-grow: 1.4;
+}
+#moreCrew {
+  min-width: 40px;
+}
+@media (max-height: 540px) and (min-width: 525px) {
+  .debrief article:has(#offer:not([hidden])) {
+    grid-template-rows: auto auto auto 1fr auto auto;
+  }
+  .debrief #offer {
+    grid-column: 1;
+    grid-row: 5;
+    font-size: 0.91em;
+    margin: 0;
+  }
+  .debrief article:has(#offer:not([hidden])) #rewards {
+    grid-row: 1/6;
+  }
+  .debrief article:has(#offer:not([hidden])) nav {
+    grid-row: 6;
+  }
+  .debrief article:has(#offer:not([hidden])) #result {
+    font-size: 0.89em;
+    margin: 0.38em 0;
+  }
+  .debrief article:has(#offer:not([hidden])) h1 {
+    font-size: 1.85em;
+  }
+}
+@media (max-width: 455px) and (orientation: portrait) {
+  #locker:has(#moreCrew:not([hidden])) #crew {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  #locker:has(#moreCrew:not([hidden])) #crew button {
+    font-size: 11px;
+    height: 38px;
+    min-height: 38px;
+  }
+  #locker:has(#moreCrew:not([hidden])) #crew button span {
+    font-size: 1em;
+  }
+  #locker:has(#moreCrew:not([hidden])) #crew button img {
+    display: block;
+    width: 36%;
+    height: 100%;
+  }
+}
+@media (max-width: 364px) and (orientation: portrait) {
+  #locker:has(#moreCrew:not([hidden])) #crew button img {
+    display: none;
+  }
+}

@@ -97,6 +97,97 @@ export const roster = [
     spread: 0.091,
     kick: 0.065,
   },
+
+  {
+    name: "Wren",
+    role: "Keeper",
+    ability: "Flock",
+    hp: 119,
+    cooldown: 12,
+    weapon: "Rook carbine",
+    damage: 10,
+    interval: 0.19,
+    mag: 20,
+    load: 1.68,
+    burst: 4,
+    spread: 0.059,
+    kick: 0.074,
+  },
+  {
+    name: "Silas",
+    role: "Wizard",
+    ability: "Tempest",
+    hp: 102,
+    cooldown: 12,
+    weapon: "Storm staff",
+    damage: 27,
+    interval: 0.59,
+    mag: 8,
+    load: 1.74,
+    burst: 2,
+    spread: 0.052,
+    kick: 0.12,
+  },
+  {
+    name: "Nell",
+    role: "Archer",
+    ability: "Arrow rain",
+    hp: 118,
+    cooldown: 13,
+    weapon: "Longbow",
+    damage: 45,
+    interval: 1.02,
+    mag: 6,
+    load: 1.86,
+    burst: 1,
+    spread: 0.021,
+    kick: 0.1,
+  },
+  {
+    name: "Vince",
+    role: "Gangster",
+    ability: "Rampage",
+    hp: 128,
+    cooldown: 11,
+    weapon: "Tommy gun",
+    damage: 6,
+    interval: 0.099,
+    mag: 32,
+    load: 1.95,
+    burst: 7,
+    spread: 0.104,
+    kick: 0.072,
+  },
+  {
+    name: "Echo",
+    role: "Cyborg",
+    ability: "Hack",
+    hp: 125,
+    cooldown: 12,
+    weapon: "Plasma rifle",
+    damage: 13,
+    interval: 0.25,
+    mag: 16,
+    load: 1.72,
+    burst: 3,
+    spread: 0.06,
+    kick: 0.091,
+  },
+  {
+    name: "Atlas",
+    role: "Mech",
+    ability: "Quake",
+    hp: 194,
+    cooldown: 15,
+    weapon: "Arm cannon",
+    damage: 31,
+    interval: 0.76,
+    mag: 8,
+    load: 2.25,
+    burst: 2,
+    spread: 0.098,
+    kick: 0.15,
+  },
 ];
 // Equipment is resolved once per combatant. Never mutate the shared starter
 // definitions or a saved loadout when a mission or an upgrade begins.
@@ -163,6 +254,67 @@ const alternate = [
     spread: 0.044,
     kick: 0.052,
   },
+
+  {
+    weapon: "Twilight SMG",
+    damage: 5,
+    interval: 0.09,
+    mag: 26,
+    load: 1.47,
+    burst: 6,
+    spread: 0.098,
+    kick: 0.064,
+  },
+  {
+    weapon: "Ember staff",
+    damage: 14,
+    interval: 0.32,
+    mag: 14,
+    load: 1.52,
+    burst: 3,
+    spread: 0.078,
+    kick: 0.089,
+  },
+  {
+    weapon: "Shortbow",
+    damage: 23,
+    interval: 0.54,
+    mag: 9,
+    load: 1.68,
+    burst: 2,
+    spread: 0.048,
+    kick: 0.108,
+  },
+  {
+    weapon: "Trench SMG",
+    damage: 9,
+    interval: 0.16,
+    mag: 20,
+    load: 1.66,
+    burst: 5,
+    spread: 0.072,
+    kick: 0.078,
+  },
+  {
+    weapon: "Ion repeater",
+    damage: 8,
+    interval: 0.15,
+    mag: 24,
+    load: 1.85,
+    burst: 5,
+    spread: 0.092,
+    kick: 0.082,
+  },
+  {
+    weapon: "Gatling gun",
+    damage: 6,
+    interval: 0.115,
+    mag: 38,
+    load: 2.64,
+    burst: 8,
+    spread: 0.122,
+    kick: 0.068,
+  },
 ];
 export function buildKit(i, loadout = {}) {
   const level = Math.min(10, Math.max(1, Math.floor(loadout.level) || 1));
@@ -187,24 +339,29 @@ export function buildKit(i, loadout = {}) {
     path,
     weaponId: weapon,
   };
+  // Shared mod families. The quiver changes the base capacity before reloads.
+  if (i === 8 && gear === 2) k.mag += 3;
+  const braced = [0, 3, 4, 6, 10, 11].includes(i),
+    quick = [1, 5, 9].includes(i),
+    precision = [2, 7, 8].includes(i);
   if (mod === 1) {
-    if (i === 0 || i === 3 || i === 4) k.spread *= 0.65;
-    if (i === 1 || i === 5) {
+    if (braced) k.spread *= 0.65;
+    if (quick) {
       k.mag -= 4;
       k.load -= 0.4;
     }
-    if (i === 2) k.spread *= 0.55;
+    if (precision) k.spread *= 0.55;
   }
   if (mod === 2) {
-    if (i === 0 || i === 3 || i === 4) {
-      k.mag += i === 3 ? 4 : 8;
+    if (braced) {
+      k.mag += i === 3 || i === 11 ? 4 : 8;
       k.load += 0.35;
     }
-    if (i === 1 || i === 5) {
+    if (quick) {
       k.mag += 8;
       k.load += 0.4;
     }
-    if (i === 2) {
+    if (precision) {
       k.interval *= 0.8;
       k.spread *= 1.25;
     }
@@ -261,6 +418,34 @@ const encounters = [
     [335, "Spotter", "Warden", "Bulwark", "Medic"],
   ],
 ];
+// Each recruit's trial tests their speciality. The key is a roster ID,
+// independent of campaign ordering and of the terrain used for the fight.
+const trials = {
+  6: [
+    [165, "Rifle", "Raider", "Spotter", "Rifle"],
+    [222, "Rifle", "Gunner", "Gunner", "Rifle"],
+  ],
+  7: [
+    [172, "Raider", "Bulwark", "Bulwark", "Raider"],
+    [211, "Bulwark", "Warden", "Rifle", "Bulwark"],
+  ],
+  8: [
+    [183, "Medic", "Gunner", "Raider", "Medic"],
+    [244, "Spotter", "Medic", "Captain", "Medic"],
+  ],
+  9: [
+    [198, "Spotter", "Raider", "Gunner", "Spotter"],
+    [249, "Gunner", "Captain", "Rifle", "Gunner"],
+  ],
+  10: [
+    [205, "Captain", "Rifle", "Gunner", "Rifle"],
+    [247, "Spotter", "Warden", "Gunner", "Medic"],
+  ],
+  11: [
+    [214, "Gunner", "Bulwark", "Captain", "Rifle"],
+    [260, "Gunner", "Warden", "Captain", "Gunner"],
+  ],
+};
 // Base damage increases by six each wave for single shots. Burst damage
 // is per round and scales more gently, as every round can hit independently.
 const troops = {
@@ -283,7 +468,7 @@ const troops = {
 const barrage = { wind: 0.94, damage: 4, cover: 13, delay: 0.7, rounds: 5 };
 export const shieldRaised = (f) => f.role === "Bulwark" && f.hp > 0 && !f.mark;
 export const coordinating = (f) =>
-  f.role === "Spotter" && f.hp > 0 && !f.pinned;
+  f.role === "Spotter" && f.hp > 0 && !f.pinned && !f.hacked;
 
 function attackStats(spec, wave, hard) {
   return {
@@ -297,8 +482,8 @@ function attackStats(spec, wave, hard) {
 }
 // The briefing and deployment share the same wave and difficulty scaling.
 // Wind-up times here exclude live changes from Spotters, rage and Disruptor.
-export function enemyIntel(mission, wave, hard = false) {
-  const [health, ...roles] = encounters[mission][wave - 1];
+export function enemyIntel(mission, wave, hard = false, recruit = null) {
+  const [health, ...roles] = (trials[recruit] ?? encounters[mission])[wave - 1];
   return roles.map((role) => ({
     role,
     hp: Math.round(health * troops[role].hp * (hard ? 1.25 : 1)),
@@ -372,6 +557,8 @@ function unit(i, x, z, max) {
     lean: 0,
     pitch: 0,
     volley: 0,
+    hacked: 0,
+    rampage: 0,
   };
 }
 export const behind = (a) =>
@@ -424,11 +611,40 @@ export function hitZone(f, x, y) {
     return "body";
   return null;
 }
+// Times are relative to casting. Effects share this schedule with the renderer.
+// Vince is a personal buff. It has no delayed damage to drain at wave end.
+const signatures = {
+  6: { type: "flock", times: [0.6, 1.2, 1.8] },
+  7: { type: "tempest", times: [0.35, 0.45, 0.55, 0.65] },
+  8: { type: "rain", times: [0.75, 1.1, 1.45] },
+  10: { type: "hack", times: [0.35, 1.35, 2.35] },
+  11: { type: "quake", times: [0.8] },
+};
+// Lock a chain to the selected foe, then hop to the closest unvisited foe.
+function chainFrom(first, foes) {
+  const rest = living(foes).filter((f) => f !== first);
+  const route = [first];
+  while (rest.length) {
+    const prev = route.at(-1);
+    rest.sort((a, b) => Math.abs(a.x - prev.x) - Math.abs(b.x - prev.x));
+    route.push(rest.shift());
+  }
+  return route;
+}
 export class Battle {
-  constructor(send = () => {}, mission = 0, loadouts = [], hard = false) {
+  constructor(
+    send = () => {},
+    mission = 0,
+    loadouts = [],
+    hard = false,
+    recruit = null,
+  ) {
     this.send = send;
     this.mission = mission;
     this.hard = hard;
+    this.recruit =
+      Number.isInteger(recruit) && trials[recruit] ? recruit : null;
+    this.waves = (trials[this.recruit] ?? encounters[mission]).length;
     // Lane assignments change the opening formation, never survivor identity.
     const lanes = kit.map((_, i) => loadouts[i]?.lane);
     const valid = validLanes(lanes);
@@ -488,7 +704,7 @@ export class Battle {
   }
   deploy() {
     this.elapsed = 0;
-    const intel = enemyIntel(this.mission, this.wave, this.hard);
+    const intel = enemyIntel(this.mission, this.wave, this.hard, this.recruit);
     this.foes.forEach((f, j) => {
       const { role, hp } = intel[j];
       Object.assign(f, unit(f.i, f.home, f.start, hp), {
@@ -563,7 +779,8 @@ export class Battle {
     if (h.kind === 2) h.volley = 0.4;
     if (h.kind >= 3) {
       const target = h.focus?.hp ? h.focus : this.preferred(h);
-      if (h.kind === 5) {
+      if (h.kind >= 6) this.cast(h, target);
+      else if (h.kind === 5) {
         h.leap = { target, x: target.x, z: target.z, phase: 0, duration: 1.2 };
         h.duck = h.aim = h.pitch = h.lean = h.speed = h.chain = 0;
       } else {
@@ -585,15 +802,134 @@ export class Battle {
     }
     this.send("ability", h);
   }
+  cast(source, target) {
+    const k = source.kit,
+      targets = chainFrom(target, this.foes);
+    const origin = { source, target, targets, x: source.x, z: source.z };
+    if (source.kind === 9) {
+      source.ammo = k.mag;
+      source.reload =
+        source.cd =
+        source.fired =
+        source.bloom =
+        source.climb =
+          0;
+      source.rampage = k.gear === 2 ? 4 : 3;
+      this.send("rampage", {
+        ...origin,
+        type: "rampage",
+        duration: source.rampage,
+      });
+      return;
+    }
+    const { type, times } = signatures[source.kind];
+    const schedule = times.slice(
+      0,
+      type === "tempest" ? targets.length : times.length,
+    );
+    const effect = {
+      ...origin,
+      type,
+      times: schedule,
+      duration: schedule.at(-1),
+      phase: 0,
+      next: 0,
+    };
+    if (type === "hack") {
+      // Erase the warning immediately. Rounds already fired keep their original aim.
+      target.mark = target.aid = null;
+      target.hacked = effect.duration;
+      target.pinned = target.duck = target.stress = 0;
+      target.resolve = Math.max(target.resolve, effect.duration);
+      target.cd = effect.duration + 0.7;
+      target.focus = targets[1] ?? target;
+    }
+    this.abilities.push(effect);
+    this.send(type, effect);
+  }
+  pin(foe) {
+    if (!foe.hp || foe.hacked || foe.pinned) return;
+    foe.pinned = 1.13;
+    foe.resolve = 4.5;
+    foe.stress = 0;
+    foe.mark = foe.aid = null;
+    foe.cd = 1.58;
+    this.send("pin", foe);
+  }
+  pulse(effect, index) {
+    const { type, source, target, targets } = effect;
+    const { gear, perk } = source.kit;
+    if (type === "hack") {
+      if (!target.hp) return;
+      // Aim for a new victim on each shot, falling back to an overload if
+      // no allies remain. These are real projectiles, with the same flight
+      // time as hostile fire and separate credit from the player's accuracy.
+      const others = targets.slice(1).filter((f) => f.hp);
+      const victim = others.length ? others[index % others.length] : target;
+      const damage = 32 + (gear === 2 ? 10 : 0);
+      target.focus = victim;
+      this.shoot(
+        target,
+        {
+          ...checkpoint(victim),
+          target: victim,
+          hacker: source,
+          pierce: perk === 2,
+        },
+        Math.round(damage * source.power),
+      );
+      if (perk === 1) this.specialHit(source, target, 15);
+      return;
+    }
+    if (type === "tempest") {
+      const foe = targets[index];
+      if (!foe.hp) return;
+      const damage =
+        [65, 45, 35, 25][index] +
+        (gear === 2 && !index ? 20 : 0) +
+        (perk === 1 ? 10 : 0);
+      this.specialHit(source, foe, damage, true);
+      if (perk === 2) this.restore(source, 8, source);
+      source.specialty = true;
+      return;
+    }
+    if (type === "quake" && gear === 2)
+      for (const wall of this.walls)
+        if (wall.hp) wall.hp = Math.min(wall.max, wall.hp + 25);
+    for (const foe of targets) {
+      if (!foe.hp) continue;
+      const main = foe === target;
+      if (type === "flock") {
+        this.specialHit(
+          source,
+          foe,
+          10 + (gear === 2 && main ? 10 : 0) + (perk === 1 ? 5 : 0),
+        );
+        if (!index || (index === 2 && perk === 2)) this.pin(foe);
+      } else if (type === "rain") {
+        this.specialHit(
+          source,
+          foe,
+          14 + (main ? 6 : 0) + (perk === 1 ? 5 : 0),
+          perk === 2,
+        );
+      } else if (type === "quake") {
+        this.specialHit(source, foe, (main ? 70 : 45) + (perk === 1 ? 15 : 0));
+        this.pin(foe);
+        if (perk === 2) this.restore(source, 10, source);
+      }
+      source.specialty = true;
+    }
+  }
   // Specials use the existing damage resolver. They don't spend ammunition
   // or inflate weapon accuracy, kills or headshot counts on a handoff.
-  specialHit(source, target, damage, slash = false) {
+  specialHit(source, target, damage, pierce = false) {
     this.impact({
       ...checkpoint(target),
       source,
       target,
       damage: Math.round(damage * source.power),
-      slash,
+      pierce,
     });
   }
   delayAttack(f) {
@@ -703,14 +1039,16 @@ export class Battle {
     const defence =
       h.i < 3 && this.shield > 0
         ? 0.2
-        : s.slash
+        : s.pierce || s.slash
           ? 1
           : shieldRaised(h) && !s.head
             ? 0.4
             : h.role === "Warden" && !s.head
               ? 0.6
               : 1;
-    let damage = s.damage;
+    let damage = h.rampage && h.kit.perk === 2 ? s.damage * 0.5 : s.damage;
+    if (s.hacker) s.hacker.specialty = true;
+    if (s.rampage) s.source.specialty = true;
     if (h.i < 3 && this.shield > 0) {
       if (this.shieldOwner) this.shieldOwner.specialty = true;
       if (this.shieldTrigger) {
@@ -767,17 +1105,13 @@ export class Battle {
       const threshold =
         h.role === "Warden" ? 98 : h.role === "Captain" ? 88 : 50;
       if (h.stress >= threshold) {
-        h.pinned = 1.13;
-        h.resolve = 4.5;
-        h.stress = 0;
-        h.mark = h.aid = null;
-        h.cd = 1.58;
         if (s.source?.kind === 1 && s.source.kit.perk === 1) h.tag = 2;
-        this.send("pin", h);
+        this.pin(h);
       }
     }
     if (h.hp) return;
     h.mark = h.aid = null;
+    h.hacked = h.rampage = 0;
     if (h.i >= 3) this.kills++;
     else if (h === this.player) this.select(living(this.heroes)[0] || null);
     this.send("fall", h);
@@ -993,6 +1327,12 @@ export class Battle {
         // special on the same half-empty target at once.
         if (h.focus?.hp) {
           if (
+            h.kind >= 6 &&
+            this.elapsed > 2.32 + h.i * 0.64 &&
+            (h.focus.hp >= 40 || living(this.foes).length > 1)
+          )
+            this.use(h);
+          if (
             h.kind === 3 &&
             (living(this.foes).length > 1 || h.focus.hp >= 65)
           )
@@ -1028,10 +1368,12 @@ export class Battle {
     const holding = (duck || h.reload) && behind(h) && !burst;
     h.duck = clamp(h.duck + (holding ? 5 : -6) * dt, 0, 1);
     if (holding) h.chain = 0;
+    const rampage = h.rampage > 0;
     const attack =
       !holding &&
       (burst ||
-        (!h.reload && (h.chain || (manual ? input.fire : !h.focus?.pinned)))) &&
+        (!h.reload &&
+          (h.chain || rampage || (manual ? input.fire : !h.focus?.pinned)))) &&
       h.focus?.hp;
     if (manual && input.point && h.focus)
       h.pitch = Math.atan2(
@@ -1053,7 +1395,7 @@ export class Battle {
     } else if (!h.cd) {
       h.ammo--;
       h.fired++;
-      h.cd = k.interval;
+      h.cd = rampage ? k.interval * 0.5 : k.interval;
       let aim = manual && input.point;
       if (k.burstPause) {
         // Each trigger commits three shots. Keep a released click on its
@@ -1064,7 +1406,7 @@ export class Battle {
         }
         if (manual) aim = aim || h.chainAim;
         if (!--h.chain) h.cd = manual ? k.burstPause : k.burstPause + 0.16;
-      } else if (!manual && h.fired % k.burst === 0)
+      } else if (!manual && !rampage && h.fired % k.burst === 0)
         h.cd += h.kind === 2 ? 0.46 : 0.54;
       const point = sight(h, aim || checkpoint(h.focus), manual && input.zoom);
       const rng = () =>
@@ -1086,7 +1428,11 @@ export class Battle {
       const head = zone === "head",
         flank = Math.abs(h.x) > 4.65 && h.z < 3.12;
       const multiplier =
-        h.power * (head ? 2 : 1) * (flank ? 1.25 : 1) * (manual ? 1.1 : 1);
+        h.power *
+        (rampage ? (k.perk === 1 ? 2 : 1.5) : 1) *
+        (head ? 2 : 1) *
+        (flank ? 1.25 : 1) *
+        (manual ? 1.1 : 1);
       // Carry fractional Assault bonuses between hits so even low-damage
       // weapons benefit from the first 5% instead of rounding it to zero.
       let damage = Math.round(k.baseDamage * multiplier);
@@ -1105,6 +1451,7 @@ export class Battle {
           target: victim || h.focus,
           head,
           flank,
+          rampage,
           manual,
           miss: !victim,
         },
@@ -1117,6 +1464,11 @@ export class Battle {
   raider(f, dt) {
     f.stress = Math.max(0, f.stress - dt * 4.5);
     f.duck = clamp(f.duck + (f.pinned ? 5 : -5) * dt, 0, 1);
+    if (f.hacked) {
+      f.aim = 1;
+      f.speed = 0;
+      return;
+    }
     if (f.pinned) {
       f.aim = 0;
       f.speed = 0;
@@ -1222,6 +1574,8 @@ export class Battle {
         "resolve",
       ])
         a[field] = Math.max(0, a[field] - dt);
+      if (a.hacked) a.hacked = a.hacked <= dt + 1e-8 ? 0 : a.hacked - dt;
+      if (a.rampage) a.rampage = a.rampage <= dt + 1e-8 ? 0 : a.rampage - dt;
       if (a.tag) a.tag = a.tag <= dt + 1e-8 ? 0 : a.tag - dt;
       if (!a.hp) a.down += dt;
       else if (a.regen && (a.regenWait -= dt) <= 1e-8) {
@@ -1263,10 +1617,19 @@ export class Battle {
     for (let j = this.abilities.length - 1; j >= 0; j--) {
       const effect = this.abilities[j];
       effect.phase += dt / effect.duration;
+      if (effect.times) {
+        if (effect.type === "hack" && !effect.target.hp) {
+          this.abilities.splice(j, 1);
+          continue;
+        }
+        const age = effect.phase * effect.duration;
+        if (age + 1e-8 >= effect.times[effect.next])
+          this.pulse(effect, effect.next++);
+      }
       if (effect.phase >= 1 - 1e-8) {
         effect.phase = 1;
         this.abilities.splice(j, 1);
-        this.detonate(effect);
+        if (!effect.times) this.detonate(effect);
       }
     }
     if (!living(this.heroes).length) this.mode = "lost";
@@ -1276,10 +1639,10 @@ export class Battle {
       !this.abilities.length &&
       !this.heroes.some((h) => h.leap)
     ) {
-      this.mode = this.wave === 3 ? "won" : "break";
+      this.mode = this.wave === this.waves ? "won" : "break";
       this.rest = 2.65;
       this.heroes.forEach((a) => {
-        a.aim = a.speed = a.duck = a.volley = a.chain = 0;
+        a.aim = a.speed = a.duck = a.volley = a.chain = a.rampage = 0;
       });
     } else {
       for (const f of living(this.foes)) this.raider(f, dt);

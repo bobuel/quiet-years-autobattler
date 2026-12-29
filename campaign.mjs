@@ -136,6 +136,7 @@ export function records() {
   );
 }
 export function save(stars, game) {
+  if (game.recruit != null) return;
   const best = records();
   for (let i = 0; i < stars.length; i++)
     stars[i] = Math.max(

@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
-    <title>The Quiet Years · Mercenaries v1.2</title>
+    <title>The Quiet Years · Recruitment v1.3</title>
     <style>
       @font-face{font-family:B;src:url(data:font/woff2;base64,FONTFILE);font-weight:700}
       HUDCSS
@@ -37,12 +37,15 @@
         </div>
         <div id="missions" role="group" aria-label="Campaign">
           <button id="regionsBtn" title="Region map (M)"></button>
+          <button id="recruitsBtn" title="Recruitment missions (U)"></button>
           <button id="rosterBtn" title="Choose mercenaries (T)"></button>
           <button id="ordersBtn" title="Manage squad (G)"></button>
           <button id="intelBtn" title="Enemy intel (I)"></button>
         </div>
         <div id="wave" hidden>
-          <div>Wave <em id="count">01</em> / 03</div>
+          <div>
+            Wave <em id="count">01</em> / <span id="wavesTotal">03</span>
+          </div>
           <div id="bars"><i></i><i></i><i></i></div>
         </div>
         <nav>
@@ -115,6 +118,13 @@
         <div id="guide">
           <button id="recon">Enemy intel</button>
           <p>
+            <strong>Recruits / U</strong> lists six mercenaries. Win the
+            campaign mission at their location on either difficulty to open
+            their trial. Win both waves to recruit them. The guest takes the
+            centre lane for the trial. Use <strong>Roster</strong> afterwards to
+            deploy them.
+          </p>
+          <p>
             Before battle, open <strong>Regions / M</strong> to choose a
             mission. Open <strong>Roster / T</strong> to swap mercenaries or
             field all three specialists. <strong>Squad / G</strong> saves three
@@ -129,9 +139,9 @@
             shield drops.
           </p>
           <p>
-            Survive three waves. Tap a portrait or press <strong>1–3</strong>.
-            The other two keep fighting. Choose <strong>Auto / 0</strong> to
-            hand back control.
+            Survive three campaign waves or two trial waves. Tap a portrait or
+            press <strong>1–3</strong>. The other two keep fighting. Choose
+            <strong>Auto / 0</strong> to hand back control.
           </p>
           <p>
             <strong>Fire / Space</strong> tracks a selected enemy. Tap an enemy
@@ -178,6 +188,7 @@
         </div>
         <div id="medals" hidden></div>
         <p id="result"></p>
+        <button id="offer" hidden></button>
         <div id="rewards" hidden>
           <div id="xpRows"></div>
           <div id="salvage"></div>
@@ -213,6 +224,12 @@
           ><span>Back</span>
         </button>
         <div id="crew" role="group" aria-label="Survivor"></div>
+        <button
+          id="moreCrew"
+          title="Next armoury page"
+          aria-label="Next armoury page"
+          hidden
+        ></button>
         <button
           id="standard"
           title="Return to standard equipment"

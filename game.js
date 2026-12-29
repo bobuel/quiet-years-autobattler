@@ -5,6 +5,8 @@ import { buildFrontier } from "./frontier.js";
 import { createArmoury, finishes } from "./armoury.js";
 import {
   restore,
+  available,
+  trialLoadouts,
   loadouts,
   award,
   nextReward,
@@ -26,6 +28,8 @@ import {
   save,
   score,
 } from "./campaign.mjs";
+import { atSite, forKind, canPlay, contracts } from "./contracts.mjs";
+import { createRecruitFX } from "./recruitfx.js";
 import { buildDistrict } from "./districts.js";
 import { squadFrame } from "./framing.mjs";
 import * as T from "three";
@@ -93,7 +97,8 @@ function locationScene(index) {
 locationScene(0);
 const updateCover = buildCover(S, barriers),
   fx = createGunFX(S),
-  mercFX = createMercFX(S);
+  mercFX = createMercFX(S),
+  recruitFX = createRecruitFX(S);
 let game = new Battle(event, 0, loadouts(profile)),
   anim = 0,
   paused = false,
@@ -145,6 +150,15 @@ for (const rig of [...party, ...rigs.slice(3)]) {
   if (rig.enemy) S.add(rig.g, rig.shadow);
 }
 const icons = {
+  recruits:
+    "M4 20v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2H4ZM14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm5-5v7m-3-3.5h6",
+  Flock: "M2 5l8 3 2 4 3-4 7-3-3 8-5 2-2 5-2-5-5-2ZM7 10l3 3m7-3-3 3",
+  Tempest: "M13 2L5 14h6l-1 8 9-13h-7ZM3 5l3 2m15 10-3-1",
+  "Arrow rain": "M9 2 2 13m0-5v5h5M16 4 7 18m0-5v5h5M22 8l-9 14m0-5v5h5",
+  Rampage: "M3 12l5-9v6l5-5v6l6-7-2 9h4l-9 10 1-7-6 5 2-7Z",
+  Hack: "M5 5h14v14H5ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M10 10l-2 2 2 2m4-4 2 2-2 2",
+  Quake: "M2 14h4l2-6 4 12 4-12 2 6h4M8 2l4 4 4-4M3 19h3m12 0h3",
+
   roster:
     "M3 4h18v16H3zM8 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-4 5c0-6 8-6 8 0m2-10h4m-4 4h4m-4 4h3",
   Grenade:
@@ -212,11 +226,16 @@ function portraits() {
   key.position.set(3, 4, -3);
   rim.position.set(-3, 2, 2);
   booth.add(new T.HemisphereLight(0xe4f2ff, 0x887466, 1.8), key, rim);
-  pc.position.set(-0.62, 1.67, -1.38);
-  pc.lookAt(0, 1.59, 0);
   return roster.map((k, i) => {
     const rig = party[i],
       el = document.createElement("button");
+    const tall = i === 7 || i === 11;
+    pc.position.set(
+      tall ? -0.7 : -0.62,
+      tall ? 1.72 : 1.67,
+      tall ? -1.68 : -1.38,
+    );
+    pc.lookAt(0, tall ? 1.68 : 1.59, 0);
     booth.add(rig.g);
     rig.p.set(0, 0, 0);
     pose(rig, 0, 0, 0, 0, 0);
@@ -237,10 +256,10 @@ function portraits() {
 }
 const portraitsByKind = portraits(),
   cards = [];
-function outfit() {
+function outfit(builds = loadouts(profile)) {
   for (const rig of party) S.remove(rig.g, rig.shadow);
   cards.length = 0;
-  loadouts(profile).forEach((v, i) => {
+  builds.forEach((v, i) => {
     const rig = (rigs[i] = party[v.kind]),
       card = portraitsByKind[v.kind];
     S.add(rig.g, rig.shadow);
@@ -277,9 +296,10 @@ function inspectKit(
   item,
 ) {
   if (!["won", "lost", "ready"].includes(game.mode)) return;
+  if (!available(profile, i)) i = profile.team[0];
   const end = game.mode !== "ready";
   returnMission =
-    game.mode === "won"
+    game.mode === "won" && game.recruit == null
       ? (nextSite(game.mission) ?? game.mission)
       : game.mission;
   returnPlayer = end ? undefined : game.player?.i;
@@ -314,7 +334,7 @@ const ops = createOps({
   starsHTML,
   profile,
   stars,
-  finish({ what, site, hard: difficulty, selected, live, tab }) {
+  finish({ what, site, hard: difficulty, selected, live, tab, candidate }) {
     document.querySelector("main").hidden = false;
     $("marks").hidden = $("shade").hidden = false;
     if (live) {
@@ -322,7 +342,9 @@ const ops = createOps({
       return;
     }
     hard = difficulty;
-    reset(site, game.player?.i);
+    if (what === "trial") return launchTrial(candidate);
+    reset(site, what === "campaign" ? undefined : game.player?.i);
+    if (what === "campaign") return start();
     if (what === "gear") {
       editingSquad = tab;
       inspectKit(selected);
@@ -344,6 +366,7 @@ function openOps(
 }
 for (const [id, name] of Object.entries({
   regions: "Regions",
+  recruits: "Recruits",
   roster: "Roster",
   orders: "Squad",
   intel: "Intel",
@@ -371,7 +394,19 @@ function campaignHeader() {
     : hard
       ? "The Quiet Years · Hard"
       : "The Quiet Years";
-  $("location").textContent = missions[game.mission].name;
+  const trial = forKind(game.recruit);
+  $("location").textContent = trial?.title ?? missions[game.mission].name;
+  $("wavesTotal").textContent = "0" + game.waves;
+  $("bars").lastElementChild.hidden = !!trial;
+  if (trial)
+    $("kicker").textContent =
+      (hard ? "Hard · " : "") + "Recruit " + roster[game.recruit].name;
+  $("recruitsBtn").classList.toggle(
+    "offered",
+    contracts.some(
+      (c) => canPlay(c, profile, stars) && !available(profile, c.kind),
+    ),
+  );
   if (!ready) return;
   const zone = regions[regionOf(game.mission)];
   $("regionsBtn").title =
@@ -400,7 +435,10 @@ function showSupplies() {
   $("drop").hidden = false;
   document.querySelector("main").inert = true;
   $("cleared").textContent =
-    missions[game.mission].name + "  /  Wave 0" + game.wave + " clear";
+    (forKind(game.recruit)?.title ?? missions[game.mission].name) +
+    "  /  Wave 0" +
+    game.wave +
+    " clear";
   supplyButtons.forEach((b, i) =>
     b.classList.toggle("suggested", i === pack.auto),
   );
@@ -551,6 +589,7 @@ $("sound").onclick = () => {
   muted = !muted;
   fx.sound(!muted);
   mercFX.sound(!muted);
+  recruitFX.sound(!muted);
   $("sound").innerHTML = svg(muted ? "mute" : "sound");
   $("sound").setAttribute("aria-pressed", String(!muted));
 };
@@ -582,16 +621,25 @@ function event(type, v, n) {
     position(a, 0);
     v.origin = rigs[a.i].muzzle.getWorldPosition(V());
   }
+  if (type === "tempest" || type === "hack") {
+    position(v.source, 0);
+    v.origin = rigs[v.source.i].muzzle.getWorldPosition(V());
+  }
+  recruitFX.event(type, v, n, game.time);
   if (type !== "warning" || v.mark.target === game.player) fx.event(type, v, n);
   if (type === "impact" && v.manual && v.source === game.player) {
     confirmation = 0.17;
     if (v.head) headTime = 0.64;
   }
   if (type === "ability") {
-    // Leave the middle of the sky clear as the aircraft crosses.
+    // Keep flight paths and the first spell impacts clear of labels.
     say(
       v.kit.name + " · " + v.kit.ability,
-      v.kind === 4 && !reduced ? 0.48 : 1.45,
+      !reduced && [6, 7, 8, 10].includes(v.kind)
+        ? 0.29
+        : v.kind === 4 && !reduced
+          ? 0.48
+          : 1.45,
     );
   }
   if (type === "breakCover") say("Cover destroyed", 1.1);
@@ -602,7 +650,7 @@ function event(type, v, n) {
     delete hold.scene;
   }
   if (type === "fall" && v.i < 3) say(v.kit.name + " down");
-  if (type === "wave") say("Wave 0" + v + "   /   03");
+  if (type === "wave") say("Wave 0" + v + "   /   0" + game.waves);
   if (["impact", "block", "dodge", "heal"].includes(type)) {
     const p = type === "heal" ? v : v.target;
     const point =
@@ -669,6 +717,7 @@ function ui() {
       h.hp,
       danger(game, h),
       Math.ceil(h.skill),
+      Math.ceil(h.rampage || 0),
       h.reload > 0,
       !!h.roll,
     ]),
@@ -695,25 +744,27 @@ function ui() {
               : "Pick a survivor or start on Auto")
       : !p
         ? "Tap a portrait to take control"
-        : p.leap
-          ? p.leap.phase < 0.5
-            ? "Leaping · Dodging shots"
-            : "Returning to cover"
-          : p.roll
-            ? "Changing cover"
-            : p.reload
-              ? "Reloading · Switch or take cover"
-              : p.duck >= 0.78 && behind(p)
-                ? "In cover · Release to fire"
-                : danger(game, p)
-                  ? behind(p)
-                    ? "Incoming · Hold Duck or dodge"
-                    : "Incoming · Move sideways"
-                  : Math.abs(p.x) > 4.65 && p.z < 3.12
-                    ? "Flanking · +25% damage"
-                    : zoom
-                      ? "Drag to aim · Fire for a burst"
-                      : "Hold Fire · Drag to aim";
+        : p.rampage > 0
+          ? "Rampage · " + Math.ceil(p.rampage) + "s"
+          : p.leap
+            ? p.leap.phase < 0.5
+              ? "Leaping · Dodging shots"
+              : "Returning to cover"
+            : p.roll
+              ? "Changing cover"
+              : p.reload
+                ? "Reloading · Switch or take cover"
+                : p.duck >= 0.78 && behind(p)
+                  ? "In cover · Release to fire"
+                  : danger(game, p)
+                    ? behind(p)
+                      ? "Incoming · Hold Duck or dodge"
+                      : "Incoming · Move sideways"
+                    : Math.abs(p.x) > 4.65 && p.z < 3.12
+                      ? "Flanking · +25% damage"
+                      : zoom
+                        ? "Drag to aim · Fire for a burst"
+                        : "Hold Fire · Drag to aim";
   $("count").textContent = "0" + wave;
   Array.from($("bars").children).forEach((bar, i) =>
     bar.classList.toggle("on", i < wave),
@@ -838,6 +889,10 @@ function results() {
             ][m.level]
           : "weapon",
       );
+    if (!available(profile, m.kind)) {
+      b.disabled = true;
+      b.querySelector("small").textContent = "Win the trial to recruit";
+    }
     $("xpRows").append(b);
   });
   $("salvage").textContent = [
@@ -857,6 +912,7 @@ function results() {
       loot ? "finish" : "weapon",
       loot?.index,
     );
+  return report;
 }
 function panel(end = false) {
   paused = true;
@@ -864,13 +920,18 @@ function panel(end = false) {
   const won = game.mode === "won";
   $("panel").hidden = false;
   $("panel").classList.toggle("debrief", end);
+  // Put the pause actions above the scrollable field guide, even in landscape.
+  const actions = document.querySelector("#panel nav");
+  actions.parentElement.insertBefore(actions, end ? null : $("guide"));
   $("rewards").hidden = $("equipReward").hidden = !end;
   $("drop").inert = true;
   $("guide").hidden = end;
   $("recon").hidden = end || game.mode !== "play";
   $("resume").hidden = end;
   document.querySelector("main").inert = true;
-  const m = missions[game.mission];
+  const m = missions[game.mission],
+    trial = forKind(game.recruit),
+    offer = atSite(game.mission);
   $("chapter").textContent =
     (game.hard ? "Hard  /  " : "The Quiet Years  /  ") + m.name;
   $("title").textContent = end
@@ -890,13 +951,31 @@ function panel(end = false) {
   ][game.mission];
   $("result").hidden = $("medals").hidden = !end;
   $("options").hidden = $("view").hidden = end;
-  const next = won && nextSite(game.mission) != null;
+  const next = won && !trial && nextSite(game.mission) != null;
+  $("offer").hidden = true;
   $("nextMission").hidden = !next;
   if (end) {
     const st = game.stats,
       alive = living(game.heroes).length;
-    if (won && !game.hard) save(stars, game);
-    results();
+    if (won && !game.hard && !trial) save(stars, game);
+    const report = results();
+    if (won && !trial && !available(profile, offer.kind)) {
+      const button = $("offer");
+      button.hidden = false;
+      button.innerHTML =
+        '<img alt="" src="' +
+        portraitsByKind[offer.kind].querySelector("img").src +
+        '"><span><small>Recruitment mission opened</small>' +
+        roster[offer.kind].name +
+        " · " +
+        offer.title +
+        "</span>" +
+        svg("go");
+      button.onclick = () => {
+        reset(game.mission);
+        openOps("recruits", offer.kind);
+      };
+    }
     if (won) {
       const region = regions[regionOf(game.mission)];
       const status = regionStatus(region, hard ? profile.hardStars : stars);
@@ -936,13 +1015,50 @@ function panel(end = false) {
           ? "Perfect run. All three stars earned."
           : "Three stars · Win with all three alive and land 3 headshots."
         : m.tip);
+    if (trial) {
+      const name = roster[trial.kind].name;
+      $("title").textContent = won
+        ? report.recruited
+          ? name + " recruited"
+          : "Trial clear"
+        : "Trial failed";
+      $("medals").hidden = true;
+      $("result").textContent =
+        (won
+          ? report.recruited
+            ? name + " is in reserve. Open the roster to deploy them."
+            : "Trial complete. Your saved squad is ready."
+          : "Try again to win both waves.") +
+        "\n" +
+        game.kills +
+        " raiders stopped · " +
+        Math.round(game.time) +
+        "s · " +
+        alive +
+        "/3 alive";
+      if (won) $("equipReward").onclick = () => inspectKit(trial.kind);
+    }
     if (next)
       $("nextMission").innerHTML =
         "Next · " + missions[nextSite(game.mission)].short + svg("go");
   }
-  $("restart").textContent = end ? (next ? "Replay" : "Play again") : "Restart";
-  $("restart").classList.toggle("primary", end && !next);
-  $("nextMission").classList.add("primary");
+  if (trial) {
+    $("chapter").textContent =
+      trial.title + "  /  " + m.short + (hard ? " · Hard" : "");
+    $("tactics").textContent = trial.move;
+    $("nextMission").hidden = false;
+    $("nextMission").innerHTML =
+      (end ? (won ? "View roster" : "Recruits") : "Leave trial") +
+      " " +
+      svg("go");
+  }
+  $("restart").textContent = end
+    ? next || (trial && won)
+      ? "Replay"
+      : "Play again"
+    : "Restart";
+  $("restart").classList.toggle("primary", end && !next && !(trial && won));
+  $("nextMission").classList.toggle("primary", !trial || won);
   $("panel").scrollTop = 0;
 }
 function resume() {
@@ -954,12 +1070,32 @@ function resume() {
   acc = 0;
 }
 $("pause").onclick = $("help").onclick = () => panel();
-$("restart").onclick = () => reset(game.mission);
-$("nextMission").onclick = () => reset(nextSite(game.mission));
-function reset(index, selected) {
+$("restart").onclick = () =>
+  game.recruit != null ? launchTrial(game.recruit) : reset(game.mission);
+$("nextMission").onclick = () => {
+  const kind = game.recruit;
+  if (kind == null) return reset(nextSite(game.mission));
+  const won = game.mode === "won";
+  reset(game.mission);
+  openOps(won ? "roster" : "recruits", kind);
+};
+function launchTrial(kind) {
+  const c = forKind(kind);
+  if (!canPlay(c, profile, stars)) return;
+  const builds = trialLoadouts(profile, kind);
+  reset(
+    c.site,
+    builds.findIndex((b) => b.kind === kind),
+    kind,
+    builds,
+  );
+  start();
+  say(roster[kind].name + " · " + roster[kind].ability + " ready", 1.8);
+}
+function reset(index, selected, recruit = null, builds = loadouts(profile)) {
   locationScene(index);
-  game = new Battle(event, index, loadouts(profile), hard);
-  outfit();
+  game = new Battle(event, index, builds, hard, recruit);
+  outfit(builds);
   if (selected != null) game.select(game.heroes[selected]);
   pack = null;
   $("drop").hidden = true;
@@ -967,6 +1103,7 @@ function reset(index, selected) {
   ui.previous = null;
   fx.reset();
   mercFX.reset();
+  recruitFX.reset();
   zoom = false;
   confirmation = headTime = 0;
   bursts = [];
@@ -1133,13 +1270,17 @@ window.onkeydown = (e) => {
     !e.metaKey &&
     !e.ctrlKey &&
     !e.altKey &&
-    ["m", "i", "g", "t"].includes(k)
+    ["m", "i", "g", "t", "u"].includes(k)
   ) {
     if (
       (!paused && game.mode === "ready") ||
       (k === "i" && game.mode === "play")
     )
-      openOps({ m: "regions", i: "intel", g: "orders", t: "roster" }[k]);
+      openOps(
+        { m: "regions", i: "intel", g: "orders", t: "roster", u: "recruits" }[
+          k
+        ],
+      );
     return;
   }
   if (
@@ -1390,6 +1531,7 @@ function markers() {
     else label(check === "dodge" ? "CLEAR" : "COVER", u, v, mint, size, true);
   }
   for (const s of game.shots) {
+    if ([7, 8, 10].includes(s.source.kind) || s.hacker) continue;
     if (zoom && p && s.source !== p) continue;
     const check = intercept(s);
     const pos = clamp(1 - s.left / 0.15, 0, 1),
@@ -1436,43 +1578,54 @@ function markers() {
       ctx.fillStyle = ink;
       ctx.fillRect(left + bar / 2 - 1, top - 1, 2, 6);
     }
-    if (aim || f.role !== "Raider" || marked || f.pinned || f.tag > 0) {
+    if (
+      f.hacked > 0 ||
+      aim ||
+      f.role !== "Raider" ||
+      marked ||
+      f.pinned ||
+      f.tag > 0
+    ) {
       label(
-        f.tag > 0
-          ? "MARKED"
-          : f.aid
-            ? "HEALING"
-            : f.pinned
-              ? "PINNED"
-              : (aim ? "!  " : "") +
-                (f.enraged
-                  ? w > 750
-                    ? "WARDEN · FURY"
-                    : "FURY"
-                  : f.role === "Bulwark"
-                    ? shieldRaised(f)
-                      ? "SHIELDED"
-                      : "EXPOSED"
-                    : coordinating(f)
-                      ? "SPOTTER"
-                      : f.role === "Rifle"
-                        ? "SNIPER"
-                        : f.role.toUpperCase()),
+        f.hacked > 0
+          ? "HACKED"
+          : f.tag > 0
+            ? "MARKED"
+            : f.aid
+              ? "HEALING"
+              : f.pinned
+                ? "PINNED"
+                : (aim ? "!  " : "") +
+                  (f.enraged
+                    ? w > 750
+                      ? "WARDEN · FURY"
+                      : "FURY"
+                    : f.role === "Bulwark"
+                      ? shieldRaised(f)
+                        ? "SHIELDED"
+                        : "EXPOSED"
+                      : coordinating(f)
+                        ? "SPOTTER"
+                        : f.role === "Rifle"
+                          ? "SNIPER"
+                          : f.role.toUpperCase()),
         x,
         top - size,
-        f.tag > 0
-          ? gold
-          : shieldRaised(f)
-            ? "#93dcff"
-            : coordinating(f)
-              ? "#ffcf4b"
-              : f.aid
-                ? mint
-                : aim || f.enraged
-                  ? "#ff9076"
-                  : marked
-                    ? gold
-                    : white,
+        f.hacked > 0
+          ? "#ff88e4"
+          : f.tag > 0
+            ? gold
+            : shieldRaised(f)
+              ? "#93dcff"
+              : coordinating(f)
+                ? "#ffcf4b"
+                : f.aid
+                  ? mint
+                  : aim || f.enraged
+                    ? "#ff9076"
+                    : marked
+                      ? gold
+                      : white,
         size,
         true,
       );
@@ -1625,6 +1778,7 @@ function draw(dt) {
   fx.update(0, cam, low, reduced);
   weather(anim, cam, low || reduced, dt);
   mercFX.update(game, cam, dt, low, reduced);
+  recruitFX.update(game, cam, dt, low, reduced);
   R.render(S, cam);
   markers();
   ui();

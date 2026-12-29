@@ -1,6 +1,7 @@
 import { buildKit, roster } from "./battle.mjs";
 import {
   progress,
+  available,
   ids,
   slots,
   nextReward,
@@ -148,6 +149,79 @@ items.perk.push(
     ["Quickdraw", "Reload automatically on landing."],
   ],
 );
+items.weapon.push(
+  [
+    ["Rook carbine", "Accurate bursts at medium range."],
+    ["Twilight SMG", "Faster, wider volleys from a larger magazine."],
+  ],
+  [
+    ["Storm staff", "Heavy bolts of lightning."],
+    ["Ember staff", "Faster casts with less damage per hit."],
+  ],
+  [
+    ["Longbow", "Heavy arrows with low spread."],
+    ["Shortbow", "Draw and loose faster for less damage."],
+  ],
+  [
+    ["Tommy gun", "Drum-fed automatic fire."],
+    ["Trench SMG", "Fast handling with a smaller magazine."],
+  ],
+  [
+    ["Plasma rifle", "Focused plasma bolts."],
+    ["Ion repeater", "Faster shots for sustained fire."],
+  ],
+  [
+    ["Arm cannon", "Heavy shells with a slow cycle."],
+    ["Gatling gun", "Faster fire with less damage per hit."],
+  ],
+);
+const longMod = (first, second) => [
+  ["Standard fit", "Original accuracy and speed."],
+  [first, "45% tighter spread."],
+  [second, "20% shorter shot interval. 25% wider spread."],
+];
+items.mod.push(
+  items.mod[0],
+  longMod("Focus lens", "Quick cast"),
+  longMod("Horn sight", "Light string"),
+  items.mod[1],
+  items.mod[0],
+  items.mod[3],
+);
+items.gear.push(
+  ["Caller’s whistle", "Flock deals +10 per pass to your target."],
+  ["Focus orb", "+20 lightning damage to the first target."],
+  ["Deep quiver", "Carry three more arrows."],
+  ["Ammo sling", "Rampage lasts one second longer."],
+  ["Relay pack", "+10 damage per hacked shot."],
+  ["Repair kit", "Quake restores 25 HP to intact cover."],
+);
+items.perk.push(
+  [
+    ["Black wings", "+5 damage per Flock hit."],
+    ["Shriek", "The last pass pins enemies again."],
+  ],
+  [
+    ["Charged", "+10 damage per lightning hit."],
+    ["Siphon", "Recover 8 HP per foe struck by Tempest."],
+  ],
+  [
+    ["Fire arrows", "+5 damage per Arrow rain hit."],
+    ["Bodkin", "Arrow rain pierces armour."],
+  ],
+  [
+    ["Vendetta", "Rampage doubles shot damage."],
+    ["Iron nerve", "Take half damage during Rampage."],
+  ],
+  [
+    ["Feedback", "Each forced shot shocks its shooter for 15."],
+    ["Override", "Hacked shots pierce armour."],
+  ],
+  [
+    ["Aftershock", "+15 damage per Quake hit."],
+    ["Piston", "Restore 10 HP per foe hit by Quake."],
+  ],
+);
 const glyph = (p) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>';
 const checkmark = glyph("M4 12l5 5L20 6"),
@@ -206,7 +280,16 @@ export function createArmoury(studio, profile, cards, back) {
     $("tabs").append(b);
     return b;
   });
+  const pageIds = () =>
+    ids
+      .map((_, i) => i)
+      .filter((i) => available(profile, i) && i < 6 === selected < 6);
+  $("moreCrew").onclick = () =>
+    choose(selected < 6 ? profile.hired.slice().sort((a, b) => a - b)[0] : 0);
   function choose(i) {
+    if (!available(profile, i)) return;
+    $("moreCrew").hidden = !profile.hired.length;
+    $("moreCrew").innerHTML = (i < 6 ? "1/2" : "2/2") + glyph("M8 4l8 8-8 8");
     selected = i;
     angle = -0.21;
     const m = profile.members[ids[i]];
@@ -219,6 +302,7 @@ export function createArmoury(studio, profile, cards, back) {
       ? "Lv " + (level + 1) + " · " + nextReward(level + 1)
       : "Mastery complete";
     portraits.forEach((card, j) => {
+      card.hidden = !available(profile, j) || i < 6 !== j < 6;
       card.setAttribute("aria-pressed", String(i === j));
       card.querySelector("small").textContent =
         "LV " + progress(profile.members[ids[j]]).level;
@@ -364,7 +448,7 @@ export function createArmoury(studio, profile, cards, back) {
     },
     key(k) {
       if (k === "escape" || k === "b") back();
-      else if (/^[1-6]$/.test(k)) choose(+k - 1);
+      else if (/^[1-6]$/.test(k)) choose(pageIds()[+k - 1]);
       else if (k === "arrowleft" || k === "arrowright")
         angle += k === "arrowleft" ? -0.39 : 0.39;
     },

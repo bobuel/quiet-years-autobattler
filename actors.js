@@ -1,4 +1,5 @@
 import * as T from "three";
+import * as recruits from "./recruitModels.js";
 
 // Small rigid clothing panels share a material and are baked together
 // by joint. Profiles follow the body's cross-section instead of cubes.
@@ -468,16 +469,41 @@ function specialistGun(i, alt, mod, body, accent, z, slab, pipe) {
 function face(i, parent) {
   const head = node(parent),
     med = i === 1,
-    masked = i === 3,
-    pilot = i === 5;
+    masked = i === 3 || i === 7 || i === 12,
+    pilot = i === 5 || i === 9 || i === 11;
   let skin = [
       0xe3a070, 0xffc095, 0x9d5941, 0x242930, 0x985134, 0xc46d47, 0xecad81,
+      0x192432, 0xecad81, 0xf3b28d, 0xc9805e, 0x975038, 0x152838,
     ][i],
     hair = [
-      0xacaaa0, 0xad4119, 0x21191b, 0x2a2b30, 0x23191a, 0x261923, 0x1b1728,
+      0xacaaa0,
+      0xad4119,
+      0x21191b,
+      0x2a2b30,
+      0x23191a,
+      0x261923,
+      0x1b1728,
+      coal,
+      0xf3ece6,
+      0x64220f,
+      0x191721,
+      0x241327,
+      iron,
     ][i],
     dark = [
-      0x726158, 0x74281b, 0x141214, 0x171923, 0x181519, 0x170f19, 0x151229,
+      0x726158,
+      0x74281b,
+      0x141214,
+      0x171923,
+      0x181519,
+      0x170f19,
+      0x151229,
+      coal,
+      0xbeb2ad,
+      0x482211,
+      0x1a1717,
+      0x171125,
+      iron,
     ][i];
   head.userData.face = part(head, "head" + i, (loft, oval, slab, pipe) => {
     // Origin is at the eye line.
@@ -620,7 +646,8 @@ function face(i, parent) {
         oval(hair, 0.091 * s, -0.077, -0.031, 0.057, 0.129, 0.093, 0.58);
       }
     }
-    if (i > 3) specialistHead(i, loft, oval, slab, pipe);
+    if (i >= 7) recruits.head(i, loft, oval, slab, pipe);
+    else if (i > 3) specialistHead(i, loft, oval, slab, pipe);
     else if (i === 0) {
       // Ribbed watch cap with a folded band
       loft(
@@ -1891,7 +1918,7 @@ function equip(a) {
 }
 
 // Mesh family 3 belongs to raiders. Keep the original actor entry point
-// for their variants, while survivor IDs match the six-slot roster.
+// for their variants, while survivor IDs match the roster.
 export function survivor(kind, x = 0, z = 0) {
   return kind < 3 ? actor(kind, x, z) : buildActor(kind + 1, x, z, kind + 1);
 }
@@ -1901,7 +1928,7 @@ export function actor(index, x, z) {
 function buildActor(index, x, z, i) {
   let enemy = i === 3,
     med = i === 1,
-    max = [160, 105, 120, 70, 148, 108, 118][i],
+    max = [160, 105, 120, 70, 148, 108, 118, 119, 102, 118, 128, 125, 194][i],
     g = new T.Group();
   g.position.set(x, 0, z);
   let balance = node(g),
@@ -1910,17 +1937,33 @@ function buildActor(index, x, z, i) {
     head = face(i, torso),
     arms = node(torso),
     coat = [
-      0x327681, 0xf4a620, 0x59713f, 0x3f424c, 0xd84b16, 0x35b7c9, 0x252144,
+      0x327681,
+      0xf4a620,
+      0x59713f,
+      0x3f424c,
+      0xd84b16,
+      0x35b7c9,
+      0x252144,
+      ...recruits.coats,
     ][i],
     trim = [
-      0x194353, 0xb25310, 0x303f2c, 0x27232a, 0x522616, 0x165473, 0x13152a,
+      0x194353,
+      0xb25310,
+      0x303f2c,
+      0x27232a,
+      0x522616,
+      0x165473,
+      0x13152a,
+      ...recruits.trims,
     ][i],
     bag = [0x527077, 0x82442a, 0x987247, iron, iron, iron, iron][i],
     scarf = [0xbc5425, 0x6b3327, 0x3e5c61, red, 0xf28227, 0xe9f5ee, 0x9a4feb][
       i
     ],
-    pants = i === 1 ? 0x444045 : 0x293439;
-  let width = [1.08, 0.93, 1, 1.04, 1.15, 0.95, 0.94][i];
+    pants = i >= 7 ? recruits.trims[i - 7] : i === 1 ? 0x444045 : 0x293439;
+  let width = [
+    1.08, 0.93, 1, 1.04, 1.15, 0.95, 0.94, 1.01, 1.04, 0.94, 1.09, 0.96, 1.18,
+  ][i];
   part(torso, "coat" + i, (loft, oval, slab, pipe) => {
     loft(
       coat,
@@ -1943,6 +1986,7 @@ function buildActor(index, x, z, i) {
       0.84,
     );
     pipe(trim, 0, 0.546, 0, 0.195, 0.204);
+    if (i >= 7) return recruits.body(i, loft, oval, slab, pipe);
     slab(iron, 0, 0.211, -0.172, 0.024, 0.505, 0.023);
     for (let s of sides) {
       slab(
@@ -2111,6 +2155,7 @@ function buildActor(index, x, z, i) {
         [0.019, 0.178, 0.175],
         [0.084, 0.09, 0.082],
       ]);
+      if (i >= 7) return recruits.arm(i, false, slab, pipe);
       pipe(enemy ? red : trim, 0, -0.093, 0, 0.199, 0.092);
       pipe(
         enemy ? 0xff552d : i > 3 ? piping[i] : stitch,
@@ -2131,6 +2176,7 @@ function buildActor(index, x, z, i) {
         [-0.069, 0.153, 0.166],
         [0.04, 0.107, 0.134],
       ]);
+      if (i >= 7) return recruits.arm(i, true, slab, pipe);
       pipe(web, 0, -0.268, 0, 0.137, 0.071);
       pipe(trim, 0, -0.22, 0, 0.148, 0.026);
       if (i === 6)
@@ -2154,6 +2200,9 @@ function buildActor(index, x, z, i) {
         [-0.072, 0.225, 0.251],
         [0.038, 0.189, 0.184],
       ]);
+      if (i === 10) return;
+      if (i === 11 || i === 12)
+        return recruits.robotLeg(i, false, 0, slab, pipe);
       slab(web, 0, -0.221, 0.101, 0.121, 0.148, 0.051);
       pipe(coal, 0, -0.282, 0, 0.198, 0.026);
       if (i === 4) {
@@ -2169,27 +2218,33 @@ function buildActor(index, x, z, i) {
       }
     });
     let shin = part(balance, "shin" + i, shinBody(i));
-    let foot = part(balance, "boot", (loft, oval, slab, pipe) => {
-      slab(0x201f21, 0, -0.075, -0.051, 0.158, 0.048, 0.293);
-      slab(leather, 0, -0.031, -0.048, 0.148, 0.095, 0.285);
-      pipe(web, 0, 0.028, 0, 0.158, 0.108);
-      for (let j = 0; j < 3; j++)
-        slab(
-          tan,
-          0,
-          0.055 - j * 0.015,
-          -0.081 - j * 0.015,
-          0.103,
-          0.016,
-          0.016,
-        );
-    });
+    let foot = part(
+      balance,
+      i >= 11 ? "boot" + i : "boot",
+      (loft, oval, slab, pipe) => {
+        if (i >= 11) return recruits.robotFoot(i, slab, pipe);
+        slab(0x201f21, 0, -0.075, -0.051, 0.158, 0.048, 0.293);
+        slab(leather, 0, -0.031, -0.048, 0.148, 0.095, 0.285);
+        pipe(web, 0, 0.028, 0, 0.158, 0.108);
+        for (let j = 0; j < 3; j++)
+          slab(
+            tan,
+            0,
+            0.055 - j * 0.015,
+            -0.081 - j * 0.015,
+            0.103,
+            0.016,
+            0.016,
+          );
+      },
+    );
     legs.push({ s, thigh, shin, foot });
   }
   return {
     i: index,
     kind: enemy ? null : i > 3 ? i - 1 : i,
     ...(i === 6 ? makeSword(torso) : {}),
+    ...(i >= 7 ? recruits.attach(i, head, torso, arms, part, lamps) : {}),
     kit: enemy ? raiderKit(head, torso, arms) : null,
     g,
     balance,
@@ -2327,12 +2382,21 @@ function loadMagazine(a, phase, reload) {
   }
   // Receiver follows the right shoulder. Solve both elbows after updating
   // the support hand so it stays on the magazine all the way to the belt.
+  if (a.drawHand) recruits.drawWeapon(a, reload);
   for (const { s, upper, lower } of a.sleeves) {
-    A.set(s * 0.237, 0.397, 0);
-    if (s === 1) B.set(0.026, -0.093, -0.252);
+    A.set(s * (a.i === 12 ? 0.305 : 0.237), 0.397, 0);
+    if (s === 1 && a.drawHand) B.copy(a.drawHand.position);
+    else if (s === 1) B.set(0.026, -0.093, -0.252);
     else B.copy(support.position).add(belt.set(-0.031, -0.018, 0.026));
     B.applyQuaternion(arms.quaternion).add(arms.position);
-    chain(upper, lower, A, B, P.set(s * 0.46, -1, 0.48), 0.345);
+    chain(
+      upper,
+      lower,
+      A,
+      B,
+      P.set(s * 0.46, a.strings && s === 1 ? -0.426 : -1, 0.48),
+      0.345,
+    );
   }
 }
 
@@ -2479,6 +2543,7 @@ export function pose(a, time, dt, move, duck, aim) {
     arms.position.x += 0.129;
     if (a.shieldRaised !== false && !fold) arms.rotation.y = -0.143;
   }
+  if (i >= 7) recruits.pose(a, time, aim, fold, reload, false);
   loadMagazine(a, load, reload);
   for (const { s, thigh, shin, foot } of legs) {
     const t = a.phase + (s === 1 ? Math.PI : 0);
@@ -2522,11 +2587,13 @@ export function displayPose(a, time = 0) {
   a.head.rotation.set(0.04, -0.16 + 0.047 * Math.cos(time), -0.029);
   a.arms.position.set(0.315, 0.209 + swell * 0.008, -0.127);
   a.arms.rotation.set(0.343 + 0.012 * swell, 1.04, -0.022, "YXZ");
+  if (!a.enemy && a.i >= 7) recruits.pose(a, time, 0, 0, 0, true);
   loadMagazine(a, 0, 0);
 }
 
 const axial = Math.PI / 2;
 function barrelEnd(i, weapon, mod) {
+  if (i >= 7) return recruits.barrel(i, weapon, mod);
   if (i === 4) return (weapon ? -0.977 : -0.856) - (mod === 1 ? 0.069 : 0);
   if (i === 5) return weapon ? -0.745 : -0.946;
   if (i === 6) return weapon ? -0.916 : -0.677;
@@ -2540,6 +2607,7 @@ function barrelEnd(i, weapon, mod) {
 // The stock, action and moving magazine are separate profiles. Finishes are
 // baked into the vertices so switching paint never creates a new material.
 function gunBody(i, alt, mod, finish) {
+  if (i >= 7) return recruits.weapon(i, alt, mod, finish);
   return (_, oval, slab, pipe) => {
     const muzzleZ = barrelEnd(i, alt, mod);
     const body = [iron, 0xc16b36, 0x60a7c5][finish],
@@ -2763,7 +2831,9 @@ function magazineBody(i, alt, mod, finish) {
   return (_, oval, slab, pipe) => {
     const main = [0x454b4e, 0xce7641, 0x5488bc][finish],
       accent = [tan, 0xfab664, 0xb6efff][finish];
-    if ((i === 0 || i === 4) && alt) {
+    if (i === 8 || i === 9)
+      return recruits.payload(i, alt, mod, slab, pipe, oval);
+    if (((i === 0 || i === 4) && alt) || (i === 10 && !alt)) {
       // A ribbed drum, hinged latch and winding cap, all one moving part.
       const diameter = mod === 2 ? 0.255 : 0.211;
       slab(iron, 0, -0.041, 0, 0.082, 0.076, 0.089);
@@ -2795,7 +2865,10 @@ function magazineBody(i, alt, mod, finish) {
             ? 0.277
             : alt && i === 1
               ? 0.192
-              : [0.17, 0.203, 0.108, 0.165, 0.186, 0.203, 0.158][i],
+              : [
+                  0.17, 0.203, 0.108, 0.165, 0.186, 0.203, 0.158, 0.162, 0.14,
+                  0.16, 0.22, 0.15, 0.22,
+                ][i],
       size = i === 1 && !alt ? 0.051 : 0.082;
     slab(main, 0, -length * 0.5, 0, 0.053, length, size);
     slab(coal, 0, -length, 0, 0.06, 0.03, size + 0.013);
@@ -2818,8 +2891,18 @@ const piping = [
     0xffb443,
     0x72fffb,
     0xcd99ff,
+    ...recruits.colors,
   ],
-  binding = [0x15526a, 0xb5531b, 0x355834, null, 0x723328, 0x255479, 0x483c85];
+  binding = [
+    0x15526a,
+    0xb5531b,
+    0x355834,
+    null,
+    0x723328,
+    0x255479,
+    0x483c85,
+    ...recruits.trims,
+  ];
 const plating = [
   0x35566d,
   0x81422e,
@@ -2828,10 +2911,12 @@ const plating = [
   0x774338,
   0x41688a,
   0x403a64,
+  ...recruits.coats,
 ];
 function shinBody(i, armour = 0, accent = piping[i], paint = plating[i]) {
   return (loft, oval, slab, pipe) => {
-    const pants = i === 1 ? 0x444045 : 0x293439;
+    const pants =
+      i >= 7 ? recruits.trims[i - 7] : i === 1 ? 0x444045 : 0x293439;
     loft(pants, 0, 0, 0, [
       [-0.434, 0.128, 0.129],
       [-0.309, 0.166, 0.162],
@@ -2840,6 +2925,7 @@ function shinBody(i, armour = 0, accent = piping[i], paint = plating[i]) {
       [-0.114, 0.157, 0.164],
       [0.049, 0.154, 0.157],
     ]);
+    if (i >= 11) return recruits.robotLeg(i, true, armour, slab, pipe);
     oval(iron, 0, 0, -0.042, 0.151, 0.156, 0.159);
     pipe(leather, 0, -0.344, 0, 0.164, 0.144);
     if (!armour) return;
@@ -2876,6 +2962,7 @@ function shinBody(i, armour = 0, accent = piping[i], paint = plating[i]) {
 }
 
 function armourBody(i, armour) {
+  if (i === 12) return recruits.mechArmour(armour);
   return (loft, oval, slab, pipe) => {
     const accent = piping[i],
       edge = binding[i];
@@ -2889,6 +2976,7 @@ function armourBody(i, armour) {
         0xdd5a24,
         0xb0eae8,
         0x9650ee,
+        ...recruits.coats,
       ][i];
       for (const s of sides) {
         slab(
@@ -3121,6 +3209,7 @@ function armourBody(i, armour) {
 }
 
 function backpack(i, gear) {
+  if (i >= 7) return recruits.equipment(i, gear);
   if (i > 3) return specialistGear(i, gear);
   return (_, oval, slab, pipe) => {
     const accent = piping[i],
@@ -3310,7 +3399,11 @@ export function dress(
     magazineBody(i, weapon, mod, finish),
   );
   a.muzzle.position.z = barrelEnd(i, weapon, mod);
-  a.drum = (i === 0 || i === 4) && weapon === 1;
+  a.drum = ((i === 0 || i === 4) && weapon === 1) || (i === 10 && !weapon);
+  if (a.strings) {
+    a.alt = weapon;
+    a.mod = mod;
+  }
   const shin = shape(
     armour ? "shin" + i + "." + armour : "shin" + i,
     shinBody(i, armour),
@@ -3489,7 +3582,7 @@ export function leapPose(a, phase) {
   );
   a.fist.position.set(-0.48, 0.204, 0.23 - 0.24 * swing - 0.21 * recover);
   for (const { s, upper, lower } of a.sleeves) {
-    A.set(s * 0.237, 0.397, 0);
+    A.set(s * (a.i === 12 ? 0.305 : 0.237), 0.397, 0);
     chain(
       upper,
       lower,

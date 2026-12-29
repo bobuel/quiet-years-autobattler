@@ -1,13 +1,32 @@
 // Persistent rewards are separate from each battle's temporary supplies.
 import { missions, score } from "./campaign.mjs";
 import { orders, validLanes } from "./battle.mjs";
-export const ids = ["arthur", "rosie", "nathan", "malik", "priya", "rei"];
+import { contracts, forKind } from "./contracts.mjs";
+export const ids = [
+  "arthur",
+  "rosie",
+  "nathan",
+  "malik",
+  "priya",
+  "rei",
+  "wren",
+  "silas",
+  "nell",
+  "vince",
+  "echo",
+  "atlas",
+];
+export const available = (profile, kind) =>
+  Number.isInteger(kind) &&
+  kind >= 0 &&
+  kind < ids.length &&
+  (kind < 6 || profile.hired.includes(kind));
 const starters = [0, 1, 2];
-const validTeam = (list) =>
+const validTeam = (list, profile) =>
   Array.isArray(list) &&
   list.length === 3 &&
   new Set(list).size === 3 &&
-  list.every((i) => Number.isInteger(i) && i >= 0 && i < ids.length);
+  list.every((i) => available(profile, i));
 export const thresholds = [0, 100, 200, 300, 420, 550, 700, 870, 1060, 1270];
 export const slots = {
   weapon: [1, 1],
@@ -26,13 +45,13 @@ const integer = (n, cap = 1000000) =>
   Number.isSafeInteger(n) && n >= 0 ? Math.min(n, cap) : 0;
 const victories = new WeakMap();
 
-// Old plans were three loadouts in the original survivor order. In v1.2
-// each plan stores a three-person lineup and equipment for all six people.
-function cleanPlan(raw, members) {
+// Accept the original three-person plans, the v1.2 six-person plans and the current roster.
+function cleanPlan(raw, profile) {
+  const { members } = profile;
   const items = Array.isArray(raw) ? raw : raw?.items;
-  if (!Array.isArray(items) || ![3, ids.length].includes(items.length))
+  if (!Array.isArray(items) || ![3, 6, ids.length].includes(items.length))
     return null;
-  const team = validTeam(raw?.team) ? [...raw.team] : [...starters];
+  const team = validTeam(raw?.team, profile) ? [...raw.team] : [...starters];
   const lanes = team.map((i) => items[i]?.lane);
   const valid = validLanes(lanes);
   return {
@@ -57,13 +76,13 @@ function applyPlan(profile, plan) {
 function snapshot(profile) {
   return cleanPlan(
     { team: profile.team, items: ids.map((id) => profile.members[id]) },
-    profile.members,
+    profile,
   );
 }
 // A reserve replaces one slot and inherits its opening position. Gear and
 // targeting orders stay with the individual, including while in reserve.
 export function deployTeam(profile, team) {
-  if (!validTeam(team)) return false;
+  if (!validTeam(team, profile)) return false;
   const lanes = profile.team.map((i) => profile.members[ids[i]].lane);
   profile.team = [...team];
   team.forEach((i, j) => (profile.members[ids[i]].lane = lanes[j]));
@@ -108,7 +127,8 @@ export function setLane(profile, i, lane) {
 }
 export function setOrder(profile, i, order) {
   const member = profile.members[ids[i]];
-  if (!member || !orders.includes(order)) return false;
+  if (!available(profile, i) || !member || !orders.includes(order))
+    return false;
   member.order = order;
   persist(profile);
   return true;
@@ -150,6 +170,12 @@ export function restore(stars) {
   const credit = valid ? 0 : stars.slice(0, 3).filter(Boolean).length * 100;
   const profile = {
     version: 1,
+    hired: contracts
+      .filter(
+        (c) =>
+          valid && Array.isArray(data.hired) && data.hired.includes(c.kind),
+      )
+      .map((c) => c.kind),
     members: Object.fromEntries(
       ids.map((id, i) => [
         id,
@@ -165,13 +191,13 @@ export function restore(stars) {
   };
   profile.active = valid && [0, 1, 2].includes(data.active) ? data.active : 0;
   profile.plans = [0, 1, 2].map((i) =>
-    valid ? cleanPlan(data.plans?.[i], profile.members) : null,
+    valid ? cleanPlan(data.plans?.[i], profile) : null,
   );
   // The current member equipment is authoritative for legacy v1.0 saves.
   const saved = ids.map((id) => (valid ? data.members?.[id] : null));
   const current = cleanPlan(
     { team: valid ? data.team : null, items: saved },
-    profile.members,
+    profile,
   );
   applyPlan(profile, current);
   profile.plans[profile.active] = current;
@@ -189,6 +215,7 @@ export function persist(profile) {
         version,
         members,
         hardStars,
+        hired: profile.hired,
         wins,
         dry,
         active,
@@ -205,6 +232,14 @@ export function persist(profile) {
 export function loadouts(profile) {
   return profile.team.map((kind) => memberLoadout(profile, kind));
 }
+// A trial borrows the centre lane. No changes to orders, saved lineups or gear.
+export function trialLoadouts(profile, kind) {
+  const team = loadouts(profile);
+  if (!forKind(kind) || profile.team.includes(kind)) return team;
+  return team.map((b) =>
+    b.lane === 1 ? { ...memberLoadout(profile, kind), lane: 1 } : b,
+  );
+}
 export function memberLoadout(profile, kind) {
   const member = profile.members[ids[kind]];
   return {
@@ -217,7 +252,12 @@ export function memberLoadout(profile, kind) {
 }
 export function equipItem(profile, i, slot, n) {
   const member = profile.members[ids[i]];
-  if (!member || !Object.hasOwn(slots, slot) || !unlocked(member, slot, n))
+  if (
+    !available(profile, i) ||
+    !member ||
+    !Object.hasOwn(slots, slot) ||
+    !unlocked(member, slot, n)
+  )
     return false;
   member[slot] = n;
   persist(profile);
@@ -257,7 +297,16 @@ export function award(profile, game, rng = Math.random) {
   if (!["won", "lost"].includes(game.mode)) return null;
   if (victories.has(game)) return victories.get(game);
   const won = game.mode === "won",
-    waves = won ? 3 : game.wave - 1;
+    waves = won ? (game.waves ?? 3) : game.wave - 1;
+  const contract = forKind(game.recruit);
+  const recruited = !!(
+    won &&
+    contract &&
+    contract.site === game.mission &&
+    game.heroes.some((h) => h.kind === contract.kind) &&
+    !profile.hired.includes(contract.kind)
+  );
+  if (recruited) profile.hired.push(contract.kind);
   // A result always belongs to the people in the actual battle snapshot.
   const members = game.heroes.map((hero) => {
     const kind = hero.kind ?? hero.i;
@@ -279,7 +328,7 @@ export function award(profile, game, rng = Math.random) {
   });
   let loot = null;
   if (won) {
-    if (game.hard)
+    if (game.hard && !contract)
       profile.hardStars[game.mission] = Math.max(
         score(game),
         profile.hardStars[game.mission],
@@ -301,7 +350,7 @@ export function award(profile, game, rng = Math.random) {
       profile.dry = 0;
     }
   }
-  const report = { members, loot, waves, won };
+  const report = { members, loot, waves, won, recruited };
   victories.set(game, report);
   persist(profile);
   return report;

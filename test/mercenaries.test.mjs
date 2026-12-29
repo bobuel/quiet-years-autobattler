@@ -38,7 +38,7 @@ for (const a of roster.keys())
 
 test("Every three-person lineup keeps slots, lane assignments and combat identities separate", () => {
   assert.equal(kit.length, 3);
-  assert.equal(arrangements.length, 120);
+  assert.equal(arrangements.length, 1320);
   for (const ids of arrangements) {
     const game = new Battle(
       undefined,
@@ -266,7 +266,7 @@ test("Leap cannot cancel a cover roll or spend its cooldown during one", () => {
 });
 
 test("All twenty starter squads can auto-clear the opening mission with survivors", () => {
-  const trios = arrangements.filter(([a, b, c]) => a < b && b < c);
+  const trios = arrangements.filter(([a, b, c]) => a < b && b < c && c < 6);
   for (const ids of trios) {
     const used = new Set();
     const game = new Battle(

@@ -43,7 +43,7 @@ test("The v1.1 team and all saved plans migrate, leaving new mercenaries ready a
     plans: [null, old, null],
   });
   assert.deepEqual(p.team, [0, 1, 2]);
-  assert.equal(ids.length, 6);
+  assert.equal(ids.length, 12);
   assert.equal(memberLoadout(p, 4).level, 1);
   switchPlan(p, 1);
   assert.deepEqual(
@@ -115,7 +115,7 @@ test("Training and cosmetics follow the three deployed people even after a plan 
   assert.equal(report.loot.i, 5);
   assert.deepEqual(
     ids.map((id) => p.members[id].xp),
-    [0, 0, 0, 100, 100, 110],
+    [0, 0, 0, 100, 100, 110, 0, 0, 0, 0, 0, 0],
   );
   assert.equal(memberLoadout(p, 3).weapon, 0);
   switchPlan(p, 2);

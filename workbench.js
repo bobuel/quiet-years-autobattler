@@ -282,7 +282,10 @@ export function workbench(renderer) {
         group ? 1.57 : 1.31,
         -(group ? 4.67 : 4.35) * Math.max(1, (width * h) / w),
       );
-      camera.lookAt(0, group ? 0.875 : 0.915, 0);
+      const tall = group
+        ? rigs.some((r) => r.kind === 7 || r.kind === 11)
+        : rig.kind === 7 || rig.kind === 11;
+      camera.lookAt(0, group ? (tall ? 0.97 : 0.875) : tall ? 1.04 : 0.915, 0);
       camera.setViewOffset(w, h, -box.left, -box.top, innerWidth, innerHeight);
     },
     draw(angle, time) {
