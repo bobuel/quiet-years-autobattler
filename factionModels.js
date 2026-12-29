@@ -1,4 +1,5 @@
 import * as T from "three";
+import { bowDimensions } from "./recruitModels.js";
 
 // Shared faction uniforms and weapons. All detailing is baked into the same
 // joint meshes as the original raiders, except independently moving pieces.
@@ -162,10 +163,10 @@ function tools(l, o, b, p) {
   return { l, o, b, p, rod, arc };
 }
 
-export function build(a, part, gunmetal, lamps) {
-  const index = factions.findIndex(([s, b]) => s === a.role || b === a.role);
+export function build(a, part, gunmetal, lamps, role = a.role) {
+  const index = factions.findIndex(([s, b]) => s === role || b === role);
   const [, leader, base, paint, trim, light] = factions[index],
-    boss = a.role === leader;
+    boss = role === leader;
   const [jack, dive, forge, wood, mage, royal] = factions.map(
     (_, i) => i === index,
   );
@@ -174,7 +175,7 @@ export function build(a, part, gunmetal, lamps) {
   function add(parent, id, draw, material = gunmetal) {
     const mesh = part(
       parent,
-      a.role + id,
+      role + id,
       (...args) => draw(tools(...args)),
       material,
     );
@@ -1134,194 +1135,198 @@ export function build(a, part, gunmetal, lamps) {
           : heavy
             ? -1.006
             : -0.947;
-  add(a.arms, "weapon", function weapon({ l, o, b, p, rod }) {
-    if (wood || mage) {
-      o(metal, 0, -0.092, -0.245, 0.122, 0.136, 0.117);
-      b(leather, 0, -0.055, -0.245, 0.046, 0.174, 0.06);
-      p(leather, 0, 0, -0.366, 0.072, 0.706, axial);
-      for (let j = 0; j < 4; j++)
-        p(trim, 0, 0, -0.069 - j * 0.162, 0.084, 0.035, axial);
-    }
-    if (wood) {
-      b(base, 0, 0.012, -0.447, 0.11, 0.084, 0.539);
-      p(black, 0, 0, -0.778, 0.034, 0.348, axial);
-      rod(silver, 0, 0, -0.891, 0, 0, muzzle, 0.109, 0.001);
-      const k = boss ? 0.599 : 0.389;
-      for (let s of both) {
-        rod(trim, 0, 0, -0.687, s * k * 0.51, s * 0.149, -0.608, 0.089, 0.06);
-        rod(
-          skin,
-          s * k * 0.51,
-          s * 0.149,
-          -0.608,
-          s * k,
-          s * 0.246,
-          -0.485,
-          0.073,
-          0.032,
-        );
-        rod(
-          trim,
-          s * k,
-          s * 0.246,
-          -0.485,
-          s * k * 1.066,
-          s * 0.291,
-          -0.55,
-          0.047,
-          0.012,
-        );
-        rod(ivory, s * k, s * 0.246, -0.485, 0, 0.025, -0.192, 0.008);
-        rod(paint, 0, 0.029, -0.221, 0.074 * s, 0.054, -0.101, 0.036, 0.013);
+  if (a.enemy)
+    add(a.arms, "weapon", function weapon({ l, o, b, p, rod }) {
+      if (wood || mage) {
+        o(metal, 0, -0.092, -0.245, 0.122, 0.136, 0.117);
+        b(leather, 0, -0.055, -0.245, 0.046, 0.174, 0.06);
+        p(leather, 0, 0, -0.366, 0.072, 0.706, axial);
+        for (let j = 0; j < 4; j++)
+          p(trim, 0, 0, -0.069 - j * 0.162, 0.084, 0.035, axial);
       }
-    } else if (mage) {
-      p(gold, 0, 0, -0.669, 0.133, 0.146, axial);
-      for (let j = 0; j < 4; j++) {
-        const x = Math.cos(j * axial),
-          y = Math.sin(j * axial);
-        rod(
-          trim,
-          x * 0.037,
-          y * 0.037,
-          -0.667,
-          x * 0.142,
-          y * 0.142,
-          -0.826,
-          0.056,
-          0.038,
-        );
-        rod(
-          trim,
-          x * 0.142,
-          y * 0.142,
-          -0.826,
-          x * 0.116,
-          y * 0.116,
-          -0.962,
-          0.038,
-          0.003,
-        );
-      }
-      o(gold, 0, 0, -0.016, 0.122, 0.123, 0.121);
-    } else if (dive) {
-      p(paint, 0, 0, -0.481, 0.151, 0.45, axial);
-      p(metal, 0, 0, -0.774, 0.111, 0.29, axial);
-      p(gold, 0, -0.117, -0.355, 0.227, 0.189, 0, axial);
-      for (let j = 0; j < 4; j++)
-        p(trim, 0, 0, -0.664 - 0.071 * j, 0.139, 0.024, axial);
-      rod(silver, 0, 0, -0.833, 0, 0, -1.078, 0.043);
-      rod(trim, 0, 0, -1.046, 0, 0, muzzle, 0.118, 0.003);
-      for (let s of both) {
-        p(base, 0.099 * s, -0.117, -0.355, 0.153, 0.022, 0, axial);
-        p(trim, 0.115 * s, -0.117, -0.355, 0.063, 0.016, 0, axial);
-        rod(trim, 0, 0, -1.115, 0, s * 0.125, -0.984, 0.076, 0.004);
-        if (boss) rod(silver, 0, 0, -1.053, s * 0.128, 0, -0.946, 0.058, 0.004);
-      }
-    } else if (royal) {
-      b(leather, 0, 0, -0.316, 0.108, 0.107, 0.493);
-      p(metal, 0, 0, -0.766, 0.089, 0.637, axial);
-      for (let j = 0; j < 4; j++)
-        p(trim, 0, 0, -0.604 - 0.139 * j, 0.121, 0.03, axial);
-      l(
-        gold,
-        0,
-        0,
-        -0.895,
-        [
-          [0, 0.103, 0.103],
-          [0.169, 0.134, 0.134],
-          [0.213, 0.185, 0.185],
-        ],
-        10,
-        1,
-        -axial,
-      );
-      p(trim, 0, 0, -1.107, 0.188, 0.046, axial);
-      p(black, 0, 0, -1.129, 0.125, 0.015, axial);
-      for (let s of both) {
-        b(gold, s * 0.052, 0, -0.333, 0.032, 0.121, 0.116, 0, 0, 0.644);
-        rod(trim, 0, 0, -0.554, 0, 0.111 * s, -0.647, 0.053, 0.006);
-      }
-      b(gold, 0, 0.083, -0.354, 0.043, 0.067, 0.171);
-      p(base, 0, 0.133, -0.354, 0.091, 0.301, axial);
-      p(trim, 0, 0.133, -0.498, 0.116, 0.042, axial);
-    } else if (jack && boss) {
-      b(paint, 0, 0, -0.36, 0.19, 0.196, 0.242);
-      p(metal, 0, -0.098, -0.397, 0.307, 0.24, 0, axial);
-      for (let s of both) {
-        p(paint, s * 0.125, -0.098, -0.397, 0.231, 0.024, 0, axial);
-        p(trim, s * 0.137, -0.098, -0.397, 0.091, 0.035, 0, axial);
-      }
-      for (let j = 0; j < 6; j++) {
-        const x = 0.068 * Math.cos((j * PI) / 3),
-          y = 0.068 * Math.sin((j * PI) / 3);
-        p(silver, x, y, -0.767, 0.068, 0.449, axial);
-        p(black, x, y, -0.993, 0.051, 0.022, axial);
-      }
-      for (const z of [-0.642, -0.84, -0.932])
-        p(metal, 0, 0, z, 0.237, 0.061, axial);
-      p(paint, 0, 0, -0.913, 0.241, 0.034, axial);
-    } else {
-      // Scorcher's pressure lance and the Ironclads' industrial arc guns.
-      const d = heavy ? 0.249 : 0.153;
-      b(paint, 0, 0, -0.334, 0.159, 0.175, 0.225);
-      p(metal, 0, 0, -0.664, d, 0.499, axial);
-      p(paint, 0, 0, -0.691, d + 0.017, 0.133, axial);
-      for (let j = 0; j < 3; j++)
-        p(trim, 0, 0, -0.578 - 0.096 * j, d + 0.03, 0.029, axial);
-      p(skin, 0, 0, muzzle + 0.082, d * 1.22, 0.143, axial);
-      p(black, 0, 0, muzzle + 0.024, d, 0.043, axial);
-      p(gold, 0, -0.116, -0.356, 0.128, 0.193);
-      if (jack) {
-        for (let j = 0; j < 3; j++)
-          p(metal, 0, 0, -0.659 - 0.051 * j, 0.212, 0.032, axial);
-        p(gold, 0.08, -0.083, -0.812, 0.051, 0.199, axial);
-      }
-      if (forge)
-        for (let s of both)
-          b(trim, 0, s * d * 0.546, muzzle + 0.008, 0.067, 0.049, 0.165);
-    }
-  });
-  const power = add(
-    a.arms,
-    "power",
-    ({ l, p, rod, b }) => {
-      if (mage) {
+      if (wood) {
+        b(base, 0, 0.012, -0.447, 0.11, 0.084, 0.539);
+        p(black, 0, 0, -0.778, 0.034, 0.348, axial);
+        rod(silver, 0, 0, -0.891, 0, 0, muzzle, 0.109, 0.001);
+        const k = boss ? 0.599 : 0.389;
+        for (let s of both) {
+          rod(trim, 0, 0, -0.687, s * k * 0.51, s * 0.149, -0.608, 0.089, 0.06);
+          rod(
+            skin,
+            s * k * 0.51,
+            s * 0.149,
+            -0.608,
+            s * k,
+            s * 0.246,
+            -0.485,
+            0.073,
+            0.032,
+          );
+          rod(
+            trim,
+            s * k,
+            s * 0.246,
+            -0.485,
+            s * k * 1.066,
+            s * 0.291,
+            -0.55,
+            0.047,
+            0.012,
+          );
+          rod(ivory, s * k, s * 0.246, -0.485, 0, 0.025, -0.192, 0.008);
+          rod(paint, 0, 0.029, -0.221, 0.074 * s, 0.054, -0.101, 0.036, 0.013);
+        }
+      } else if (mage) {
+        p(gold, 0, 0, -0.669, 0.133, 0.146, axial);
+        for (let j = 0; j < 4; j++) {
+          const x = Math.cos(j * axial),
+            y = Math.sin(j * axial);
+          rod(
+            trim,
+            x * 0.037,
+            y * 0.037,
+            -0.667,
+            x * 0.142,
+            y * 0.142,
+            -0.826,
+            0.056,
+            0.038,
+          );
+          rod(
+            trim,
+            x * 0.142,
+            y * 0.142,
+            -0.826,
+            x * 0.116,
+            y * 0.116,
+            -0.962,
+            0.038,
+            0.003,
+          );
+        }
+        o(gold, 0, 0, -0.016, 0.122, 0.123, 0.121);
+      } else if (dive) {
+        p(paint, 0, 0, -0.481, 0.151, 0.45, axial);
+        p(metal, 0, 0, -0.774, 0.111, 0.29, axial);
+        p(gold, 0, -0.117, -0.355, 0.227, 0.189, 0, axial);
+        for (let j = 0; j < 4; j++)
+          p(trim, 0, 0, -0.664 - 0.071 * j, 0.139, 0.024, axial);
+        rod(silver, 0, 0, -0.833, 0, 0, -1.078, 0.043);
+        rod(trim, 0, 0, -1.046, 0, 0, muzzle, 0.118, 0.003);
+        for (let s of both) {
+          p(base, 0.099 * s, -0.117, -0.355, 0.153, 0.022, 0, axial);
+          p(trim, 0.115 * s, -0.117, -0.355, 0.063, 0.016, 0, axial);
+          rod(trim, 0, 0, -1.115, 0, s * 0.125, -0.984, 0.076, 0.004);
+          if (boss)
+            rod(silver, 0, 0, -1.053, s * 0.128, 0, -0.946, 0.058, 0.004);
+        }
+      } else if (royal) {
+        b(leather, 0, 0, -0.316, 0.108, 0.107, 0.493);
+        p(metal, 0, 0, -0.766, 0.089, 0.637, axial);
+        for (let j = 0; j < 4; j++)
+          p(trim, 0, 0, -0.604 - 0.139 * j, 0.121, 0.03, axial);
         l(
-          light,
+          gold,
           0,
           0,
-          -0.876,
+          -0.895,
           [
-            [-0.102, 0.009, 0.009],
-            [0, 0.175, 0.175],
-            [0.102, 0.009, 0.009],
+            [0, 0.103, 0.103],
+            [0.169, 0.134, 0.134],
+            [0.213, 0.185, 0.185],
           ],
-          5,
+          10,
+          1,
+          -axial,
         );
-        if (boss)
-          for (let j = 0; j < 4; j++) {
-            b(
-              light,
-              0.178 * Math.sin(j * axial),
-              0.178 * Math.cos(j * axial),
-              -0.873,
-              0.043,
-              0.042,
-              0.042,
-              0,
-              0,
-              0.785,
-            );
-          }
-      } else if (wood) p(light, 0, 0, -0.879, 0.042, 0.092, axial);
-      else if (dive) p(light, 0, 0, -0.666, 0.145, 0.034, axial);
-      else if (royal) p(light, 0, 0.133, -0.524, 0.078, 0.011, axial);
-      else if (jack && boss) p(light, 0, 0, -0.96, 0.229, 0.017, axial);
-      else p(light, 0, 0, muzzle, heavy ? 0.132 : 0.085, 0.021, axial);
-    },
-    lamps,
-  );
+        p(trim, 0, 0, -1.107, 0.188, 0.046, axial);
+        p(black, 0, 0, -1.129, 0.125, 0.015, axial);
+        for (let s of both) {
+          b(gold, s * 0.052, 0, -0.333, 0.032, 0.121, 0.116, 0, 0, 0.644);
+          rod(trim, 0, 0, -0.554, 0, 0.111 * s, -0.647, 0.053, 0.006);
+        }
+        b(gold, 0, 0.083, -0.354, 0.043, 0.067, 0.171);
+        p(base, 0, 0.133, -0.354, 0.091, 0.301, axial);
+        p(trim, 0, 0.133, -0.498, 0.116, 0.042, axial);
+      } else if (jack && boss) {
+        b(paint, 0, 0, -0.36, 0.19, 0.196, 0.242);
+        p(metal, 0, -0.098, -0.397, 0.307, 0.24, 0, axial);
+        for (let s of both) {
+          p(paint, s * 0.125, -0.098, -0.397, 0.231, 0.024, 0, axial);
+          p(trim, s * 0.137, -0.098, -0.397, 0.091, 0.035, 0, axial);
+        }
+        for (let j = 0; j < 6; j++) {
+          const x = 0.068 * Math.cos((j * PI) / 3),
+            y = 0.068 * Math.sin((j * PI) / 3);
+          p(silver, x, y, -0.767, 0.068, 0.449, axial);
+          p(black, x, y, -0.993, 0.051, 0.022, axial);
+        }
+        for (const z of [-0.642, -0.84, -0.932])
+          p(metal, 0, 0, z, 0.237, 0.061, axial);
+        p(paint, 0, 0, -0.913, 0.241, 0.034, axial);
+      } else {
+        // Scorcher's pressure lance and the Ironclads' industrial arc guns.
+        const d = heavy ? 0.249 : 0.153;
+        b(paint, 0, 0, -0.334, 0.159, 0.175, 0.225);
+        p(metal, 0, 0, -0.664, d, 0.499, axial);
+        p(paint, 0, 0, -0.691, d + 0.017, 0.133, axial);
+        for (let j = 0; j < 3; j++)
+          p(trim, 0, 0, -0.578 - 0.096 * j, d + 0.03, 0.029, axial);
+        p(skin, 0, 0, muzzle + 0.082, d * 1.22, 0.143, axial);
+        p(black, 0, 0, muzzle + 0.024, d, 0.043, axial);
+        p(gold, 0, -0.116, -0.356, 0.128, 0.193);
+        if (jack) {
+          for (let j = 0; j < 3; j++)
+            p(metal, 0, 0, -0.659 - 0.051 * j, 0.212, 0.032, axial);
+          p(gold, 0.08, -0.083, -0.812, 0.051, 0.199, axial);
+        }
+        if (forge)
+          for (let s of both)
+            b(trim, 0, s * d * 0.546, muzzle + 0.008, 0.067, 0.049, 0.165);
+      }
+    });
+  const power =
+    a.enemy &&
+    add(
+      a.arms,
+      "power",
+      ({ l, p, rod, b }) => {
+        if (mage) {
+          l(
+            light,
+            0,
+            0,
+            -0.876,
+            [
+              [-0.102, 0.009, 0.009],
+              [0, 0.175, 0.175],
+              [0.102, 0.009, 0.009],
+            ],
+            5,
+          );
+          if (boss)
+            for (let j = 0; j < 4; j++) {
+              b(
+                light,
+                0.178 * Math.sin(j * axial),
+                0.178 * Math.cos(j * axial),
+                -0.873,
+                0.043,
+                0.042,
+                0.042,
+                0,
+                0,
+                0.785,
+              );
+            }
+        } else if (wood) p(light, 0, 0, -0.879, 0.042, 0.092, axial);
+        else if (dive) p(light, 0, 0, -0.666, 0.145, 0.034, axial);
+        else if (royal) p(light, 0, 0.133, -0.524, 0.078, 0.011, axial);
+        else if (jack && boss) p(light, 0, 0, -0.96, 0.229, 0.017, axial);
+        else p(light, 0, 0, muzzle, heavy ? 0.132 : 0.085, 0.021, axial);
+      },
+      lamps,
+    );
   if (forge && !boss) {
     // Raise the nozzle toward the wounded ally and light up the arc only
     // while the simulation is actually repairing armour.
@@ -1524,9 +1529,15 @@ export function build(a, part, gunmetal, lamps) {
               at = [s * x * k, y * k, z],
               d = 0.131 - 0.012 * i;
             if (last) {
-              rod(base, ...last, ...at, d, d - 0.012);
+              // A bright brass sleeve carries the turquoise end lamp. It
+              // remains legible against both the sea and the metal shutter.
+              rod(i === 5 ? trim : base, ...last, ...at, d, d - 0.012);
               const mid = at.map((v, n) => (v + last[n]) * 0.5);
               rod(i % 2 ? paint : gold, ...mid, ...at, d + 0.013, d + 0.011);
+              if (i === 5) {
+                const collar = at.map((v, n) => (v + mid[n]) * 0.5);
+                rod(ivory, ...mid, ...collar, d + 0.036, d + 0.027);
+              }
             }
             o(i === 5 ? light : trim, ...at, d + 0.026, d + 0.022, d + 0.024);
             last = at;
@@ -1534,6 +1545,9 @@ export function build(a, part, gunmetal, lamps) {
         });
         limb.position.set(s * 0.184, 0.447 - 0.059 * j, 0.247);
         updates.push((t, rage) => {
+          // Avoid a severed tip floating above the helmet when the
+          // portrait camera crops tightly around the head.
+          limb.visible = !a.portrait || j !== 0;
           limb.rotation.z =
             s *
             ((rage ? -0.164 : 0) +
@@ -1631,7 +1645,7 @@ export function build(a, part, gunmetal, lamps) {
     }
     updates.push((t, rage) => {
       orb.rotation.z = ring.rotation.z = t * (rage ? 0.89 : 0.31);
-      power.rotation.z = -2 * t;
+      (power || a.focusMesh).rotation.z = -2 * t;
     });
   }
   if (royal && boss) {
@@ -1859,4 +1873,845 @@ export function build(a, part, gunmetal, lamps) {
       );
     },
   };
+}
+
+// The commanders use the same joint meshes on both sides of a gunfight.
+// Their playable rigs have their own equipment, magazine and sight line.
+const frost = 0x84ecff;
+const jacket = 0x20313f;
+const detail =
+  (draw) =>
+  (...args) =>
+    draw(tools(...args));
+
+export function join(a, part, gunmetal, lamps) {
+  const i = a.kind - 12,
+    [, role, base, paint, trim, light] = factions[i];
+  a.head.userData.face.visible = false;
+  a.jacket.visible = false;
+  for (const { upper } of a.sleeves) dye(upper, i);
+  const rig = build(a, part, gunmetal, lamps, role);
+  const mantle = i >= 3;
+  // Asymmetric field straps, back of the helmet and the crew's blue
+  // sleeve chevrons. Keep each faction's original badge unobstructed.
+  part(
+    a.head,
+    role + "Liner",
+    detail(({ b, p, rod, arc }) => {
+      if (i === 1) {
+        p(gold, 0, 0.021, 0.199, 0.266, 0.084, axial);
+        p(metal, 0, 0.021, 0.244, 0.21, 0.028, axial);
+        p(trim, 0, 0.021, 0.261, 0.166, 0.013, axial);
+        p(base, 0, 0.021, 0.274, 0.138, 0.018, axial);
+        rod(ivory, 0, 0.021, 0.288, 0.044, 0.06, 0.288, 0.012);
+        for (let j = -1; j <= 1; j++)
+          b(
+            black,
+            0.063 * j,
+            0.081,
+            0.279,
+            0.016,
+            0.027,
+            0.015,
+            0,
+            0,
+            -j * 0.66,
+          );
+      } else if (i === 0 || i === 2 || i === 5) {
+        const z = i === 2 ? 0.199 : i === 0 ? 0.174 : 0.161;
+        b(metal, 0, -0.013, z, 0.238, 0.115, 0.053);
+        for (const s of both)
+          b(trim, s * 0.108, -0.014, z + 0.018, 0.039, 0.102, 0.031);
+        for (let j = -1; j <= 1; j++)
+          b(
+            j === 0 ? paint : black,
+            0,
+            -0.008 + j * 0.031,
+            z + 0.031,
+            0.174,
+            0.018,
+            0.011,
+          );
+      } else {
+        for (const s of both) {
+          rod(trim, 0, -0.099, 0.259, s * 0.144, 0.031, 0.192, 0.018);
+          rod(paint, 0, -0.026, 0.246, s * 0.131, 0.09, 0.204, 0.041);
+        }
+        b(trim, 0, 0.084, 0.224, 0.064, 0.065, 0.024, 0, 0, 0.785);
+      }
+    }),
+    gunmetal,
+  );
+  part(
+    a.torso,
+    role + "Campaign",
+    detail(({ l, b, p, rod, o }) => {
+      for (let s of both) {
+        const x = 0.293 * s;
+        if (mantle) {
+          // Hem follows the slope of the cape, not the shoulder's rotation.
+          rod(trim, x * 0.64, 0.448, 0.251, x * 0.77, 0.048, 0.387, 0.019);
+          rod(trim, x * 0.77, 0.048, 0.387, x * 0.865, -0.535, 0.481, 0.019);
+          rod(gold, s * 0.253, -0.535, 0.481, s * 0.103, -0.568, 0.476, 0.02);
+          rod(gold, s * 0.103, -0.568, 0.476, 0, -0.512, 0.47, 0.02);
+          b(gold, x * 0.58, 0.327, 0.292, 0.07, 0.074, 0.042, -0.116, 0, 0.785);
+          if (i === 5) {
+            for (let j = 0; j < 3; j++) {
+              rod(
+                trim,
+                s * (0.074 + j * 0.019),
+                -0.291 - 0.05 * j,
+                0.459,
+                0,
+                -0.365 - 0.05 * j,
+                0.469,
+                0.022,
+              );
+            }
+          }
+        } else {
+          // Plumb each individual tank into a brass pressure manifold.
+          p(trim, s * 0.244, 0.213, 0.242, 0.228, 0.031);
+          p(trim, s * 0.244, 0.443, 0.242, 0.228, 0.03);
+          rod(metal, s * 0.213, 0.141, 0.354, s * 0.166, 0.034, 0.345, 0.049);
+          rod(metal, s * 0.166, 0.034, 0.345, s * 0.107, 0.034, 0.254, 0.047);
+          b(base, s * 0.166, 0.479, 0.253, 0.079, 0.141, 0.109);
+          for (let j = 0; j < 3; j++)
+            b(trim, s * 0.165, 0.439 + j * 0.039, 0.317, 0.06, 0.014, 0.022);
+          if (i === 2) {
+            for (let j = 0; j < 4; j++)
+              b(gold, s * 0.317, 0.942 + 0.045 * j, 0.321, 0.118, 0.019, 0.033);
+          }
+        }
+        // Worn in the same position across all six silhouettes.
+        const y = i === 3 || i === 4 ? 0.411 : 0.439;
+        for (const front of both) {
+          const z = (i === 3 || i === 4 ? 0.19 : 0.226) * front;
+          b(jacket, 0.303 * s, y, z, 0.105, 0.118, 0.047, 0, 0, -s * 0.239);
+          for (const d of both)
+            rod(
+              ivory,
+              0.303 * s,
+              y + 0.047,
+              z + 0.028 * front,
+              0.303 * s + 0.034 * d,
+              y + 0.006,
+              z + 0.028 * front,
+              0.017,
+            );
+        }
+      }
+    }),
+    gunmetal,
+  );
+  part(
+    a.torso,
+    role + "Signal",
+    detail(({ rod, b }) => {
+      for (let s of both) {
+        const y = i === 3 || i === 4 ? 0.411 : 0.439;
+        const z = i === 3 || i === 4 ? 0.221 : 0.257;
+        for (const d of both)
+          rod(
+            frost,
+            0.303 * s,
+            y + 0.006,
+            z,
+            0.303 * s + 0.034 * d,
+            y - 0.032,
+            z,
+            0.019,
+          );
+        if (i < 3) {
+          b(light, 0.245 * s, 0.327, 0.352, 0.064, 0.097, 0.016);
+          if (i === 2)
+            for (let j = 0; j < 3; j++)
+              b(
+                light,
+                s * 0.317,
+                0.965 + 0.045 * j,
+                0.321,
+                0.101,
+                0.011,
+                0.018,
+              );
+        } else {
+          rod(light, s * 0.094, 0.261, 0.331, s * 0.074, 0.21, 0.352, 0.014);
+        }
+      }
+    }),
+    lamps,
+  );
+  a.focusMesh = part(
+    a.arms,
+    "focus" + a.i,
+    arsenal(a.kind, 0, 0, 0).focus,
+    lamps,
+  );
+  return rig;
+}
+
+export function greaves(kind, armour) {
+  const [, , , paint, trim] = factions[kind - 12];
+  return armour === 2
+    ? [2, paint, trim]
+    : armour === 1
+      ? [1, trim, paint]
+      : [2, trim, paint];
+}
+
+export function plates(model, option) {
+  const i = model - 13,
+    [, , base, paint, trim] = factions[i],
+    heavy = option === 2;
+  return detail(({ b, p, rod, l }) => {
+    for (let s of both) {
+      if (heavy) {
+        const x = s * (i === 3 || i === 4 ? 0.42 : 0.489);
+        l(
+          jacket,
+          x,
+          0.441,
+          0.026,
+          [
+            [-0.185, 0.132, 0.241],
+            [-0.092, 0.205, 0.365],
+            [0.025, 0.19, 0.478],
+            [0.113, 0.141, 0.362],
+          ],
+          8,
+          0.416,
+          0,
+          0,
+          -s * 0.255,
+        );
+        for (let j = 0; j < 3; j++) {
+          const y = 0.344 + 0.057 * j;
+          for (let f of both) {
+            const z = f * (0.172 + j * 0.027);
+            b(
+              j === 1 ? paint : trim,
+              x,
+              y,
+              z,
+              0.185,
+              0.04,
+              0.069,
+              0,
+              0,
+              -s * 0.239,
+            );
+          }
+          b(
+            j === 1 ? paint : trim,
+            x + s * 0.088,
+            y,
+            0.034,
+            0.043,
+            0.035,
+            0.26,
+            0,
+            0,
+            -s * 0.239,
+          );
+        }
+        b(
+          metal,
+          0.203 * s,
+          0.193,
+          -0.194,
+          0.181,
+          0.216,
+          0.084,
+          0,
+          -s * 0.241,
+          -s * 0.229,
+        );
+        b(
+          trim,
+          0.21 * s,
+          0.219,
+          -0.242,
+          0.136,
+          0.046,
+          0.019,
+          0,
+          -s * 0.241,
+          -s * 0.229,
+        );
+      } else {
+        rod(leather, s * 0.237, 0.498, -0.11, s * 0.134, 0.055, -0.249, 0.079);
+        rod(trim, s * 0.211, 0.374, -0.179, s * 0.165, 0.168, -0.241, 0.03);
+        for (let k = 0; k < 5; k++) {
+          const x = s * (0.181 - 0.013 * k),
+            y = 0.335 - 0.057 * k;
+          b(jacket, x, y, -0.26, 0.093, 0.043, 0.064, 0, 0, -s * 0.201);
+          b(trim, x, y, -0.297, 0.059, 0.018, 0.015, 0, 0, -s * 0.201);
+        }
+        rod(leather, s * 0.227, 0.49, 0.101, s * 0.142, 0.136, 0.39, 0.06);
+        b(
+          trim,
+          s * 0.176,
+          0.347,
+          0.309,
+          0.084,
+          0.071,
+          0.079,
+          -0.18,
+          0,
+          s * 0.317,
+        );
+      }
+    }
+  });
+}
+
+export function pack(model, gear) {
+  const i = model - 13,
+    [, , base, paint, trim, light] = factions[i];
+  const mantle = i >= 3;
+  return detail(({ b, p, o, rod, arc, l }) => {
+    if (gear === 1) {
+      // A row of spare rounds on a low leather satchel.
+      const y = mantle ? 0.287 : 0.061,
+        z = mantle ? 0.339 : 0.393;
+      b(leather, 0, y, z, 0.314, 0.177, 0.123, -0.174);
+      b(metal, 0, y + 0.034, z + 0.057, 0.335, 0.08, 0.048, -0.174);
+      for (let j = -2; j <= 2; j++) {
+        const x = j * 0.058;
+        p(gold, x, y, z + 0.081, 0.043, 0.137, -0.175);
+        p(trim, x, y - 0.043, z + 0.088, 0.046, 0.029, -0.175);
+        rod(
+          silver,
+          x,
+          y + 0.059,
+          z + 0.068,
+          x,
+          y + 0.105,
+          z + 0.062,
+          0.041,
+          0.009,
+        );
+      }
+      b(jacket, 0, y - 0.021, z + 0.115, 0.313, 0.039, 0.02);
+      for (let s of both)
+        b(trim, s * 0.143, y - 0.023, z + 0.132, 0.031, 0.039, 0.014);
+    } else if (i === 0) {
+      // Rook's hot rounds travel down a curved brass feed.
+      for (let j = 0; j < 10; j++) {
+        const x = -0.288 + 0.064 * j,
+          y = 0.047 + 0.136 * (x / 0.288) ** 2;
+        p(black, x, y, 0.41, 0.062, 0.139, 0, x * 2.52);
+        p(trim, x, y, 0.413, 0.064, 0.074, 0, x * 2.52);
+        o(0xff532a, x, y + 0.073, 0.417, 0.055, 0.064, 0.058);
+      }
+    } else if (i === 1 || i === 3) {
+      // The same back scabbard carries dive spears or broadhead arrows.
+      const s = i === 1 ? -0.306 : -0.24;
+      b(leather, s, 0.283, 0.391, 0.161, 0.461, 0.143, -0.143, 0, 0.156);
+      for (let j = 0; j < 3; j++) {
+        const x = s + (j - 1) * 0.055,
+          y = 0.651 + (j % 2) * 0.082;
+        rod(gold, x, 0.338, 0.368, x - 0.036, y, 0.324, 0.026);
+        rod(
+          silver,
+          x - 0.036,
+          y,
+          0.324,
+          x - 0.038,
+          y + 0.125,
+          0.319,
+          0.093,
+          0.002,
+        );
+        if (i === 1)
+          for (const side of both)
+            rod(
+              trim,
+              x - 0.036,
+              y + 0.043,
+              0.317,
+              x - 0.034 + side * 0.051,
+              y - 0.017,
+              0.32,
+              0.036,
+              0.003,
+            );
+      }
+      for (let y of [0.14, 0.426])
+        b(trim, s, y, 0.455, 0.186, 0.038, 0.039, -0.139, 0, 0.138);
+    } else if (i === 2) {
+      p(metal, 0, 0.619, 0.39, 0.221, 0.387);
+      p(paint, 0, 0.619, 0.39, 0.229, 0.239);
+      for (let y of [0.496, 0.742]) p(gold, 0, y, 0.39, 0.238, 0.039);
+      p(trim, 0, 0.823, 0.39, 0.132, 0.059);
+      p(black, 0, 0.642, 0.512, 0.159, 0.044, axial);
+      p(light, 0, 0.642, 0.544, 0.129, 0.025, axial);
+      rod(black, 0, 0.642, 0.558, 0.027, 0.687, 0.558, 0.018);
+    } else if (i === 4) {
+      arc(gold, 0, 0.286, 0.393, 0.157, 0.031, 18);
+      l(
+        light,
+        0,
+        0.286,
+        0.393,
+        [
+          [-0.14, 0.004, 0.004],
+          [0, 0.18, 0.181],
+          [0.14, 0.004, 0.004],
+        ],
+        5,
+      );
+      for (let s of both)
+        b(trim, s * 0.153, 0.286, 0.396, 0.062, 0.062, 0.073, 0, 0, 0.785);
+    } else {
+      for (let s of both)
+        b(
+          paint,
+          s * 0.074,
+          0.211,
+          0.4,
+          0.104,
+          0.208,
+          0.067,
+          -0.14,
+          0,
+          s * 0.303,
+        );
+      p(gold, 0, 0.298, 0.406, 0.259, 0.082, axial);
+      p(trim, 0, 0.298, 0.461, 0.215, 0.041, axial);
+      p(base, 0, 0.298, 0.488, 0.159, 0.022, axial);
+      b(ivory, 0, 0.298, 0.501, 0.082, 0.082, 0.028, 0, 0, 0.785);
+    }
+  });
+}
+
+// Build a gun, its moving payload and an emissive insert as three cached
+// geometries. Optical attachments keep the muzzle in the same sight line.
+export function arsenal(kind, alt, mod, finish) {
+  const i = kind - 12,
+    [, , base, enamel, edge, light] = factions[i];
+  const paint = [enamel, 0xc3662c, 0x529ac8][finish],
+    trim = [edge, 0xffcc84, 0xd5fbff][finish],
+    dark = [base, 0x542819, 0x20445f][finish];
+  const [jack, dive, forge, wood, mage, royal] = factions.map(
+    (_, n) => n === i,
+  );
+  const precise = dive || wood || mage;
+  const length = (
+    alt
+      ? [0.927, 0.986, 0.892, 0.755, 0.783, 0.815]
+      : [1.038, 1.21, 1.094, 0.868, 1.056, 1.135]
+  )[i];
+  const muzzle =
+    -length -
+    (mod === 1 ? (precise ? 0.042 : 0.088) : 0) +
+    (mod === 2 && precise && !wood ? 0.042 : 0);
+  const drum = (jack && alt) || forge;
+  const precision = precise && mod === 1;
+  const extended = mod === 2 && !precise;
+  function scope({ p, b }, z, y) {
+    b(dark, 0, y * 0.52, z, 0.041, y, 0.16);
+    p(metal, 0, y, z, 0.085, 0.256, axial);
+    for (let s of both) p(trim, 0, y, z + 0.128 * s, 0.117, 0.064, axial);
+    p(black, 0, y, z - 0.159, 0.097, 0.013, axial);
+    p(light, 0, y, z - 0.167, 0.082, 0.011, axial);
+  }
+  const weapon = detail(({ l, o, b, p, rod, arc }) => {
+    if (wood) {
+      const { grip, tip, depth } = bowDimensions(alt, mod);
+      if (alt) {
+        b(dark, 0, 0, -0.312, 0.099, 0.118, 0.557);
+        b(paint, -0.042, 0, -0.378, 0.075, 0.15, 0.252);
+        for (let j = 0; j < 4; j++)
+          b(trim, -0.083, 0, -0.286 - j * 0.048, 0.019, 0.119, 0.026);
+      }
+      p(leather, 0, 0, grip, 0.072, 0.264);
+      for (let s of both) {
+        p(trim, 0, s * 0.105, grip, 0.092, 0.028);
+        const bend = tip * 0.51 * s;
+        rod(paint, 0, 0.113 * s, grip, 0, bend, grip - 0.051, 0.101, 0.088);
+        rod(
+          dark,
+          0,
+          bend,
+          grip - 0.051,
+          0,
+          0.911 * tip * s,
+          depth - 0.036,
+          0.091,
+          0.052,
+        );
+        rod(
+          trim,
+          0,
+          0.911 * tip * s,
+          depth - 0.036,
+          0,
+          tip * s,
+          depth,
+          0.064,
+          0.02,
+        );
+        rod(
+          trim,
+          0,
+          bend,
+          grip - 0.083,
+          0,
+          bend + 0.115 * s,
+          grip - 0.124,
+          0.039,
+          0.001,
+        );
+        rod(
+          trim,
+          0,
+          0.137 * s,
+          grip - 0.038,
+          0,
+          bend,
+          grip - 0.084,
+          0.026,
+          0.03,
+        );
+        if (!alt) {
+          rod(
+            trim,
+            0,
+            bend + 0.076 * s,
+            grip - 0.015,
+            0,
+            bend + 0.198 * s,
+            grip - 0.065,
+            0.056,
+            0.003,
+          );
+          rod(
+            paint,
+            0,
+            bend + 0.154 * s,
+            grip + 0.056,
+            0,
+            bend + 0.241 * s,
+            grip + 0.077,
+            0.052,
+            0.004,
+          );
+        }
+        if (mod === 2) rod(trim, 0, bend, grip, 0, tip * s, depth, 0.021);
+        if (precision)
+          rod(
+            trim,
+            0,
+            0.137 * s,
+            grip,
+            0,
+            0.196 * s,
+            grip - 0.137,
+            0.057,
+            0.023,
+          );
+      }
+      if (precision) arc(trim, 0.062, 0.143, grip - 0.053, 0.064, 0.018, 14);
+      return;
+    }
+    // Trigger hand remains on the stock while the other hand reloads.
+    b(dark, 0, -0.056, -0.245, 0.061, 0.176, 0.073, -0.183);
+    o(metal, 0.018, -0.091, -0.245, 0.126, 0.141, 0.118);
+    for (let j = 0; j < 3; j++)
+      b(black, 0.019, -0.066 - 0.027 * j, -0.294, 0.081, 0.021, 0.033);
+    if (mage) {
+      const z = muzzle + 0.073;
+      rod(dark, 0, 0, 0.031, 0, 0, z + 0.1, 0.074, 0.057);
+      const t = alt ? 0.117 : 0.189;
+      for (let j = 0; j < 5; j++)
+        p(trim, 0, 0, -0.041 - j * 0.122, 0.091, 0.027, axial);
+      p(paint, 0, 0, -0.431, 0.089, 0.171, axial);
+      p(trim, 0, 0, z + 0.155, 0.133, 0.108, axial);
+      o(paint, 0, 0, 0.043, 0.148, 0.139, 0.144);
+      arc(trim, 0, 0, z, t, 0.026, 18);
+      for (let j = 0; j < (alt ? 3 : 6); j++) {
+        const r = (j * PI) / (alt ? 1.5 : 3),
+          x = Math.cos(r),
+          y = Math.sin(r);
+        rod(paint, 0, 0, z + 0.196, t * x, t * y, z, 0.044, 0.036);
+        rod(
+          trim,
+          x * t,
+          y * t,
+          z,
+          x * t * 1.247,
+          y * t * 1.247,
+          z - 0.103,
+          0.057,
+          0.003,
+        );
+      }
+      if (precision) arc(paint, 0, 0, z, t + 0.037, 0.018, 20);
+      if (mod === 2)
+        for (let j = 0; j < 3; j++)
+          p(light, 0, 0, z + 0.192 + j * 0.04, 0.091, 0.022, axial);
+      return;
+    }
+    b(dark, 0, -0.022, -0.129, 0.093, 0.116, 0.29);
+    b(paint, 0, -0.019, -0.012, 0.106, 0.141, 0.063);
+    b(paint, 0, 0.009, -0.351, 0.135, 0.146, 0.253);
+    b(metal, 0, 0, -0.517, 0.094, 0.089, 0.171);
+    for (let s of both) {
+      b(trim, 0.063 * s, 0.036, -0.338, 0.023, 0.034, 0.202);
+      b(trim, 0.067 * s, -0.03, -0.302, 0.021, 0.018, 0.142);
+      if (extended) b(trim, 0.071 * s, -0.052, -0.376, 0.022, 0.029, 0.115);
+    }
+    if (dive) {
+      p(paint, 0, 0, -0.623, 0.136, 0.162, axial);
+      for (let x of alt ? [-0.076, 0.076] : [0]) {
+        const w = alt ? 0.095 : 0.133;
+        p(metal, x, 0, -0.692, w, 0.263, axial);
+        for (let j = 0; j < 4; j++)
+          p(trim, x, 0, -0.594 - 0.066 * j, w + 0.025, 0.024, axial);
+        rod(silver, x, 0, -0.718, x, 0, muzzle + 0.047, 0.033);
+        rod(
+          trim,
+          x,
+          0,
+          muzzle + 0.123,
+          x,
+          0,
+          muzzle,
+          alt ? 0.08 : 0.124,
+          0.004,
+        );
+        for (let s of both) {
+          rod(
+            trim,
+            x,
+            0,
+            muzzle + 0.064,
+            x,
+            0.106 * s,
+            muzzle + 0.169,
+            0.049,
+            0.005,
+          );
+          if (!alt)
+            rod(
+              silver,
+              0,
+              0,
+              muzzle + 0.109,
+              s * 0.121,
+              0,
+              muzzle + 0.226,
+              0.049,
+              0.003,
+            );
+        }
+      }
+      if (precision) scope({ p, b }, -0.348, 0.126);
+      if (mod === 2)
+        for (let s of both)
+          rod(trim, 0, 0, -0.372, s * 0.102, 0.061, -0.706, 0.034);
+      return;
+    }
+    const barrel = forge
+      ? alt
+        ? 0.192
+        : 0.263
+      : jack && !alt
+        ? 0.169
+        : royal && !alt
+          ? 0.095
+          : 0.119;
+    const fore = muzzle + 0.084;
+    p(metal, 0, 0, (fore - 0.47) / 2, barrel, -fore - 0.47, axial);
+    if (jack && !alt) {
+      for (let j = 0; j < 4; j++) {
+        const x = 0.056 * Math.cos(j * axial),
+          y = 0.056 * Math.sin(j * axial);
+        p(silver, x, y, -0.81, 0.049, 0.361, axial);
+        p(black, x, y, muzzle + 0.049, 0.038, 0.023, axial);
+      }
+    }
+    const strips = forge ? 4 : 3;
+    for (let j = 0; j < strips; j++) {
+      const z = -0.587 + ((fore + 0.65) * j) / (strips - 1);
+      p(j % 2 ? trim : paint, 0, 0, z, barrel + 0.027, 0.041, axial);
+    }
+    p(paint, 0, 0, fore, barrel * 1.21, 0.148, axial);
+    p(trim, 0, 0, muzzle + 0.017, barrel * 1.24, 0.035, axial);
+    p(black, 0, 0, muzzle, barrel * 0.933, 0.013, axial);
+    if (mod === 1) {
+      for (let s of both)
+        rod(
+          trim,
+          s * 0.057,
+          0.04,
+          -0.476,
+          s * barrel * 0.551,
+          0.039,
+          muzzle + 0.091,
+          0.042,
+          0.027,
+        );
+      p(dark, 0, 0, muzzle + 0.059, barrel * 1.293, 0.035, axial);
+    }
+    if (forge) {
+      if (alt)
+        for (let s of both) b(trim, 0, s * 0.127, -0.724, 0.073, 0.067, 0.304);
+      else
+        for (let j = 0; j < 6; j++) {
+          const x = 0.149 * Math.sin((j * PI) / 3),
+            y = 0.149 * Math.cos((j * PI) / 3);
+          rod(
+            trim,
+            x,
+            y,
+            muzzle + 0.102,
+            x * 0.889,
+            y * 0.889,
+            muzzle - 0.051,
+            0.052,
+            0.017,
+          );
+        }
+    } else if (royal) {
+      if (alt) {
+        b(trim, 0, 0.086, -0.375, 0.08, 0.061, 0.293);
+        for (let j = 0; j < 4; j++)
+          b(metal, 0, 0.098, -0.301 - 0.051 * j, 0.095, 0.031, 0.022);
+      } else scope({ p, b }, -0.35, 0.133);
+      for (let s of both) {
+        b(trim, 0.072 * s, 0.013, -0.336, 0.042, 0.107, 0.115, 0, 0, s * 0.567);
+        rod(trim, 0, 0, -0.59, 0, 0.146 * s, -0.697, 0.071, 0.004);
+      }
+    } else {
+      b(dark, 0, 0.082, -0.339, 0.085, 0.058, 0.201);
+      b(trim, 0, 0.117, -0.409, 0.05, 0.061, 0.039);
+      for (let j = 0; j < 4; j++)
+        b(metal, 0, 0.025, -0.427 - 0.027 * j, 0.144, 0.063, 0.019);
+    }
+  });
+  const payload = detail(({ p, b, o, rod }) => {
+    if (wood) {
+      const n = -muzzle - 0.047;
+      p(ivory, 0, 0, -n * 0.5, 0.019, n, axial);
+      rod(trim, 0, 0, -n + 0.037, 0, 0, -n, 0.062, 0.003);
+      for (let s of both)
+        b(paint, 0, s * 0.026, -0.073, 0.017, 0.049, 0.126, -s * 0.239);
+    } else if (mage) {
+      o(paint, 0, -0.012, 0, 0.112, 0.122, 0.14);
+      p(trim, 0, -0.016, 0, 0.123, 0.036, axial);
+    } else if (drum || dive) {
+      const d = extended ? 0.286 : dive ? 0.206 : 0.241;
+      b(metal, 0, 0, 0, 0.113, 0.136, 0.099);
+      p(dark, 0, -0.074, 0, d, 0.183, 0, axial);
+      for (let s of both) {
+        p(paint, s * 0.098, -0.074, 0, d * 0.859, 0.038, 0, axial);
+        p(trim, s * 0.119, -0.074, 0, d * 0.416, 0.019, 0, axial);
+        p(black, s * 0.132, -0.074, 0, d * 0.216, 0.017, 0, axial);
+        if (extended)
+          for (let j = 0; j < 6; j++) {
+            const t = (j * PI) / 3;
+            p(
+              trim,
+              s * 0.124,
+              -0.074 + 0.095 * Math.cos(t),
+              0.095 * Math.sin(t),
+              0.019,
+              0.019,
+              0,
+              axial,
+            );
+          }
+      }
+    } else {
+      const h = extended ? 0.275 : 0.182;
+      b(dark, 0, -h * 0.5, 0, 0.082, h, 0.117);
+      b(paint, 0, -h + 0.048, 0, 0.088, 0.077, 0.124);
+      b(trim, 0, -h + 0.01, 0, 0.091, 0.025, 0.127);
+      for (let s of both) b(trim, s * 0.044, -0.081, 0, 0.009, 0.106, 0.033);
+    }
+  });
+  const focus = detail(({ l, p, b, o, rod }) => {
+    if (mage) {
+      const z = muzzle + 0.073,
+        d = alt ? 0.067 : 0.113;
+      l(
+        light,
+        0,
+        0,
+        z,
+        [
+          [-d, 0.008, 0.008],
+          [0, d * 1.644, d * 1.64],
+          [d, 0.009, 0.008],
+        ],
+        5,
+      );
+      for (let s of both)
+        b(
+          alt ? frost : ivory,
+          0.158 * s,
+          0,
+          z,
+          0.045,
+          0.045,
+          0.045,
+          0,
+          0,
+          0.786,
+        );
+    } else if (wood) {
+      for (let s of both)
+        b(
+          light,
+          0,
+          0.114 * s,
+          bowDimensions(alt, mod).grip,
+          0.092,
+          0.019,
+          0.088,
+        );
+    } else if (dive) p(light, 0, 0.051, -0.582, 0.063, 0.046, axial);
+    else if (forge) {
+      p(light, 0, 0, muzzle - 0.008, alt ? 0.09 : 0.173, 0.019, axial);
+      for (let s of both)
+        b(light, s * (alt ? 0.103 : 0.136), 0.024, -0.717, 0.014, 0.049, 0.194);
+    } else if (royal) {
+      if (alt) b(light, 0, 0.113, -0.446, 0.101, 0.025, 0.023);
+      else p(light, 0, 0.133, -0.513, 0.081, 0.014, axial);
+    } else p(light, 0, 0, muzzle + 0.118, 0.214, 0.018, axial);
+  });
+  return { muzzle, weapon, payload, focus, drum };
+}
+
+// Keep the sight ray fixed while canting the bow and folding long barrels
+// for the roll. Stag reuses the solved string release from the archer.
+export function hold(a, aim, fold, reload, display, swell = 0) {
+  const { arms, kind } = a;
+  if (display) {
+    a.commander.carry(swell);
+    if (kind === 15) {
+      arms.position.set(0.302, 0.165, -0.243);
+      arms.rotation.set(-0.146, 1.081, a.alt ? -0.8 : 0.314, "YXZ");
+    }
+  } else {
+    arms.position.z -= 0.091 * (1 - fold);
+    if (kind === 15) {
+      arms.position.x -= 0.058 * aim;
+      arms.position.y += 0.047 * aim;
+      arms.rotation.z +=
+        (a.alt ? -1.344 : 0.156 + 0.415 * (1 - aim)) * (1 - fold) +
+        0.813 * fold;
+    } else if (kind === 16) {
+      arms.rotation.x += 0.26 * (1 - aim) * (1 - fold) * (1 - reload);
+    }
+  }
+  if (a.portrait) {
+    arms.position.y -= 0.246;
+    arms.rotation.x = -0.613;
+    if (kind === 15) arms.rotation.z = -1.187;
+  }
+  if (kind === 15) a.draw = a.alt ? 1 - reload : aim;
 }

@@ -222,6 +222,76 @@ items.perk.push(
     ["Piston", "Restore 10 HP per foe hit by Quake."],
   ],
 );
+
+// A recruited commander has the same equipment slots as the rest of the squad.
+items.weapon.push(
+  [
+    ["Repeater", "Five-round bursts with a steady kick."],
+    ["Drum rifle", "Longer bursts from a forty-round drum."],
+  ],
+  [
+    ["Harpoon gun", "Heavy single spears with a narrow spread."],
+    ["Twin spears", "Fire in pairs with a faster reload."],
+  ],
+  [
+    ["Forge cannon", "Heavy shells fired in pairs on Auto."],
+    ["Slag launcher", "Faster three-round bursts with a wider spread."],
+  ],
+  [
+    ["Greatbow", "High damage and pinpoint accuracy."],
+    ["Crossbow", "Fast, light bolts fired in pairs on Auto."],
+  ],
+  [
+    ["Veil staff", "Paired bolts of spirit energy."],
+    ["Spirit wand", "Lighter three-bolt volleys and a faster reload."],
+  ],
+  [
+    ["Royal rifle", "Three-round bursts with high precision."],
+    ["Gilded SMG", "Rapid fire from a thirty-round magazine."],
+  ],
+);
+items.mod.push(
+  items.mod[0],
+  longMod("Range sight", "Light shaft"),
+  items.mod[3],
+  longMod("Horn sight", "Light string"),
+  longMod("Focus lens", "Quick cast"),
+  items.mod[0],
+);
+items.gear.push(
+  ["Hot rounds", "Each Barrage round deals 5 extra damage."],
+  ["Barbed tips", "Each Harpoon deals 20 extra damage."],
+  ["Fuel tank", "Meltdown deals 10 extra damage per pulse to the main target."],
+  ["Broadheads", "Hunt deals 30 extra damage."],
+  ["Soul crystal", "Siphon drains 10 extra HP per target."],
+  ["Royal seal", "Each Edict shot deals 12 extra damage."],
+);
+items.perk.push(
+  [
+    ["Last word", "The final Barrage round deals 45 extra damage."],
+    ["Steel jacket", "Barrage pierces armour."],
+  ],
+  [
+    ["Anchor chain", "Harpoon pins both foes instead of delaying their shots."],
+    ["Deep hooks", "Harpoon delays attacks for 2s instead of 1s."],
+  ],
+  [
+    ["White heat", "Meltdown deals 8 extra damage per hit."],
+    ["Molten core", "Meltdown ignores armour."],
+  ],
+  [
+    ["Quarry", "Hunt marks grant 50% bonus damage instead of 25%."],
+    ["Snare", "Hunt also pins the target."],
+  ],
+  [
+    ["Blood pact", "Siphon heals for 75% of the damage dealt."],
+    ["Wither", "Siphon ignores armour."],
+  ],
+  [
+    ["Royal guard", "Edict protects the squad for 3s instead of 2s."],
+    ["Decree", "Every shot ordered by Edict pierces armour."],
+  ],
+);
 const glyph = (p) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>';
 const checkmark = glyph("M4 12l5 5L20 6"),
@@ -280,16 +350,35 @@ export function createArmoury(studio, profile, cards, back) {
     $("tabs").append(b);
     return b;
   });
-  const pageIds = () =>
-    ids
-      .map((_, i) => i)
-      .filter((i) => available(profile, i) && i < 6 === selected < 6);
-  $("moreCrew").onclick = () =>
-    choose(selected < 6 ? profile.hired.slice().sort((a, b) => a - b)[0] : 0);
+  const category = (i) => Math.floor(i / 6);
+  const crewPages = () =>
+    [0, 1, 2]
+      .map((page) =>
+        ids
+          .map((_, i) => i)
+          .filter((i) => available(profile, i) && category(i) === page),
+      )
+      .filter((page) => page.length);
+  const pageIds = () => crewPages().find((page) => page.includes(selected));
+  $("moreCrew").onclick = () => {
+    const pages = crewPages(),
+      index = pages.findIndex((page) => page.includes(selected));
+    choose(pages[(index + 1) % pages.length][0]);
+  };
   function choose(i) {
     if (!available(profile, i)) return;
-    $("moreCrew").hidden = !profile.hired.length;
-    $("moreCrew").innerHTML = (i < 6 ? "1/2" : "2/2") + glyph("M8 4l8 8-8 8");
+    const pages = crewPages(),
+      index = pages.findIndex((page) => page.includes(i));
+    $("moreCrew").hidden = pages.length < 2;
+    $("moreCrew").innerHTML =
+      index + 1 + "/" + pages.length + glyph("M8 4l8 8-8 8");
+    $("moreCrew").setAttribute(
+      "aria-label",
+      "Next armoury page · " +
+        ["Starters", "Mercenaries", "Bosses"][
+          category(pages[(index + 1) % pages.length][0])
+        ],
+    );
     selected = i;
     angle = -0.21;
     const m = profile.members[ids[i]];
@@ -302,7 +391,7 @@ export function createArmoury(studio, profile, cards, back) {
       ? "Lv " + (level + 1) + " · " + nextReward(level + 1)
       : "Mastery complete";
     portraits.forEach((card, j) => {
-      card.hidden = !available(profile, j) || i < 6 !== j < 6;
+      card.hidden = !pages[index].includes(j);
       card.setAttribute("aria-pressed", String(i === j));
       card.querySelector("small").textContent =
         "LV " + progress(profile.members[ids[j]]).level;

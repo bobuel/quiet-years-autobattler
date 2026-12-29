@@ -188,6 +188,97 @@ export const roster = [
     spread: 0.098,
     kick: 0.15,
   },
+
+  {
+    name: "Rook",
+    role: "Outlaw",
+    ability: "Barrage",
+    hp: 137,
+    cooldown: 10,
+    weapon: "Repeater",
+    damage: 9,
+    interval: 0.16,
+    mag: 24,
+    load: 1.86,
+    burst: 5,
+    spread: 0.069,
+    kick: 0.075,
+  },
+  {
+    name: "Kraken",
+    role: "Diver",
+    ability: "Harpoon",
+    hp: 146,
+    cooldown: 11,
+    weapon: "Harpoon gun",
+    damage: 40,
+    interval: 0.9,
+    mag: 6,
+    load: 1.97,
+    burst: 1,
+    spread: 0.028,
+    kick: 0.145,
+  },
+  {
+    name: "Furnace",
+    role: "Smith",
+    ability: "Meltdown",
+    hp: 172,
+    cooldown: 12,
+    weapon: "Forge cannon",
+    damage: 33,
+    interval: 0.76,
+    mag: 8,
+    load: 2.16,
+    burst: 2,
+    spread: 0.082,
+    kick: 0.154,
+  },
+  {
+    name: "Stag",
+    role: "Huntsman",
+    ability: "Hunt",
+    hp: 121,
+    cooldown: 10,
+    weapon: "Greatbow",
+    damage: 54,
+    interval: 1.08,
+    mag: 7,
+    load: 1.98,
+    burst: 1,
+    spread: 0.019,
+    kick: 0.107,
+  },
+  {
+    name: "Oracle",
+    role: "Seer",
+    ability: "Siphon",
+    hp: 105,
+    cooldown: 12,
+    weapon: "Veil staff",
+    damage: 24,
+    interval: 0.52,
+    mag: 10,
+    load: 1.7,
+    burst: 2,
+    spread: 0.048,
+    kick: 0.101,
+  },
+  {
+    name: "Regent",
+    role: "Sovereign",
+    ability: "Edict",
+    hp: 159,
+    cooldown: 14,
+    weapon: "Royal rifle",
+    damage: 14,
+    interval: 0.28,
+    mag: 18,
+    load: 1.9,
+    burst: 3,
+    spread: 0.056,
+    kick: 0.087,
+  },
 ];
 // Equipment is resolved once per combatant. Never mutate the shared starter
 // definitions or a saved loadout when a mission or an upgrade begins.
@@ -315,6 +406,67 @@ const alternate = [
     spread: 0.122,
     kick: 0.068,
   },
+
+  {
+    weapon: "Drum rifle",
+    damage: 6,
+    interval: 0.105,
+    mag: 40,
+    load: 2.32,
+    burst: 8,
+    spread: 0.091,
+    kick: 0.066,
+  },
+  {
+    weapon: "Twin spears",
+    damage: 23,
+    interval: 0.49,
+    mag: 10,
+    load: 1.8,
+    burst: 2,
+    spread: 0.055,
+    kick: 0.104,
+  },
+  {
+    weapon: "Slag launcher",
+    damage: 19,
+    interval: 0.41,
+    mag: 12,
+    load: 1.98,
+    burst: 3,
+    spread: 0.104,
+    kick: 0.105,
+  },
+  {
+    weapon: "Crossbow",
+    damage: 29,
+    interval: 0.61,
+    mag: 10,
+    load: 1.82,
+    burst: 2,
+    spread: 0.042,
+    kick: 0.093,
+  },
+  {
+    weapon: "Spirit wand",
+    damage: 13,
+    interval: 0.25,
+    mag: 16,
+    load: 1.6,
+    burst: 3,
+    spread: 0.069,
+    kick: 0.082,
+  },
+  {
+    weapon: "Gilded SMG",
+    damage: 7,
+    interval: 0.12,
+    mag: 30,
+    load: 1.72,
+    burst: 6,
+    spread: 0.09,
+    kick: 0.065,
+  },
 ];
 export function buildKit(i, loadout = {}) {
   const level = Math.min(10, Math.max(1, Math.floor(loadout.level) || 1));
@@ -341,9 +493,9 @@ export function buildKit(i, loadout = {}) {
   };
   // Shared mod families. The quiver changes the base capacity before reloads.
   if (i === 8 && gear === 2) k.mag += 3;
-  const braced = [0, 3, 4, 6, 10, 11].includes(i),
+  const braced = [0, 3, 4, 6, 10, 11, 12, 14, 17].includes(i),
     quick = [1, 5, 9].includes(i),
-    precision = [2, 7, 8].includes(i);
+    precision = [2, 7, 8, 13, 15, 16].includes(i);
   if (mod === 1) {
     if (braced) k.spread *= 0.65;
     if (quick) {
@@ -354,7 +506,7 @@ export function buildKit(i, loadout = {}) {
   }
   if (mod === 2) {
     if (braced) {
-      k.mag += i === 3 || i === 11 ? 4 : 8;
+      k.mag += i === 3 || i === 11 || i === 14 ? 4 : 8;
       k.load += 0.35;
     }
     if (quick) {
@@ -475,6 +627,31 @@ const trials = {
     [214, "Gunner", "Bulwark", "Captain", "Rifle"],
     [260, "Gunner", "Warden", "Captain", "Gunner"],
   ],
+  // Recruited commanders fight against their former faction in their trials.
+  12: [
+    [185, "Raider", "Scorcher", "Raider", "Rifle"],
+    [243, "Gunner", "Scorcher", "Medic", "Raider"],
+  ],
+  13: [
+    [193, "Harpooner", "Bulwark", "Rifle", "Raider"],
+    [246, "Spotter", "Bulwark", "Harpooner", "Rifle"],
+  ],
+  14: [
+    [200, "Welder", "Gunner", "Rifle", "Raider"],
+    [250, "Welder", "Bulwark", "Captain", "Rifle"],
+  ],
+  15: [
+    [193, "Hunter", "Rifle", "Raider", "Hunter"],
+    [253, "Hunter", "Captain", "Spotter", "Hunter"],
+  ],
+  16: [
+    [205, "Hexer", "Raider", "Rifle", "Hexer"],
+    [254, "Medic", "Gunner", "Hexer", "Rifle"],
+  ],
+  17: [
+    [206, "Sentinel", "Rifle", "Raider", "Gunner"],
+    [256, "Spotter", "Sentinel", "Rifle", "Medic"],
+  ],
 };
 // Keep both lists in region order, independent of the mission IDs.
 export const specialistRoles = [
@@ -485,15 +662,14 @@ export const specialistRoles = [
   "Hexer",
   "Sentinel",
 ];
-export const bossRoles = [
-  "Rook",
-  "Kraken",
-  "Furnace",
-  "Stag",
-  "Oracle",
-  "Regent",
-];
-export const isBoss = (f) => bossRoles.includes(f?.role);
+const firstCommander = 12;
+export const bossRoles = roster
+  .slice(firstCommander, firstCommander + specialistRoles.length)
+  .map((k) => k.name);
+// A recruited commander has a hero slot and kit. Only hostiles get a
+// boss health bar, enlarged hit zones and a second combat phase.
+export const isBoss = (f) =>
+  bossRoles.includes(f?.role) && (f.i == null || f.i >= 3);
 export const guarded = (f, foes) =>
   (f.role === "Sentinel" || f.role === "Regent") &&
   f.hp > 0 &&
@@ -703,6 +879,7 @@ function unit(i, x, z, max) {
     down: 0,
     mark: null,
     tag: 0,
+    huntBonus: 0,
     aid: null,
     enraged: false,
     focus: null,
@@ -783,6 +960,12 @@ const signatures = {
   8: { type: "rain", times: [0.75, 1.1, 1.45] },
   10: { type: "hack", times: [0.35, 1.35, 2.35] },
   11: { type: "quake", times: [0.8] },
+  12: { type: "barrage", times: [0.15, 0.3, 0.45, 0.6, 0.75, 0.9] },
+  13: { type: "harpoon", times: [0.3, 0.6] },
+  14: { type: "meltdown", times: [0.45, 0.9, 1.35] },
+  15: { type: "hunt", times: [0.48] },
+  16: { type: "siphon", times: [0.35, 0.7, 1.05] },
+  17: { type: "edict", times: [0.2, 0.35, 0.5] },
 };
 // Lock a chain to the selected foe, then hop to the closest unvisited foe.
 function chainFrom(first, foes) {
@@ -987,10 +1170,8 @@ export class Battle {
       return;
     }
     const { type, times } = signatures[source.kind];
-    const schedule = times.slice(
-      0,
-      type === "tempest" ? targets.length : times.length,
-    );
+    const chain = type === "tempest" || type === "harpoon" || type === "siphon";
+    const schedule = chain ? times.slice(0, targets.length) : times;
     const effect = {
       ...origin,
       type,
@@ -999,6 +1180,16 @@ export class Battle {
       phase: 0,
       next: 0,
     };
+    if (type === "hunt") source.rollCD = 0;
+    if (type === "edict") {
+      const protection = k.perk === 1 ? 3 : 2;
+      // Preserve Arthur's longer shield and never resurrect a spent trigger.
+      if (!this.shield) this.shieldTrigger = false;
+      if (this.shield < protection) {
+        this.shield = protection;
+        this.shieldOwner = source;
+      }
+    }
     if (type === "hack") {
       // Erase the warning immediately. Rounds already fired keep their original aim.
       target.mark = target.aid = null;
@@ -1023,6 +1214,8 @@ export class Battle {
   pulse(effect, index) {
     const { type, source, target, targets } = effect;
     const { gear, perk } = source.kit;
+    if (source.kind >= firstCommander)
+      return this.commanderPulse(effect, index);
     if (type === "hack") {
       if (!target.hp) return;
       // Aim for a new victim on each shot, falling back to an overload if
@@ -1085,23 +1278,102 @@ export class Battle {
       source.specialty = true;
     }
   }
+  commanderPulse(effect, index) {
+    const { type, source, targets } = effect;
+    const { gear, perk } = source.kit;
+    // Only Barrage and Edict retarget. Other attacks keep their cast order
+    // so enemies that fall between pulses cannot be struck or drained twice.
+    const hit = (target, damage, pierce = false, shooter = source) => {
+      if (!target?.hp) return;
+      const before = target.hp;
+      this.specialHit(shooter, target, damage, pierce, {
+        signature: type,
+        index,
+      });
+      source.specialty = true;
+      const pulse = { type, source: shooter, target, index };
+      if (type === "siphon") {
+        const ally = living(this.heroes).sort(
+          (a, b) => a.hp / a.max - b.hp / b.max,
+        )[0];
+        if (ally) {
+          const drain = Math.round(
+            (before - target.hp) * (perk === 1 ? 0.75 : 0.5),
+          );
+          this.restore(ally, drain, source);
+          pulse.healer = ally;
+        }
+      }
+      this.send("signatureHit", pulse);
+    };
+    switch (type) {
+      case "barrage":
+        hit(
+          targets.find((f) => f.hp),
+          24 + (gear === 2 ? 5 : 0) + (index === 5 && perk === 1 ? 45 : 0),
+          perk === 2,
+        );
+        break;
+      case "harpoon": {
+        const foe = targets[index];
+        hit(foe, gear === 2 ? 90 : 70, true);
+        if (foe.hp) {
+          if (perk === 1) this.pin(foe);
+          else this.delayAttack(foe, perk === 2 ? 2 : 1);
+        }
+        break;
+      }
+      case "meltdown":
+        for (const foe of targets.slice(0, 2)) {
+          const burn = foe === targets[0] ? 32 + (gear === 2 ? 10 : 0) : 20;
+          hit(foe, burn + (perk === 1 ? 8 : 0), perk === 2);
+          if (!index) this.pin(foe);
+        }
+        break;
+      case "hunt": {
+        const foe = targets[0];
+        hit(foe, gear === 2 ? 160 : 130, true);
+        if (foe.hp) {
+          foe.tag = 4;
+          foe.huntBonus = perk === 1 ? 50 : 25;
+          if (perk === 2) this.pin(foe);
+        }
+        break;
+      }
+      case "siphon":
+        hit(targets[index], gear === 2 ? 48 : 38, perk === 2);
+        break;
+      case "edict": {
+        const shooter = this.heroes[index];
+        if (shooter.hp)
+          hit(
+            targets.find((f) => f.hp),
+            gear === 2 ? 55 : 43,
+            perk === 2,
+            shooter,
+          );
+        break;
+      }
+    }
+  }
   // Specials use the existing damage resolver. They don't spend ammunition
   // or inflate weapon accuracy, kills or headshot counts on a handoff.
-  specialHit(source, target, damage, pierce = false) {
+  specialHit(source, target, damage, pierce = false, signature) {
     this.impact({
       ...checkpoint(target),
+      ...signature,
       source,
       target,
       damage: Math.round(damage * source.power),
       pierce,
     });
   }
-  delayAttack(f) {
+  delayAttack(f, seconds = 1) {
     if (f.mark) {
-      f.mark.left++;
-      f.mark.duration++;
-    } else if (f.aid) f.aid.delay = (f.aid.delay || 0) + 1;
-    else f.cd++;
+      f.mark.left += seconds;
+      f.mark.duration += seconds;
+    } else if (f.aid) f.aid.delay = (f.aid.delay || 0) + seconds;
+    else f.cd += seconds;
   }
   detonate(effect) {
     const { source, target, type, x, y, z, radius } = effect;
@@ -1219,12 +1491,13 @@ export class Battle {
     }
     if (h.i >= 3 && s.source?.i < 3) {
       const shooter = s.source;
-      if (h.tag > 0 && shooter.kind !== 1) {
-        h.tag = 0;
-        damage *= 1.25;
-        this.send("tagHit", h);
+      if (h.tag > 0 && (h.huntBonus || shooter.kind !== 1)) {
+        const bonus = h.huntBonus || 25;
+        h.tag = h.huntBonus = 0;
+        damage *= 1 + bonus / 100;
+        this.send("tagHit", h, bonus);
       }
-      if (shooter.kind === 2) {
+      if (shooter.kind === 2 && !s.signature) {
         if (s.volley) {
           if (s.salvo && ++s.salvo.hits >= 2) shooter.specialty = true;
           if (shooter.kit.perk === 2) {
@@ -1284,7 +1557,10 @@ export class Battle {
             ? 88
             : 50;
       if (h.stress >= threshold) {
-        if (s.source?.kind === 1 && s.source.kit.perk === 1) h.tag = 2;
+        if (s.source?.kind === 1 && s.source.kit.perk === 1 && !s.signature) {
+          h.tag = 2;
+          h.huntBonus = 0;
+        }
         this.pin(h);
       }
     }
@@ -1779,7 +2055,10 @@ export class Battle {
         a[field] = Math.max(0, a[field] - dt);
       if (a.hacked) a.hacked = a.hacked <= dt + 1e-8 ? 0 : a.hacked - dt;
       if (a.rampage) a.rampage = a.rampage <= dt + 1e-8 ? 0 : a.rampage - dt;
-      if (a.tag) a.tag = a.tag <= dt + 1e-8 ? 0 : a.tag - dt;
+      if (a.tag) {
+        a.tag = a.tag <= dt + 1e-8 ? 0 : a.tag - dt;
+        if (!a.tag) a.huntBonus = 0;
+      }
       if (!a.hp) a.down += dt;
       else if (a.regen && (a.regenWait -= dt) <= 1e-8) {
         this.restore(a, 6, a.healer);

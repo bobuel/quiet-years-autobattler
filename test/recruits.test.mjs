@@ -9,9 +9,9 @@ import {
   roster,
   step,
 } from "../battle.mjs";
-import { equip, offer, route } from "../campaign.mjs";
+import { equip, offer, regions, route } from "../campaign.mjs";
 
-const kinds = [6, 7, 8, 9, 10, 11];
+const kinds = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 // Keep guns silent so partial effects and travel times can be observed exactly.
 function scene(kind, options = {}, site = 0) {
   const events = [];
@@ -57,7 +57,7 @@ test("Each recruit has distinct weapons, both mod slots, a signature pack and ra
       assert.equal(modified({ path: 1, level: 6 }).damage, base.damage * 1.05);
       const first = modified({ mod: 1 }),
         second = modified({ mod: 2 });
-      if (kind === 7 || kind === 8) {
+      if ([7, 8, 13, 15, 16].includes(kind)) {
         assert.equal(first.spread, base.spread * 0.55);
         assert.equal(second.interval, base.interval * 0.8);
         assert.equal(second.spread, base.spread * 1.25);
@@ -67,7 +67,10 @@ test("Each recruit has distinct weapons, both mod slots, a signature pack and ra
         assert.equal(second.mag, base.mag + 8);
       } else {
         assert.equal(first.spread, base.spread * 0.65);
-        assert.equal(second.mag, base.mag + (kind === 11 ? 4 : 8));
+        assert.equal(
+          second.mag,
+          base.mag + (kind === 11 || kind === 14 ? 4 : 8),
+        );
       }
       if (kind === 8) assert.equal(modified({ gear: 2 }).mag, base.mag + 3);
     }
@@ -262,7 +265,7 @@ test("A stalled signature cannot spill over to the next wave or earn credit for 
 test("Each trial has a unique two-wave briefing and can be cleared on Auto or with handoffs", () => {
   const trials = new Set();
   for (const kind of kinds) {
-    const site = route[kind - 6];
+    const site = kind < 12 ? route[kind - 6] : regions[kind - 12].sites[1];
     assert.equal(new Battle(undefined, site).waves, 3);
     trials.add(
       JSON.stringify(
@@ -312,5 +315,5 @@ test("Each trial has a unique two-wave briefing and can be cleared on Auto or wi
       assert.ok(g.heroes[1].specialty);
     }
   }
-  assert.equal(trials.size, 6);
+  assert.equal(trials.size, kinds.length);
 });

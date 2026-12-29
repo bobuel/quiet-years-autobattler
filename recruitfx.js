@@ -1,3 +1,4 @@
+import { center } from "./battle.mjs";
 import * as T from "three";
 
 const { sin, cos, PI, abs, min, max, atan2 } = Math;
@@ -10,7 +11,16 @@ const mint = 0x3df5be,
   white = 0xfaffff,
   red = 0xff492d,
   pink = 0xff3ea9;
+const signals = {
+  barrage: 0xff603b,
+  harpoon: 0x4af2fc,
+  meltdown: 0xff7015,
+  hunt: 0x96f955,
+  siphon: 0xd685ff,
+  edict: 0xffd342,
+};
 const abilities = new Set([
+  ...Object.keys(signals),
   "flock",
   "tempest",
   "rain",
@@ -117,6 +127,24 @@ function effectsAudio() {
       env("lowpass", 440, 1200, 0.72, 0.33, 0, 0.51);
       env("sine", 156, 25, 1.06, 0.22, 0.71);
       env("lowpass", 2400, 100, 1.2, 0.85, 0.8);
+    } else if (type === "barrage" || type === "edict") {
+      const edict = type === "edict";
+      if (edict) env("triangle", 780, 190, 0.45, 0.04);
+      for (let i = 0; i < (edict ? 3 : 6); i++) {
+        env("lowpass", 2300, 115, 0.21, 0.43, 0.15 * i + 0.02);
+        env("highpass", 3250, 630, 0.1, 0.088, 0.15 * i + 0.02);
+      }
+    } else if (type === "meltdown") {
+      env("lowpass", 220, 2100, 1.35, 0.41, 0, 0.28);
+      for (const t of [0.45, 0.9, 1.35]) env("sine", 108, 28, 0.34, 0.18, t);
+    } else if (type === "siphon") {
+      for (const t of [0, 0.35, 0.7])
+        env("bandpass", 480, 3320, 0.59, 0.19, t, 0.17, 5);
+    } else if (type === "hunt" || type === "harpoon") {
+      const hunt = type === "hunt";
+      env("triangle", hunt ? 495 : 185, 65, 0.3, 0.081);
+      env("bandpass", 1220, 6300, hunt ? 0.45 : 0.27, 0.3, 0, 0.035, 3);
+      if (!hunt) env("bandpass", 1115, 6800, 0.28, 0.31, 0.3, 0.03, 4);
     } else if (type === 7) {
       env("sine", 630, 139, 0.25, 0.062);
       env("bandpass", 4200, 373, 0.42, 0.22);
@@ -728,24 +756,231 @@ export function createRecruitFX(scene) {
       }
     }
   }
+  // A cast telegraphs the projectile. Confirmed impacts use the actual recipient,
+  // including retargeted Barrage rounds and a different shooter for each Edict.
+  const muzzle = V(),
+    victim = V(),
+    point = V(),
+    trail = V(),
+    edge = V(),
+    prev = V(),
+    axis = V();
+  function volley(hit, t, heroes) {
+    const { type, times, targets, origin, duration } = hit;
+    const tint = signals[type];
+    if (type === "edict" && t < duration + 0.35) {
+      for (const h of heroes) {
+        if (!h.hp) continue;
+        const radius = 0.77 + min(0.36, t);
+        ring(h.x, 0.06, h.z, radius, tint);
+        for (let j = -3; j <= 3; j++) {
+          const a = j * 0.4;
+          const x = h.x + sin(a) * radius,
+            z = h.z - cos(a) * radius;
+          line(
+            point.set(x, 0.08, z),
+            edge.set(
+              x,
+              0.16 + (0.6 + cos(j * PI) * 0.27) * cap(1.6 - 2 * t),
+              z,
+            ),
+            0.04,
+            tint,
+          );
+        }
+      }
+    }
+    if (t >= duration || !origin) return;
+    if (type === "meltdown") {
+      for (const f of targets.slice(0, 2)) {
+        if (!f.hp) continue;
+        ring(f.x, 0.04, f.z, 1.05 - (0.26 * (t % 0.45)) / 0.45, tint);
+      }
+    }
+    for (const [i, when] of times.entries()) {
+      const journey =
+        type === "hunt"
+          ? 0.45
+          : type === "harpoon"
+            ? 0.29
+            : type === "meltdown"
+              ? 0.41
+              : type === "siphon"
+                ? 0.3
+                : 0.14;
+      const u = 1 - (when - t) / journey;
+      if (u < 0 || u > 1) continue;
+      const escort = type === "edict" ? heroes[i] : null;
+      if (escort && !escort.hp) continue;
+      if (escort)
+        muzzle.set(escort.x, 1.32 - 0.62 * escort.duck, escort.z - 0.65);
+      else muzzle.copy(origin);
+      const target =
+        type === "harpoon" || type === "siphon"
+          ? targets[i]
+          : type === "edict" || type === "barrage"
+            ? targets.find((f) => f.hp)
+            : targets[0];
+      if (!target?.hp) continue;
+      victim.set(target.x, center(target), target.z);
+      point.lerpVectors(muzzle, victim, u);
+      const arc =
+        type === "meltdown"
+          ? 2.5
+          : type === "siphon"
+            ? 1.25
+            : type === "hunt"
+              ? 0.55
+              : 0.14;
+      point.y += arc * 4 * u * (1 - u);
+      axis.subVectors(victim, muzzle);
+      axis.y += 4 * arc * (1 - 2 * u);
+      axis.normalize();
+      flare(muzzle.x, muzzle.y, muzzle.z, 1.28 * (1 - u), tint, 1.3);
+      if (type === "hunt" || type === "harpoon") {
+        arrow(point, axis, 1.63, tint);
+        if (type === "harpoon") {
+          line(muzzle, point, 0.028, tint);
+          for (const side of [-1, 1]) {
+            edge.copy(point).addScaledVector(axis, -0.36);
+            edge.x += side * 0.2;
+            line(point, edge, 0.074, tint);
+          }
+        } else {
+          for (const side of [-1, 1]) {
+            edge.copy(point).addScaledVector(axis, -1.55);
+            edge.x += side * 0.34;
+            line(point, edge, 0.05, tint);
+          }
+        }
+      }
+      if (type === "meltdown" || type === "siphon") {
+        const radius = type === "meltdown" ? 0.46 : 0.28;
+        shape(
+          fragment,
+          type === "meltdown" ? 0xffdd75 : 0x652191,
+          point.x,
+          point.y,
+          point.z,
+          radius,
+          radius,
+          radius,
+          t * 8,
+          i,
+          t * 5,
+        );
+        for (let j = 1; j <= (low ? 4 : 10); j++) {
+          const k = max(0, u - 0.024 * j);
+          trail.lerpVectors(muzzle, victim, k);
+          trail.y += arc * 4 * k * (1 - k);
+          flare(trail.x, trail.y, trail.z, radius * 4, tint, 0.8 - 0.052 * j);
+        }
+      } else {
+        trail.copy(point).addScaledVector(axis, -min(1.9, u * 10));
+        line(point, trail, 0.052, tint);
+      }
+      flare(point.x, point.y, point.z, 1.21, tint, 1.22);
+    }
+  }
+  function strike(hit, t) {
+    const { type, origin, x, y, z, healer } = hit,
+      tint = signals[type];
+    const life = cap(1 - t / 0.48);
+    sparks(x, y, z + 0.2, t, tint, 12);
+    if (type === "siphon" && healer?.hp) {
+      const u = cap(t / 0.47);
+      victim.set(x, y, z);
+      muzzle.set(healer.x, 1.25 - 0.64 * healer.duck, healer.z);
+      for (let j = 0; j <= (low ? 7 : 18); j++) {
+        const k = max(0, u - j * (low ? 0.05 : 0.02));
+        point.lerpVectors(victim, muzzle, k);
+        point.y += sin(k * PI) * 1.35;
+        point.x += sin(k * PI * 4) * 0.22;
+        if (j)
+          line(prev, point, 0.042 * (1 - j * 0.04), k > 0.67 ? mint : tint);
+        flare(
+          point.x,
+          point.y,
+          point.z,
+          j ? 0.43 : 1.28,
+          k > 0.67 ? mint : tint,
+          j ? 0.38 : 1.15,
+        );
+        prev.copy(point);
+      }
+    } else if (type === "meltdown") {
+      ring(x, 0.078, z, 1.33 * (1 - life) + 0.13, tint);
+      for (let j = 0; j < (low ? 4 : 9); j++) {
+        const r = (1 - life) * 0.79;
+        const size = life * (0.2 + 0.1 * cos(j * 6 + t * 14));
+        const h = 0.6 + (0.9 + sin(j * 13.1) * 0.51) * (1 - life);
+        const X = x + cos(j * 2.4) * r,
+          Z = z + sin(j * 2.4) * r;
+        shape(
+          fragment,
+          j % 2 ? tint : 0xffd442,
+          X,
+          h,
+          Z,
+          size,
+          size * 2,
+          size,
+          j,
+          t,
+          j * 0.2,
+        );
+        flare(X, h, Z, size * 6, tint, life);
+      }
+    } else if (type === "hunt") {
+      const r = 1.06 - 0.61 * t;
+      for (let j = 0; j < 4; j++) {
+        const k = (j * PI) / 2 + PI / 4;
+        point.set(x + r * cos(k), y + r * sin(k), z + 0.28);
+        trail.set(x + 0.34 * cos(k), y + 0.34 * sin(k), z + 0.28);
+        line(point, trail, 0.062 * life, tint);
+      }
+    } else if (t < 0.14 && origin) {
+      point.set(x, y, z);
+      trail.lerpVectors(origin, point, t / 0.14);
+      line(trail, point, 0.035 * life, tint);
+    }
+  }
   function projectile(shot) {
     const { x, y, z, origin, source, hacker } = shot;
     const kind = source.kind;
     if (
       !origin ||
-      !(hacker || shot.rampage || kind === 7 || kind === 8 || kind === 10)
+      !(hacker || shot.rampage || [7, 8, 10, 13, 14, 15, 16].includes(kind))
     )
       return;
     const u = cap(1 - shot.left / 0.15);
     a.set(x, y, z);
     b.subVectors(a, origin).normalize();
     a.lerpVectors(origin, a, u);
-    if (kind === 8) {
-      arrow(a, b, 0.94, red);
+    if (kind === 8 || kind === 15 || kind === 13) {
+      arrow(
+        a,
+        b,
+        kind === 13 ? 1.15 : 0.94,
+        kind === 15 ? signals.hunt : kind === 13 ? signals.harpoon : red,
+      );
       return;
     }
-    const tint = hacker || kind === 10 ? pink : kind === 7 ? cyan : gold;
-    const size = kind === 7 ? 0.17 : shot.rampage ? 0.045 : 0.088;
+    const tint =
+      kind === 14
+        ? signals.meltdown
+        : kind === 16
+          ? signals.siphon
+          : hacker || kind === 10
+            ? pink
+            : kind === 7
+              ? cyan
+              : gold;
+    const size = [7, 14, 16].includes(kind)
+      ? 0.17
+      : shot.rampage
+        ? 0.045
+        : 0.088;
     shape(fragment, white, a.x, a.y, a.z, size, size, size);
     flare(a.x, a.y, a.z, size * 7.6, tint, 1.26);
     c.lerpVectors(origin, a, 0.64);
@@ -762,14 +997,23 @@ export function createRecruitFX(scene) {
   function event(type, v, n, time = clock) {
     // Keep the cast long enough for recovery animation after the final
     // damage tick. All motion samples game.time, including paused replays.
-    if (abilities.has(type)) {
+    if (type === "signatureHit") {
+      recent.push({
+        type,
+        hit: { ...v, x: v.target.x, y: center(v.target), z: v.target.z },
+        time,
+        life: 0.48,
+      });
+    } else if (abilities.has(type)) {
       if (type !== "rampage")
         recent.push({ type, hit: v, time, life: v.duration + 0.88 });
       audio.play(type);
     } else if (type === "shot") {
       if (v.rampage) recent.push({ type, hit: v, time, life: 0.57 });
-      if (v.source.kind === 7 || v.source.kind === 8 || v.source.kind === 10)
-        audio.play(v.source.kind);
+      if ([7, 8, 10, 15, 16].includes(v.source.kind))
+        audio.play(
+          v.source.kind === 15 ? 8 : v.source.kind === 16 ? 7 : v.source.kind,
+        );
     } else if (type === "impact") {
       const kind = v.source?.kind;
       if (v.hacker || kind === 7 || kind === 8 || kind === 10) {
@@ -802,7 +1046,9 @@ export function createRecruitFX(scene) {
         recent.splice(i, 1);
         continue;
       }
-      if (type === "flock") flock(hit, age);
+      if (Object.hasOwn(signals, type)) volley(hit, age, game.heroes);
+      else if (type === "signatureHit") strike(hit, age);
+      else if (type === "flock") flock(hit, age);
       else if (type === "tempest") tempest(hit, age);
       else if (type === "rain") rain(hit, age);
       else if (type === "hack") hack(hit, age);

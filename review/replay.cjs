@@ -14,7 +14,37 @@ async function inspect(){
  if (state !== "ready") {
    const replayMoves={flock:[6,21],tempest:[7,36],rain:[8,42],rampage:[9,52],hack:[10,25],quake:[11,56],"phone-flock":[6,21],welcome:[6,21]}
    const bossIndex=regions.findIndex(r=>r.boss.toLowerCase()===state.replace(/^phone-/,""))
-   if(["map","boss-intel","phone-boss-intel"].includes(state)){
+   const bossMoves = {barrage:[12,23],harpoon:[13,14],meltdown:[14,43],hunt:[15,21],siphon:[16,32],edict:[17,15],"phone-harpoon":[13,14],"boss-welcome":[13,14]}
+   if(Object.hasOwn(bossMoves,state)){
+     const [kind,frames]=bossMoves[state];
+     profile.crests[kind-12]=1;
+     launchTrial(kind)
+     advance(42)
+     game.use(game.player)
+     advance(frames)
+     if(state==="boss-welcome"){
+       select(null)
+       for(let i=0;i<5400&&!paused;i++)tick()
+       if(!profile.hired.includes(kind))throw Error("A boss trial win is required")
+     }
+   }else if(["boss-trials","phone-boss-trials","boss-map"].includes(state)){
+     profile.crests=[1,2,0,0,0,0]
+     profile.hired=[12]
+     stars[1]=2;profile.hardStars[5]=2;
+     reset(5)
+     openOps(state==="boss-map"?"regions":"recruits",13)
+   }else if(["commanders","boss-kit","boss-squad","phone-boss-squad"].includes(state)){
+     profile.hired=contracts.map(c=>c.kind)
+     profile.crests.fill(1)
+     profile.team=[13,17,15]
+     Object.assign(profile.members.regent,{xp:870,mod:1,armour:2,gear:2,weapon:1})
+     reset(9)
+     if(state==="commanders")openOps("orders",17)
+     else if(state==="boss-kit")inspectKit(17,"gear",2)
+     else{
+       select(game.heroes[1]);start();advance(65);game.use(game.player);advance(14)
+     }
+   }else if(["map","boss-intel","phone-boss-intel"].includes(state)){
      reset(11);openOps("regions")
      if(state!=="map")$("mapIntel").click()
    }else if(["weald","fens","clocktower"].includes(state)){
@@ -191,5 +221,5 @@ const html = bundle({
 });
 fs.writeFileSync("review/replay.html", html);
 console.log(
-  "Open review/replay.html. Choose #map, #boss-intel, #rook, #kraken, #furnace, #stag, #oracle, #regent, #phase or a frame listed in review/README.md.",
+  "Open review/replay.html. Choose #boss-trials, #barrage, #harpoon, #meltdown, #hunt, #siphon, #edict, #boss-squad or a frame listed in review/README.md.",
 );

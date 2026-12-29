@@ -1,7 +1,7 @@
 import { buildRealm } from "./realms.js";
 import { createBossFX, drawSpecialRound } from "./bossfx.js";
 import { buildWhitecliff } from "./whitecliff.js";
-import { createOps } from "./operations.js";
+import { createOps, inviteHTML } from "./operations.js";
 import { workbench } from "./workbench.js";
 import { buildFrontier } from "./frontier.js";
 import { createArmoury, finishes } from "./armoury.js";
@@ -31,7 +31,13 @@ import {
   save,
   score,
 } from "./campaign.mjs";
-import { atSite, forKind, canPlay, contracts } from "./contracts.mjs";
+import {
+  trialsAt,
+  isBossTrial,
+  forKind,
+  canPlay,
+  contracts,
+} from "./contracts.mjs";
 import { createRecruitFX } from "./recruitfx.js";
 import { buildDistrict } from "./districts.js";
 import { squadFrame } from "./framing.mjs";
@@ -173,6 +179,12 @@ const icons = {
   clock:
     "M7 21V8l5-6 5 6v13M4 21h16M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 10v2h1",
   palace: "M2 21h20M4 18V9h16v9M2 9l10-6 10 6ZM8 12v6m4-6v6m4-6v6",
+  Barrage: "M2 18l5-12h3L6 18H2ZM9 18l5-12h3l-4 12H9Zm7 0 4-12h2l-2 12h-4Z",
+  Harpoon: "M3 21 20 4M11 6l10-3-3 10-2-5ZM3 16v5h5M6 13v5h5",
+  Meltdown: "M13 2Q4 9 5 15a7 7 0 0 0 14-1l-1-6-4 3ZM12 12l-3 6 3 3 3-3Z",
+  Hunt: "M4 4Q20 4 20 20L4 4ZM2 22 21 3m-6 0h6v6M6 14v4h4",
+  Siphon: "M12 2Q5 10 5 15a7 7 0 1 0 14 0Q19 10 12 2ZM9 15h6m-3-3v6",
+  Edict: "M3 6l5 5 4-8 4 8 5-5-2 11H5ZM5 20h14m-7-9v2",
   recruits:
     "M4 20v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2H4ZM14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm5-5v7m-3-3.5h6",
   Flock: "M2 5l8 3 2 4 3-4 7-3-3 8-5 2-2 5-2-5-5-2ZM7 10l3 3m7-3-3 3",
@@ -259,9 +271,11 @@ function portraits() {
       tall ? 1.72 : 1.67,
       tall ? -1.68 : -1.38,
     );
-    pc.lookAt(0, tall ? 1.68 : 1.59, 0);
+    if (i >= 12) pc.position.set(-0.72, 1.76, -2.21);
+    pc.lookAt(0, i >= 12 ? 1.71 : tall ? 1.68 : 1.59, 0);
     booth.add(rig.g);
     rig.p.set(0, 0, 0);
+    rig.portrait = true;
     pose(rig, 0, 0, 0, 0, 0);
     R.render(booth, pc);
     el.innerHTML =
@@ -274,6 +288,7 @@ function portraits() {
       "</small></span><i></i><b>" +
       (i + 1) +
       "</b>";
+    rig.portrait = false;
     booth.remove(rig.g);
     return el;
   });
@@ -422,7 +437,9 @@ function campaignHeader() {
   $("bars").lastElementChild.hidden = !!trial;
   if (trial)
     $("kicker").textContent =
-      (hard ? "Hard · " : "") + "Recruit " + roster[game.recruit].name;
+      (hard ? "Hard · " : "") +
+      (isBossTrial(trial) ? "Boss trial · " : "Recruit ") +
+      roster[game.recruit].name;
   $("recruitsBtn").classList.toggle(
     "offered",
     contracts.some(
@@ -641,7 +658,7 @@ function event(type, v, n) {
     aimCursor = null;
     fireQueue = 0;
   }
-  if (type === "tagHit") say("Mark hit  ·  +25% damage", 0.9);
+  if (type === "tagHit") say("Mark hit  ·  +" + (n ?? 25) + "% damage", 0.9);
   if (type === "refund") say("Deadeye  ·  +1 round", 0.9);
   if (type === "rage") say("Warden · Five-round bursts", 2.1);
   if (type === "enemyHeal") type = "heal";
@@ -658,7 +675,12 @@ function event(type, v, n) {
     position(a, 0);
     v.origin = rigs[a.i].muzzle.getWorldPosition(V());
   }
-  if (type === "tempest" || type === "hack") {
+  if (
+    type === "tempest" ||
+    type === "hack" ||
+    type === "signatureHit" ||
+    (v?.source?.kind >= 12 && v?.times)
+  ) {
     position(v.source, 0);
     v.origin = rigs[v.source.i].muzzle.getWorldPosition(V());
   }
@@ -986,8 +1008,7 @@ function panel(end = false) {
   document.querySelector("main").inert = true;
   const m = missions[game.mission],
     trial = forKind(game.recruit),
-    boss = trial ? null : bossAt(game.mission),
-    offer = atSite(game.mission);
+    boss = trial ? null : bossAt(game.mission);
   $("chapter").textContent =
     (game.hard ? "Hard  /  " : "The Quiet Years  /  ") + m.name;
   $("title").textContent = end
@@ -1014,22 +1035,31 @@ function panel(end = false) {
       alive = living(game.heroes).length;
     if (won && !game.hard && !trial) save(stars, game);
     const report = results();
-    if (won && !trial && offer && !available(profile, offer.kind)) {
-      const button = $("offer");
-      button.hidden = false;
-      button.innerHTML =
-        '<img alt="" src="' +
-        portraitsByKind[offer.kind].querySelector("img").src +
-        '"><span><small>Recruitment mission opened</small>' +
-        roster[offer.kind].name +
-        " · " +
-        offer.title +
-        "</span>" +
-        svg("go");
-      button.onclick = () => {
-        reset(game.mission);
-        openOps("recruits", offer.kind);
-      };
+    if (won && !trial) {
+      const open = trialsAt(game.mission).filter(
+        (c) => !available(profile, c.kind) && canPlay(c, profile, stars),
+      );
+      const invites = $("offer");
+      invites.replaceChildren();
+      invites.hidden = !open.length;
+      invites.style.setProperty("--faction", zone.color);
+      for (const c of open) {
+        const button = document.createElement("button");
+        button.className = "invite" + (isBossTrial(c) ? " bossInvite" : "");
+        button.dataset.kind = c.kind;
+        button.innerHTML = inviteHTML(
+          c,
+          portraitsByKind,
+          svg,
+          isBossTrial(c) ? "Boss trial ready" : "Trial ready",
+          open.length > 1,
+        );
+        button.onclick = () => {
+          reset(game.mission);
+          openOps("recruits", c.kind);
+        };
+        invites.append(button);
+      }
     }
     if (won) {
       const region = regions[regionOf(game.mission)];
@@ -1417,7 +1447,7 @@ function position(a, dt) {
   r.role = a.role;
   if (foe) r.faction = regionOf(game.mission);
   r.shieldRaised = shieldRaised(a);
-  r.enraged = a.enraged;
+  r.enraged = foe ? a.enraged : a.kind >= 12 && a.skill > a.kit.cooldown - 1.86;
   r.aid = a.aid;
   r.hit = a.hit;
   r.recoil = a.recoil;
@@ -1597,7 +1627,8 @@ function markers() {
     else label(check === "dodge" ? "CLEAR" : "COVER", u, v, mint, size, true);
   }
   for (const s of game.shots) {
-    if ([7, 8, 10].includes(s.source.kind) || s.hacker) continue;
+    if ([7, 8, 10, 13, 14, 15, 16].includes(s.source.kind) || s.hacker)
+      continue;
     if (zoom && p && s.source !== p) continue;
     const check = intercept(s);
     const pos = clamp(1 - s.left / 0.15, 0, 1),

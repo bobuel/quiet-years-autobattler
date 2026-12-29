@@ -358,10 +358,126 @@ export function buildRealm(S, R, index) {
     part(wood, x, y + 0.13 * h, z + 0.108, w, 0.06, 0.078);
     part(slate, x, y - h * 0.58, z + 0.1, w * 1.34, 0.13, 0.26);
   }
+
+  // Keep the same 0.82 m firing lip as the original sites. The extra reach
+  // on the Weald barricades covers both ends of a Hunter or Stag's 1.25 m strafe.
+  const crest = new T.MeshBasicMaterial({
+    alphaTest: 0.5,
+    map: paint(128, 128, (c) => {
+      c.moveTo(4, 5);
+      c.lineTo(124, 5);
+      c.lineTo(117, 87);
+      c.lineTo(64, 124);
+      c.lineTo(11, 87);
+      c.closePath();
+      c.save();
+      c.clip();
+      // Crop the field and device from the standard, omitting its long tail.
+      c.drawImage(pennant.map.image, 12, 47, 104, 117, 0, 0, 128, 128);
+      c.restore();
+      c.lineWidth = 8;
+      c.strokeStyle = fens ? "#f1c3ff" : "#eaba55";
+      c.stroke();
+    }),
+  });
+  function battlement(x) {
+    const z = -7.7,
+      width = weald ? 3.06 : 2.2;
+    const edge = fens ? 0xaaa3ce : 0xe5ae57;
+    const body = keep ? 0x707b76 : abbey ? 0x55506b : palace ? 0x832335 : iron;
+    const cap = keep ? 0xa0ad9e : abbey ? 0x918ca6 : palace ? gold : 0x6b7889;
+    dark(x, z + 0.06, width + 2.63, 2.32);
+    part(iron, x, 0.125, z, width, 0.25, 0.61);
+    if (hollow || marsh) {
+      // Broad split timbers at the outpost, tarred dock planks in the marsh.
+      const timber = hollow
+        ? [0x71412b, 0x95522a, 0xbb773d]
+        : [0x3a3b48, 0x5b5260, 0x7b747d];
+      timber.forEach((color, i) => {
+        if (hollow) {
+          part(
+            color,
+            x,
+            0.21 + i * 0.22,
+            z,
+            0.34,
+            width,
+            0.34,
+            rod,
+          ).rotation.z = pi / 2;
+        } else {
+          part(color, x, 0.21 + i * 0.246, z, width, 0.236, 0.4);
+        }
+      });
+    } else {
+      part(body, x, 0.44, z, width - 0.075, 0.59, 0.415);
+      part(cap, x, 0.76, z, width, 0.12, 0.495);
+    }
+    const offset = width * 0.5 - 0.19;
+    for (const s of sides) {
+      const u = x + offset * s;
+      // End stops, foot plates and brass fittings keep the edges legible in fog.
+      part(iron, u, 0.414, z, 0.18, 0.812, 0.535);
+      part(copper, u, 0.78, z, 0.23, 0.08, 0.555);
+      part(iron, u, 0.084, z, 0.33, 0.172, 0.73);
+      if (keep || abbey) {
+        part(cap, u, 0.395, z + 0.264, 0.136, 0.45, 0.144);
+        for (const y of [0.203, 0.635])
+          part(cap, u, y, z + 0.263, 0.228, 0.089, 0.176);
+      } else {
+        for (const y of [0.26, 0.637])
+          part(edge, u, y, z + 0.274, 0.078, 0.078, 0.044, cube, flat);
+      }
+      if (hollow || marsh) {
+        beam(
+          iron,
+          [u, 0.626, z + 0.22],
+          [x + s * 0.205, 0.239, z + 0.22],
+          0.106,
+          0.094,
+        );
+      } else {
+        part(
+          iron,
+          x + s * offset * 0.5,
+          0.468,
+          z + 0.212,
+          offset - 0.044,
+          0.335,
+          0.032,
+        );
+        for (const y of [0.293, 0.638])
+          part(edge, x + s * offset * 0.5, y, z + 0.234, offset, 0.046, 0.043);
+        for (let j = 0; j < (keep ? 3 : 2); j++) {
+          const dx = 0.443 + j * 0.245;
+          part(
+            edge,
+            x + s * dx,
+            0.461,
+            z + 0.246,
+            0.112,
+            0.258,
+            0.036,
+            cube,
+            flat,
+          ).rotation.z = s * 0.5;
+        }
+      }
+    }
+    part(iron, x, 0.443, z + 0.228, 0.57, 0.553, 0.193);
+    part(0xffffff, x, 0.43, z + 0.332, 0.617, 0.631, 1, plane, crest);
+  }
+  for (const x of [-5.1, -1.7, 1.7, 5.1]) battlement(x);
+
   // Faction lanterns, leading lines and a low sill frame the firing lanes.
   for (const s of sides) {
+    // The Weald's fast flanks need a clear sightline past the lanterns.
     for (const z of [1, -6, -13])
-      lamp(6.13 * s, z, abbey || palace ? 3.06 : 2.46);
+      lamp(
+        (weald && z === -6 ? 6.95 : 6.13) * s,
+        z,
+        abbey || palace ? 3.06 : 2.46,
+      );
     if (!weald) {
       part(iron, s * 6.25, 0.1, -3, 0.23, 0.24, 26);
       for (let z = -15; z < 9; z += 2) {
@@ -426,8 +542,9 @@ export function buildRealm(S, R, index) {
       for (let i = 0; i < 10; i++)
         oak(s * (9 + rand() * 4), -31 + 3.6 * i, 7 + rand() * 7);
       for (let i = 0; i < 57; i++) {
-        const x = s * (6.35 + rand() * 1.3),
-          z = -14 + rand() * 20;
+        const verge = 6.35 + rand() * 1.3,
+          z = -14 + rand() * 20,
+          x = s * (verge + (Math.abs(z + 8) < 1.8 ? 1.12 : 0));
         const size = 0.14 + rand() * 0.73;
         part(
           pick([0x313f21, 0x6b7626, 0x494f36]),
@@ -442,7 +559,7 @@ export function buildRealm(S, R, index) {
         for (let j = 0; j < 3; j++)
           part(
             pick([0x49622e, 0x799649, 0x4c6428]),
-            x + 0.35 * j,
+            x + s * 0.35 * j,
             0.31,
             z,
             0.15,
@@ -471,7 +588,7 @@ export function buildRealm(S, R, index) {
   if (hollow) {
     // The patrol hut looks down on a lantern-lit cordon.
     for (const [x, z] of [
-      [8.93, -5.6],
+      [9.74, -5.6],
       [-10.2, -14],
     ]) {
       const w = 5.1,
@@ -545,7 +662,7 @@ export function buildRealm(S, R, index) {
         rod,
       ).rotation.x = pi / 2;
     for (let j = 0; j < 3; j++) {
-      const x = -6.4 - j * 0.93;
+      const x = -7.44 - j * 0.93;
       part(wood, x, 0.63, -7, 1.15, 1.23, 1.15, rod);
       for (const y of [0.19, 1.07])
         part(iron, x, y, -7, 1.21, 0.126, 1.21, rod);
@@ -626,7 +743,7 @@ export function buildRealm(S, R, index) {
       for (let i = 0; i < 18; i++)
         part(
           granite,
-          s * (6.9 + rand() * 3),
+          s * (7.51 + rand() * 3),
           0.31,
           -14 + rand() * 17,
           1.42,

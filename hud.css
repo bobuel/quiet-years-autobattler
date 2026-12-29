@@ -3445,9 +3445,7 @@ body.precision #scene {
 #ops[data-page="recruits"] #displayBox {
   cursor: grab;
 }
-#siteBoss,
-#siteRecruit,
-#offer {
+.invite {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -3462,21 +3460,15 @@ body.precision #scene {
   background: linear-gradient(115deg, #4a3d2b, #12212b 80%);
   width: 100%;
 }
-#siteBoss img,
-#siteRecruit img,
-#offer img {
+.invite img {
   height: 100%;
   object-fit: cover;
   background: #304856;
 }
-#siteBoss span,
-#siteRecruit span,
-#offer span {
+.invite span {
   flex: 1;
 }
-#siteBoss small,
-#siteRecruit small,
-#offer small {
+.invite small {
   display: block;
   font-size: 0.76em;
   color: #ffefd5;
@@ -3777,7 +3769,7 @@ body.precision #scene {
   #ops[data-page="recruits"] #briefBody {
     gap: 3px;
   }
-  #siteRecruit {
+  .invite {
     height: 3.2em;
     min-height: 36px;
   }
@@ -3869,7 +3861,8 @@ body.precision #scene {
   }
 }
 
-#siteBoss {
+#siteBoss,
+.bossInvite {
   background: linear-gradient(
     115deg,
     color-mix(in srgb, var(--faction) 24%, #132837),
@@ -4076,5 +4069,117 @@ body.precision #scene {
   }
   #ops[data-page="intel"] #brief #hostiles img {
     height: 2.33em;
+  }
+}
+
+/* Keep the boss and local mercenary offers available side by side. */
+.invitations {
+  display: flex;
+  gap: 0.52em;
+  width: 100%;
+}
+.invitations .invite {
+  flex: 1;
+  min-width: 0;
+}
+.invitations .invite:not(:only-child) {
+  gap: 0.45em;
+  padding-right: 0.45em;
+}
+.invitations .invite:not(:only-child) small {
+  letter-spacing: 0.035em;
+}
+.invitations .invite:not(:only-child) svg {
+  width: 0.9em;
+}
+#trialPool {
+  display: flex;
+  gap: 0.38em;
+}
+#trialPool button {
+  flex-direction: column;
+  gap: 0.22em;
+  padding: 0.48em 0.72em;
+  letter-spacing: 0.06em;
+  min-height: 44px;
+  position: relative;
+}
+#trialPool small {
+  font-size: 0.83em;
+  letter-spacing: 0.07em;
+  color: #cbdae5;
+}
+#trialPool button.pending::after {
+  content: "";
+  position: absolute;
+  right: 0.23em;
+  top: 0.26em;
+  background: var(--g);
+  height: 0.4em;
+  width: 0.4em;
+  border-radius: 100%;
+}
+#briefBody.bossTrials #candidates img {
+  background: radial-gradient(
+    ellipse at bottom,
+    var(--banner) -85%,
+    #152431 75%
+  );
+}
+#briefBody.bossTrials #candidates button {
+  border-bottom-color: var(--banner);
+}
+#briefBody.bossTrials .over {
+  color: var(--faction);
+}
+#briefBody.bossTrials .note {
+  border-left-color: var(--faction);
+}
+@media (max-width: 820px), (max-height: 540px) {
+  #trialPool button {
+    font-size: 0.89em;
+    padding: 0.32em 0.52em;
+    min-height: 38px;
+  }
+  #brief .trialHeading h2 {
+    font-size: 1.55em;
+  }
+  .invitations .invite:not(:only-child) svg {
+    display: none;
+  }
+  .invitations .invite:not(:only-child) small {
+    font-size: 0.75em;
+  }
+}
+@media (max-height: 380px), (max-width: 380px) {
+  #trialPool button {
+    padding: 0.24em 0.45em;
+    min-height: 34px;
+  }
+  #brief .trialHeading h2 {
+    font-size: 1.34em;
+  }
+  .invitations .invite:not(:only-child) img {
+    max-width: 34%;
+  }
+  .invitations .invite:not(:only-child) small {
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 360px) and (min-height: 521px) {
+  #gear #reload svg {
+    display: none;
+  }
+  #gear #reload small {
+    letter-spacing: 0.04em;
+  }
+  #gear #reload {
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 340px) and (orientation: landscape) {
+  #ops[data-page="recruits"] #briefBody,
+  #ops[data-page="roster"] #briefBody {
+    gap: 2px;
   }
 }

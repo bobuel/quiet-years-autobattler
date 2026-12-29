@@ -1,5 +1,6 @@
+import { regions } from "./campaign.mjs";
 // IDs match roster and save order. Locations have stable IDs independent of route order.
-export const contracts = [
+export const mercenaryTrials = [
   {
     kind: 6,
     site: 0,
@@ -49,18 +50,75 @@ export const contracts = [
     move: "Slam the ground. The shockwave staggers every foe and hits your target hardest.",
   },
 ];
-export const atSite = (site) => contracts.find((c) => c.site === site);
+
+// Boss trials coexist with the original six. Route order differs from save IDs.
+export const bossTrials = [
+  {
+    title: "Last Train",
+    story:
+      "The Red Jacks are robbing their own evacuation train. Help Rook hold the platform until the last carriage clears Ashford.",
+    move: "Fire six rounds at one foe. If they fall, the remaining rounds seek another target.",
+  },
+  {
+    title: "Cut the Line",
+    story:
+      "Undertow is dragging a rescue boat onto the rocks. Give Kraken a clear shot at the crew hauling it in.",
+    move: "Skewer two foes through armour and delay their next attacks by one second.",
+  },
+  {
+    title: "Cold Iron",
+    story:
+      "The Ironclads sealed the furnace doors with a shift still inside. Cover the escape while Furnace turns his cannon on the guards.",
+    move: "Burn your target and its nearest ally in three pulses. The first pulse pins them.",
+  },
+  {
+    title: "Turn the Hunt",
+    story:
+      "The Court has put a price on Stag’s antlers. Break the hunters’ ambush and get him through the keep.",
+    move: "Refresh your roll and fire a piercing arrow. The next hit on the marked foe deals 25% more damage.",
+  },
+  {
+    title: "Borrowed Time",
+    story:
+      "The Veil wants its oracle back. Keep the squad alive while she draws the last of the curse out of the abbey.",
+    move: "Drain up to three enemies. Half the damage restores health to your weakest ally.",
+  },
+  {
+    title: "No King",
+    story:
+      "Regent has ordered a ceasefire. His own Guard refuses to stand down. Rally the palace defenders for one last stand.",
+    move: "Shield the squad for two seconds and order every living teammate, including Regent, to fire at your target.",
+  },
+].map((trial, region) => ({
+  ...trial,
+  region,
+  kind: 12 + region,
+  site: regions[region].sites[1],
+}));
+export const contracts = [...mercenaryTrials, ...bossTrials];
+export const atSite = (site) => mercenaryTrials.find((c) => c.site === site);
+export const trialsAt = (site) =>
+  [...bossTrials, ...mercenaryTrials].filter((c) => c.site === site);
 export const forKind = (kind) => contracts.find((c) => c.kind === kind);
+export const isBossTrial = (c) => c?.region != null;
 export const canPlay = (c, profile, stars) =>
   !!c &&
   !!(
     profile.hired.includes(c.kind) ||
-    stars[c.site] ||
-    profile.hardStars[c.site]
+    (isBossTrial(c)
+      ? profile.crests[c.region]
+      : stars[c.site] || profile.hardStars[c.site])
   );
 export const nextRecruit = (site, profile, stars) => {
   const ready = (c) =>
     canPlay(c, profile, stars) && !profile.hired.includes(c.kind);
-  const here = atSite(site);
-  return ready(here) ? here : (contracts.find(ready) ?? here ?? contracts[0]);
+  const here = trialsAt(site);
+  return (
+    here.find(ready) ??
+    bossTrials.find(ready) ??
+    mercenaryTrials.find(ready) ??
+    here[0] ??
+    bossTrials.find((c) => regions[c.region].sites.includes(site)) ??
+    contracts[0]
+  );
 };

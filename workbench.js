@@ -279,19 +279,32 @@ export function workbench(renderer) {
       const w = box.width,
         h = box.height;
       if (!w || !h) return;
-      const boss = !group && rig === opponent && isBoss({ role });
+      const boss =
+        !group && ((rig === opponent && isBoss({ role })) || rig.kind >= 12);
+      const bossTeam = group && rigs.some((r) => r.kind >= 12);
       const width = group ? 1.63 : 0.74;
       camera.position.set(
         0,
         group ? 1.57 : boss ? 1.4 : 1.31,
-        -(group ? 4.67 : boss ? 4.72 : 4.35) * Math.max(1, (width * h) / w),
+        -(group ? (bossTeam ? 4.93 : 4.67) : boss ? 4.72 : 4.35) *
+          Math.max(1, (width * h) / w),
       );
       const tall = group
         ? rigs.some((r) => r.kind === 7 || r.kind === 11)
         : rig.kind === 7 || rig.kind === 11;
       camera.lookAt(
         0,
-        group ? (tall ? 0.97 : 0.875) : boss ? 1.055 : tall ? 1.04 : 0.915,
+        group
+          ? bossTeam
+            ? 1.06
+            : tall
+              ? 0.97
+              : 0.875
+          : boss
+            ? 1.055
+            : tall
+              ? 1.04
+              : 0.915,
         0,
       );
       camera.setViewOffset(w, h, -box.left, -box.top, innerWidth, innerHeight);

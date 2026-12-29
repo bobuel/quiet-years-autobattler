@@ -1,7 +1,7 @@
 // Persistent rewards are separate from each battle's temporary supplies.
 import { missions, score, regions, bossAt, regionOf } from "./campaign.mjs";
 import { orders, validLanes } from "./battle.mjs";
-import { contracts, forKind } from "./contracts.mjs";
+import { contracts, forKind, canPlay, isBossTrial } from "./contracts.mjs";
 export const ids = [
   "arthur",
   "rosie",
@@ -15,6 +15,12 @@ export const ids = [
   "vince",
   "echo",
   "atlas",
+  "rook",
+  "kraken",
+  "furnace",
+  "stag",
+  "oracle",
+  "regent",
 ];
 export const available = (profile, kind) =>
   Number.isInteger(kind) &&
@@ -45,11 +51,11 @@ const integer = (n, cap = 1000000) =>
   Number.isSafeInteger(n) && n >= 0 ? Math.min(n, cap) : 0;
 const victories = new WeakMap();
 
-// Accept the original three-person plans, the v1.2 six-person plans and the current roster.
+// Migrate each older roster size without invalidating unequipped reserves.
 function cleanPlan(raw, profile) {
   const { members } = profile;
   const items = Array.isArray(raw) ? raw : raw?.items;
-  if (!Array.isArray(items) || ![3, 6, ids.length].includes(items.length))
+  if (!Array.isArray(items) || ![3, 6, 12, ids.length].includes(items.length))
     return null;
   const team = validTeam(raw?.team, profile) ? [...raw.team] : [...starters];
   const lanes = team.map((i) => items[i]?.lane);
@@ -308,6 +314,10 @@ export function award(profile, game, rng = Math.random) {
     won &&
     contract &&
     contract.site === game.mission &&
+    (!isBossTrial(contract) ||
+      (game.waves === 2 &&
+        game.wave === 2 &&
+        canPlay(contract, profile, []))) &&
     game.heroes.some((h) => h.kind === contract.kind) &&
     !profile.hired.includes(contract.kind)
   );

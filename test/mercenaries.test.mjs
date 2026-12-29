@@ -38,7 +38,7 @@ for (const a of roster.keys())
 
 test("Every three-person lineup keeps slots, lane assignments and combat identities separate", () => {
   assert.equal(kit.length, 3);
-  assert.equal(arrangements.length, 1320);
+  assert.equal(arrangements.length, 18 * 17 * 16);
   for (const ids of arrangements) {
     const game = new Battle(
       undefined,

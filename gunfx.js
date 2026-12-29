@@ -342,13 +342,17 @@ export function createGunFX(scene) {
     return t;
   }
   function shot(v) {
-    if ([7, 8, 10].includes(v.source.kind)) return;
+    if ([7, 8, 10, 15, 16].includes(v.source.kind)) return;
     const id = v.source.i;
     // Volley and pellet spreads are one mechanical discharge per simulation tick.
     if (fired.get(id) === clock || !v.origin) return;
     fired.set(id, clock);
     const k =
-        id >= 3 ? 3 : [0, 1, 2, 2, 0, 1, 0, 2, 2, 1, 0, 2][v.source.kind ?? id],
+        id >= 3
+          ? 3
+          : [0, 1, 2, 2, 0, 1, 0, 2, 2, 1, 0, 2, 0, 2, 2, 2, 2, 0][
+              v.source.kind ?? id
+            ],
       p = v.origin;
     audio.play(k, v.source.x);
     dir.set(v.x, v.y, v.z).sub(p).normalize();

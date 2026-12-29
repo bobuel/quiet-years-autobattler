@@ -1333,7 +1333,7 @@ export function barrel(i, alt, mod) {
     (mod === 1 ? 0.042 : 0)
   );
 }
-function bowDimensions(alt, mod) {
+export function bowDimensions(alt, mod) {
   return {
     tip: alt ? 0.467 : 0.599,
     depth: alt ? -0.411 : -0.374,

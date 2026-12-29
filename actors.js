@@ -1927,12 +1927,28 @@ function equip(a) {
 // Mesh family 3 belongs to raiders. Keep the original actor entry point
 // for their variants, while survivor IDs match the roster.
 export function survivor(kind, x = 0, z = 0) {
+  if (kind >= 12) {
+    // Hire the commander at the standard survivor scale. Keep the simulation
+    // role empty so friendly actors never inherit enemy targeting or AI.
+    const a = buildActor(kind + 1, x, z, 3, true);
+    a.kind = kind;
+    a.max = a.hp = [137, 146, 172, 121, 105, 159][kind - 12];
+    a.enemy = false;
+    a.commander = factions.join(a, part, gunmetal, lamps);
+    if (kind === 15)
+      Object.assign(
+        a,
+        recruits.attach(9, a.head, a.torso, a.arms, part, lamps),
+      );
+    dress(a);
+    return a;
+  }
   return kind < 3 ? actor(kind, x, z) : buildActor(kind + 1, x, z, kind + 1);
 }
 export function actor(index, x, z) {
   return buildActor(index, x, z, Math.min(3, index));
 }
-function buildActor(index, x, z, i) {
+function buildActor(index, x, z, i, hired = false) {
   let enemy = i === 3,
     med = i === 1,
     max = [160, 105, 120, 70, 148, 108, 118, 119, 102, 118, 128, 125, 194][i],
@@ -2252,7 +2268,7 @@ function buildActor(index, x, z, i) {
     kind: enemy ? null : i > 3 ? i - 1 : i,
     ...(i === 6 ? makeSword(torso) : {}),
     ...(i >= 7 ? recruits.attach(i, head, torso, arms, part, lamps) : {}),
-    kit: enemy ? raiderKit(head, torso, arms) : null,
+    kit: enemy && !hired ? raiderKit(head, torso, arms) : null,
     g,
     balance,
     support,
@@ -2417,6 +2433,10 @@ export function pose(a, time, dt, move, duck, aim) {
   const givingAid = a.role === "Medic" && !!a.aid;
   if (a.role === "Welder" && a.aid)
     aim = a.reduced ? 1 : fade(a.aid.duration - a.aid.left, 0, 0.24);
+  if (a.commander) {
+    width *= a.commander.width;
+    a.commander.animate(a.reduced ? 0 : time, !!a.enraged, aim);
+  }
   const enraged = a.role === "Warden" && !!a.enraged;
   if (a.kit) {
     equip(a);
@@ -2558,7 +2578,8 @@ export function pose(a, time, dt, move, duck, aim) {
     arms.position.x += 0.129;
     if (a.shieldRaised !== false && !fold) arms.rotation.y = -0.143;
   }
-  if (i >= 7) recruits.pose(a, time, aim, fold, reload, false);
+  if (a.commander) factions.hold(a, aim, fold, reload, false);
+  else if (i >= 7) recruits.pose(a, time, aim, fold, reload, false);
   loadMagazine(a, load, reload);
   for (const { s, thigh, shin, foot } of legs) {
     const t = a.phase + (s === 1 ? Math.PI : 0);
@@ -2602,7 +2623,8 @@ export function displayPose(a, time = 0) {
   a.head.rotation.set(0.04, -0.16 + 0.047 * Math.cos(time), -0.029);
   a.arms.position.set(0.315, 0.209 + swell * 0.008, -0.127);
   a.arms.rotation.set(0.343 + 0.012 * swell, 1.04, -0.022, "YXZ");
-  if (!a.enemy && a.i >= 7) recruits.pose(a, time, 0, 0, 0, true);
+  if (a.commander) factions.hold(a, 0, 0, 0, true, swell);
+  else if (!a.enemy && a.i >= 7) recruits.pose(a, time, 0, 0, 0, true);
   loadMagazine(a, 0, 0);
 }
 
@@ -3408,20 +3430,33 @@ export function dress(
   if (a.outfit === stamp) return;
   a.outfit = stamp;
   const key = weapon || mod || finish ? i + "." + weapon + mod + finish : i;
-  a.receiver.geometry = shape("rifle" + key, gunBody(i, weapon, mod, finish));
-  a.magazine.geometry = shape(
-    "magazine" + key,
-    magazineBody(i, weapon, mod, finish),
-  );
-  a.muzzle.position.z = barrelEnd(i, weapon, mod);
-  a.drum = ((i === 0 || i === 4) && weapon === 1) || (i === 10 && !weapon);
-  if (a.strings) {
+  if (a.commander) {
+    const kit = factions.arsenal(a.kind, weapon, mod, finish);
+    a.receiver.geometry = shape("rifle" + key, kit.weapon);
+    a.magazine.geometry = shape("magazine" + key, kit.payload);
+    a.focusMesh.geometry = shape("focus" + key, kit.focus);
+    a.muzzle.position.set(0, 0, kit.muzzle);
+    a.drum = kit.drum;
     a.alt = weapon;
     a.mod = mod;
+  } else {
+    a.receiver.geometry = shape("rifle" + key, gunBody(i, weapon, mod, finish));
+    a.magazine.geometry = shape(
+      "magazine" + key,
+      magazineBody(i, weapon, mod, finish),
+    );
+    a.muzzle.position.z = barrelEnd(i, weapon, mod);
+    a.drum = ((i === 0 || i === 4) && weapon === 1) || (i === 10 && !weapon);
+    if (a.strings) {
+      a.alt = weapon;
+      a.mod = mod;
+    }
   }
   const shin = shape(
     armour ? "shin" + i + "." + armour : "shin" + i,
-    shinBody(i, armour),
+    a.commander
+      ? shinBody(3, ...factions.greaves(a.kind, armour))
+      : shinBody(i, armour),
   );
   for (const leg of a.legs) leg.shin.geometry = shin;
   function attach(slot, option, model) {
@@ -3433,8 +3468,8 @@ export function dress(
     }
     if (a[slot]) a[slot].visible = !!option;
   }
-  attach("armourMesh", armour, armourBody);
-  attach("packMesh", gear, backpack);
+  attach("armourMesh", armour, a.commander ? factions.plates : armourBody);
+  attach("packMesh", gear, a.commander ? factions.pack : backpack);
 }
 
 // Keep the display rig facing the same way as the armoury survivors.

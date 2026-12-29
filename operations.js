@@ -34,7 +34,10 @@ import {
 } from "./campaign.mjs";
 import {
   contracts,
-  atSite,
+  trialsAt,
+  bossTrials,
+  mercenaryTrials,
+  isBossTrial,
   forKind,
   canPlay,
   nextRecruit,
@@ -233,6 +236,20 @@ function portraits(renderer) {
   };
 }
 
+export function inviteHTML(c, cards, svg, status, compact) {
+  const name = roster[c.kind].name;
+  return (
+    '<img alt="" src="' +
+    cards[c.kind].querySelector("img").src +
+    '"><span><small>' +
+    status +
+    "</small>" +
+    name +
+    (compact ? "" : " · " + c.title) +
+    "</span>" +
+    svg("go")
+  );
+}
 export function createOps({
   renderer,
   studio,
@@ -404,53 +421,36 @@ export function createOps({
       );
       b.dataset.mission = i;
     }
-    const c = atSite(site);
-    if (c) {
-      const state = available(profile, c.kind)
+    const trials = trialsAt(site);
+    // When a new region has no trial at its first site, show how to reach its boss.
+    if (!trials.length) trials.push(bossTrials[rIndex]);
+    const list = document.createElement("div");
+    list.className = "invitations";
+    body.append(list);
+    for (const c of trials) {
+      const owned = available(profile, c.kind),
+        ready = canPlay(c, profile, stars);
+      const state = owned
         ? "Recruited"
-        : canPlay(c, profile, stars)
+        : ready
           ? "Trial ready"
-          : "Win to open trial";
-      btn(
-        body,
-        '<img alt="" src="' +
-          cards[c.kind].querySelector("img").src +
-          '"><span><small>' +
-          state +
-          "</small>" +
-          roster[c.kind].name +
-          " · " +
-          c.title +
-          "</span>" +
-          svg("go"),
+          : isBossTrial(c)
+            ? "Earn crest"
+            : "Win mission";
+      const invite = btn(
+        list,
+        inviteHTML(c, cards, svg, state, trials.length > 1),
         () => {
           candidate = c.kind;
           openTab("recruits");
         },
         null,
-        "siteRecruit",
+        isBossTrial(c) ? "siteBoss" : "siteRecruit",
       );
-    } else {
-      images ??= portraits(renderer);
-      btn(
-        body,
-        '<img alt="" src="' +
-          images(rIndex, [region.boss])[0] +
-          '"><span><small>' +
-          region.faction +
-          (earned ? " · Crest earned" : " · Region boss") +
-          "</small>" +
-          region.boss +
-          " · " +
-          files[region.boss][1].split(" · ")[1] +
-          "</span>" +
-          svg("intel"),
-        () => {
-          site = region.sites[1];
-          openTab("intel", true);
-        },
-        null,
-        "siteBoss",
+      invite.className = "invite";
+      invite.setAttribute(
+        "aria-label",
+        roster[c.kind].name + " · " + c.title + " · " + state,
       );
     }
     btn(
@@ -492,11 +492,45 @@ export function createOps({
         regions[regionOf(c.site)].name + " · " + missions[c.site].short,
         c.title,
       ) +
-      "</div><strong>" +
-      profile.hired.length +
-      " / 6<small>Recruited</small></strong></div>";
+      '</div><div id="trialPool" role="group" aria-label="Recruitment categories"></div></div>';
+    const pool = isBossTrial(c) ? bossTrials : mercenaryTrials;
+    const region = regions[regionOf(c.site)];
+    body.style.setProperty("--faction", region.color);
+    body.classList.toggle("bossTrials", isBossTrial(c));
+    for (const group of [mercenaryTrials, bossTrials]) {
+      const boss = group === bossTrials;
+      const count = group.filter((trial) =>
+        available(profile, trial.kind),
+      ).length;
+      const pending = group.find(
+        (t) => canPlay(t, profile, stars) && !available(profile, t.kind),
+      );
+      const switcher = btn(
+        $("trialPool"),
+        (boss ? "Bosses" : "Mercs") +
+          "<small>" +
+          count +
+          " / " +
+          group.length +
+          "</small>",
+        () => {
+          if (group === pool) return;
+          candidate = (
+            pending ??
+            group.find((t) => t.site === site) ??
+            group.find((t) => !available(profile, t.kind)) ??
+            group[0]
+          ).kind;
+          angle = -0.25;
+          refresh();
+        },
+        group === pool,
+        boss ? "bossesTab" : "mercsTab",
+      );
+      switcher.classList.toggle("pending", !!pending && group !== pool);
+    }
     const gallery = row("candidates", "Choose recruitment mission");
-    for (const entry of contracts) {
+    for (const entry of pool) {
       const i = entry.kind,
         hired = available(profile, i),
         open = canPlay(entry, profile, stars);
@@ -517,6 +551,8 @@ export function createOps({
         i === candidate,
       );
       choice.dataset.kind = i;
+      if (isBossTrial(entry))
+        choice.style.setProperty("--banner", regions[entry.region].color);
       choice.dataset.status = hired ? "hired" : open ? "ready" : "locked";
       choice.title = missions[entry.site].short + " · " + entry.title;
     }
@@ -551,9 +587,15 @@ export function createOps({
     } else {
       body.insertAdjacentHTML(
         "beforeend",
-        '<div class="trialLine">Win ' +
-          missions[c.site].name +
-          " to open this trial.</div>",
+        '<div class="trialLine">' +
+          (isBossTrial(c)
+            ? "Defeat " +
+              k.name +
+              " at " +
+              missions[c.site].name +
+              " to unlock."
+            : "Win " + missions[c.site].name + " to open this trial.") +
+          "</div>",
       );
     }
     if (owned) {
@@ -949,6 +991,7 @@ export function createOps({
   }
   function refresh() {
     const isMap = tab === "regions";
+    body.classList.remove("bossTrials");
     root.dataset.page = tab;
     $("chart").hidden = !isMap;
     $("display").hidden = isMap;
@@ -1043,7 +1086,8 @@ export function createOps({
         refresh();
       }
       if (tab === "recruits" && /^[1-6]$/.test(k)) {
-        candidate = contracts[+k - 1].kind;
+        candidate = (candidate >= 12 ? bossTrials : mercenaryTrials)[+k - 1]
+          .kind;
         refresh();
       }
       if (

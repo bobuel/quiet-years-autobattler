@@ -2,7 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle, roster } from "../battle.mjs";
 import { save, route, records, regions } from "../campaign.mjs";
-import { contracts, atSite, canPlay, nextRecruit } from "../contracts.mjs";
+import {
+  mercenaryTrials as contracts,
+  bossTrials,
+  trialsAt,
+  atSite,
+  canPlay,
+  nextRecruit,
+} from "../contracts.mjs";
 import {
   restore,
   profileKey,
@@ -163,13 +170,72 @@ test("Previous six-person plans, XP and stars survive. Locked guests cannot leak
   assert.deepEqual(p.team, [0, 1, 2]);
 });
 
-test("New regions keep all trials accessible without attaching another to the wrong site", (t) => {
-  const stars = Array(route.length).fill(0),
-    p = setup(t);
-  for (const site of route.slice(6)) {
-    assert.equal(atSite(site), undefined);
-    assert.equal(nextRecruit(site, p, stars), contracts[0]);
+test("A crest on either difficulty opens only that boss trial. Legacy stars never substitute for the fight", (t) => {
+  const stars = Array(route.length).fill(3),
+    p = setup(t, { version: 1, hardStars: stars }, stars);
+  assert.equal(bossTrials.length, 6);
+  for (const [i, c] of bossTrials.entries()) {
+    assert.equal(c.site, regions[i].sites[1]);
+    assert.equal(ids[c.kind], roster[c.kind].name.toLowerCase());
+    assert.equal(roster[c.kind].name, regions[i].boss);
+    assert.equal(canPlay(c, p, stars), false);
+    assert.equal(trialsAt(c.site).length, i < 3 ? 2 : 1);
+    const fake = trial(p, c);
+    fake.wave = 2;
+    fake.mode = "won";
+    assert.equal(award(p, fake).recruited, false);
+    p.crests[i] = i % 2 ? 2 : 1;
+    assert.equal(canPlay(c, p, stars), true);
+    assert.equal(nextRecruit(c.site, p, stars), c);
+    assert.equal(available(p, c.kind), false);
+    const g = trial(p, c);
+    g.mode = "lost";
+    g.wave = 2;
+    assert.equal(award(p, g).recruited, false);
+    assert.equal(available(p, c.kind), false);
   }
-  stars[5] = 1;
-  assert.equal(nextRecruit(11, p, stars), atSite(5));
+});
+test("A v1.4 save keeps its twelve-slot plans and every earned crest can recruit a permanent boss", (t) => {
+  const items = Array.from({ length: 12 }, (_, i) => ({
+    lane: i % 3,
+    weapon: 1,
+    order: "heavy",
+  }));
+  const p = setup(t, {
+    version: 1,
+    team: [0, 6, 11],
+    hired: [6, 7, 8, 9, 10, 11],
+    members: { atlas: { xp: 550 } },
+    crests: [1, 2, 3, 1, 2, 3],
+    plans: [null, { team: [9, 10, 11], items }],
+  });
+  switchPlan(p, 1);
+  assert.deepEqual(p.team, [9, 10, 11]);
+  assert.equal(loadouts(p)[2].level, 6);
+  assert.equal(loadouts(p)[0].order, "heavy");
+  for (const c of bossTrials) {
+    const g = trial(p, c, true);
+    assert.equal(g.heroes.find((h) => h.lane === 1).kind, c.kind);
+    g.mode = "won";
+    g.wave = 2;
+    assert.equal(award(p, g).recruited, true);
+    const replay = trial(p, c);
+    replay.mode = "won";
+    replay.wave = 2;
+    assert.equal(award(p, replay).recruited, false);
+    assert.equal(equipItem(p, c.kind, "weapon", 1), true);
+  }
+  assert.deepEqual(p.team, [9, 10, 11]);
+  assert.deepEqual(p.hardStars, Array(route.length).fill(0));
+  assert.deepEqual(p.crests, [1, 2, 3, 1, 2, 3]);
+  switchPlan(p, 2);
+  assert.ok(deployTeam(p, [12, 15, 17]));
+  const q = restore(records());
+  assert.equal(q.hired.length, 12);
+  assert.deepEqual(q.team, [12, 15, 17]);
+  assert.equal(loadouts(q)[2].weapon, 1);
+  switchPlan(q, 1);
+  assert.deepEqual(q.team, [9, 10, 11]);
+  switchPlan(q, 0);
+  assert.deepEqual(q.team, [0, 6, 11]);
 });
