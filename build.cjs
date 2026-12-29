@@ -4,12 +4,13 @@ function bundle(entry) {
   const js = require("esbuild").buildSync({
     ...entry,
     bundle: true,
+    loader: { ".css": "text" },
     minify: true,
     write: false,
   }).outputFiles[0].text;
   return (
     read("ui.html")
-      .replace("HUDCSS", () => read("hud.css"))
+      .replace("HUDCSS", () => read("hud.css") + "\n" + read("missionsUI.css"))
       .replace(
         "FONTFILE",
         fs

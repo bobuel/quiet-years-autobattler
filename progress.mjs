@@ -139,6 +139,22 @@ export function substitute(profile, outgoing, incoming) {
 }
 // Lineups, combos, positions, orders and equipment belong to each plan.
 // Experience and earned cosmetics follow the fighter across all three.
+// Only squad configuration goes on the undo stack. Experience, inventory,
+// rewards and unlocks always remain on the profile, outside these snapshots.
+export function rememberPlans(profile) {
+  const plans = profile.plans.slice();
+  plans[profile.active] = snapshot(profile);
+  return { active: profile.active, plans };
+}
+export function undoPlans(profile, saved) {
+  const plans = saved.plans.map((plan) => cleanPlan(plan, profile));
+  if (!plans[saved.active]) return false;
+  profile.active = saved.active;
+  profile.plans = plans;
+  applyPlan(profile, plans[profile.active]);
+  persist(profile);
+  return true;
+}
 export function switchPlan(profile, index) {
   if (
     !Number.isInteger(index) ||

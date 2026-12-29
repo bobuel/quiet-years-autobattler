@@ -1,0 +1,400 @@
+/* Keep the action row outside the two scrollable areas, including on a
+   landscape phone with a short viewport. */
+.missionDesk {
+  --gold: #ffd072;
+  --ink: #b5cbd6;
+  --gap: 14px;
+  --gutter: 20px;
+  width: min(874px, 95vw);
+  max-width: calc(
+    100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 12px
+  );
+  height: min(610px, 94dvh);
+  max-height: calc(
+    100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px
+  );
+  padding: 0 var(--gutter) var(--gap);
+  font:
+    700 16px/1.1 B,
+    "Arial Narrow",
+    sans-serif;
+  color: #f9f7ef;
+  background: linear-gradient(165deg, #192e3e, #07111a);
+  border: 1px solid #526678;
+  border-radius: 11px;
+  box-shadow: 0 24px 92px #01060cce;
+  overflow: hidden;
+}
+.missionDesk[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "title title" "tabs tabs" "list brief" "list controls";
+  gap: var(--gap) var(--gutter);
+}
+.missionDesk::backdrop {
+  background: #020810cf;
+  backdrop-filter: blur(5px);
+}
+.missionDesk button {
+  background: #142634;
+  color: #dae7ee;
+  border: 1px solid #394f5e;
+  border-radius: 6px;
+  min-width: 0;
+  padding: 0 10px;
+  min-height: 44px;
+  box-shadow: none;
+  font:
+    700 17px/1.08 B,
+    "Arial Narrow",
+    sans-serif;
+  touch-action: manipulation;
+  letter-spacing: 0.025em;
+}
+.missionDesk button svg {
+  width: 19px;
+  height: 19px;
+}
+.missionDesk button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+.missionDesk h2,
+.missionDesk small,
+.missionDesk strong {
+  display: block;
+  margin: 0;
+  text-transform: uppercase;
+}
+.missionDesk h2 {
+  font-size: 28px;
+  letter-spacing: 0.005em;
+}
+.missionDesk small {
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.missionDesk .deskHeading {
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 10px var(--gutter);
+  background: #172b39;
+  border-bottom: 1px solid #334854;
+}
+.missionDesk .deskHeading h2 {
+  margin-right: auto;
+}
+.missionDesk .deskHeading button {
+  background: #0a1b26d9;
+  border-color: #435964;
+}
+.missionDesk .deskHeading [data-act="back"] {
+  width: 44px;
+}
+.missionDesk .deskTabs,
+.missionDesk .deskAction,
+.missionDesk .deskMode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.missionDesk .deskTabs {
+  grid-area: tabs;
+}
+.missionDesk .deskTabs small {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: inherit;
+}
+.missionDesk .deskButtons {
+  grid-area: controls;
+  display: grid;
+  gap: 9px;
+}
+.missionDesk .deskAction {
+  grid-template-columns: 0.8fr 1.2fr;
+}
+.missionDesk .deskAction button:last-child {
+  background: linear-gradient(#ffda88, #ffc352);
+  color: #201709;
+  border: 1px solid #ffe098;
+  box-shadow:
+    0 3px 0 #945b21,
+    0 5px 17px #ffbb3014;
+  font-size: 19px;
+  min-height: 48px;
+}
+.missionDesk .deskOptions,
+.missionDesk .deskInfo {
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: #587282 transparent;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.missionDesk .deskOptions {
+  grid-area: list;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
+  gap: 6px;
+}
+.missionDesk .deskOptions button {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 6px 8px;
+  gap: 8px;
+  letter-spacing: 0;
+}
+.missionDesk .deskOptions small {
+  font-size: 11px;
+  letter-spacing: 0.055em;
+}
+.missionDesk .deskOptions strong {
+  margin-top: 2px;
+}
+.missionDesk .deskOptions i {
+  width: 3px;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+.missionDesk .deskOptions img {
+  width: 36px;
+  border-radius: 5px;
+}
+.missionDesk .deskOptions [data-state="Ready"] small {
+  color: #8feef5;
+}
+.missionDesk .deskOptions [data-state="Hired"] small {
+  color: #88e9af;
+}
+.missionDesk .medals {
+  margin-left: 5px;
+  font:
+    12px/1 Arial,
+    sans-serif;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+.missionDesk .medals span {
+  color: #526570;
+}
+.missionDesk em {
+  color: #88e9af;
+  font-size: 13px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  margin-left: 6px;
+}
+.missionDesk button[aria-pressed="true"] {
+  color: var(--gold);
+  background: linear-gradient(110deg, #3d3525, #211f1c);
+  border-color: #edbb61;
+}
+.missionDesk .deskInfo {
+  grid-area: brief;
+}
+.missionDesk .deskInfo small,
+.missionDesk .deskInfo b {
+  color: var(--gold);
+}
+.missionDesk .deskInfo h2 {
+  margin: 6px 0 10px;
+}
+.missionDesk .deskInfo p,
+.missionDesk .deskWave {
+  font:
+    500 14px/1.4 Arial,
+    sans-serif;
+  color: #c1d1db;
+  margin: 0 0 10px;
+}
+.missionDesk .deskWave {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #334854;
+  padding-top: 9px;
+}
+.missionDesk .deskWave small {
+  white-space: nowrap;
+  font:
+    700 13px/1.2 B,
+    sans-serif;
+}
+.missionDesk p.deskTip {
+  font:
+    700 16px/1.2 B,
+    sans-serif;
+  letter-spacing: 0.02em;
+  color: #a3e5ef;
+}
+@media (hover: hover) {
+  .missionDesk button:hover {
+    border-color: #e3be7b;
+    color: var(--gold);
+  }
+  .missionDesk .deskAction button:last-child:hover {
+    filter: brightness(1.09);
+  }
+}
+@media (max-width: 800px), (max-height: 610px) {
+  .missionDesk {
+    --gap: 10px;
+    --gutter: 12px;
+    font-size: 14px;
+  }
+  .missionDesk h2 {
+    font-size: 23px;
+  }
+  .missionDesk .deskHeading {
+    padding-block: 7px;
+  }
+  .missionDesk button,
+  .missionDesk .deskAction button:last-child {
+    font-size: 16px;
+    min-height: 42px;
+    padding: 0 7px;
+  }
+  .missionDesk .deskOptions button {
+    font-size: 15px;
+    padding: 4px 5px;
+    gap: 6px;
+  }
+  .missionDesk .deskOptions img {
+    height: 30px;
+    width: auto;
+    max-width: 31px;
+  }
+  .missionDesk .medals {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .missionDesk .deskInfo p,
+  .missionDesk .deskWave {
+    font-size: 13px;
+    line-height: 1.3;
+    margin-bottom: 7px;
+  }
+  .missionDesk .deskWave {
+    padding-top: 6px;
+  }
+  .missionDesk .deskTabs small,
+  .missionDesk .deskOptions small,
+  .missionDesk .deskWave small {
+    font-size: 11px;
+  }
+  .missionDesk p.deskTip {
+    font-size: 15px;
+  }
+}
+@media (max-width: 650px) and (min-aspect-ratio: 1/1), (max-height: 480px) {
+  .missionDesk {
+    --gap: 7px;
+    --gutter: 10px;
+    width: 98vw;
+    height: 97dvh;
+  }
+  .missionDesk[open] {
+    grid-template-areas: "title tabs" "list brief" "list controls";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .missionDesk .deskHeading {
+    margin: 0;
+    padding: 6px 0 0;
+    border: 0;
+    background: none;
+    gap: 5px;
+  }
+  .missionDesk .deskTabs {
+    margin-top: 6px;
+  }
+  .missionDesk .deskButtons {
+    gap: 6px;
+  }
+  .missionDesk .deskHeading h2 {
+    font-size: 20px;
+  }
+  .missionDesk .deskInfo h2 {
+    font-size: 21px;
+    margin: 2px 0 6px;
+  }
+  .missionDesk .deskInfo p,
+  .missionDesk .deskWave {
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+  .missionDesk .deskInfo p.deskTip {
+    font-size: 14px;
+  }
+  .missionDesk .deskWave {
+    padding-top: 4px;
+    gap: 6px;
+  }
+  .missionDesk .deskOptions button {
+    font-size: 14px;
+  }
+  .missionDesk button,
+  .missionDesk .deskAction button:last-child {
+    font-size: 15px;
+    min-height: 38px;
+  }
+}
+@media (max-width: 650px) and (max-aspect-ratio: 1/1) {
+  .missionDesk {
+    width: 95vw;
+    height: min(810px, 96dvh);
+  }
+  .missionDesk .deskInfo h2 {
+    margin: 4px 0 6px;
+  }
+  .missionDesk .deskInfo p,
+  .missionDesk .deskWave {
+    margin-bottom: 5px;
+  }
+  .missionDesk .deskWave {
+    padding-top: 5px;
+  }
+  .missionDesk[open] {
+    grid-template-areas: "title" "tabs" "list" "brief" "controls";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows:
+      auto auto clamp(145px, calc(100dvh - 523px), 294px)
+      minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 370px), (max-width: 670px) and (min-aspect-ratio: 1/1) {
+  .missionDesk {
+    --gap: 7px;
+    --gutter: 8px;
+  }
+  .missionDesk .deskHeading button {
+    min-width: 36px;
+  }
+  .missionDesk .deskOptions button {
+    font-size: 14px;
+  }
+  .missionDesk .deskOptions small {
+    font-size: 10px;
+    letter-spacing: 0.025em;
+  }
+  .missionDesk .deskOptions img {
+    max-width: 22px;
+    object-fit: contain;
+  }
+  .missionDesk .deskTabs small {
+    display: none;
+  }
+  .missionDesk .medals {
+    font-size: 9px;
+  }
+}

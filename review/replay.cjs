@@ -13,7 +13,7 @@ const state = location.hash.slice(1) || "battle";
 const advance = n => {for(let i=0;i<n;i++)tick()}
 async function inspect(){
  await document.fonts.ready
- if (state !== "ready") {
+ if (state !== "ready" && state !== "home") {
    const replayMoves={flock:[6,21],tempest:[7,36],rain:[8,42],rampage:[9,52],hack:[10,25],quake:[11,56],"phone-flock":[6,21],welcome:[6,21]}
    const bossIndex=regions.findIndex(r=>r.boss.toLowerCase()===state.replace(/^phone-/,""))
    const bossMoves = {barrage:[12,23],harpoon:[13,14],meltdown:[14,43],hunt:[15,21],siphon:[16,32],edict:[17,15],"phone-harpoon":[13,14],"boss-welcome":[13,14]}
@@ -245,6 +245,7 @@ const html = bundle({
   },
   stdin: {
     contents: source
+      .replace("showHome(0);", 'if (location.hash === "#home") showHome(0);')
       .replace("award(profile, game)", "award(profile, game, () => 0)")
       .replace(begin, () => inspection),
     resolveDir: process.cwd(),

@@ -1,6 +1,14 @@
-# The Quiet Years · v1.6 playtest
+# The Quiet Years · v1.7 playtest
 
 [Play the game](https://bobuel.github.io/quiet-years-autobattler/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
+
+## Squad HQ
+
+Run `npm run review` and open `review/replay.html#home` for the opening formation. [Fresh phone save](home-phone.jpg) · [Full squad](squad-home.jpg) · [Swap preview](swap-phone.jpg) · [Mission picker](mission-picker.jpg).
+
+With Python Playwright and Chromium installed, run `python review/squad_check.py` after `npm run build`. The test uses isolated browser storage and exercises the built game with a new squad and a returning v1.6 squad. It checks swaps, cancel, undo, preserved progression, plans, manual and Auto combat, and pause.
+
+The older planning screen fragments below remain available for visual comparison. The live game opens on Squad HQ.
 
 ## Team combos
 

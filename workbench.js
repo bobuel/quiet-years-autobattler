@@ -18,12 +18,13 @@ export function workbench(renderer) {
     const light = new T.DirectionalLight(tint, power);
     light.position.set(x, y, z);
     scene.add(light);
+    return light;
   };
   scene.add(new T.HemisphereLight(0xddeaff, 0x9b7568, 1.64));
-  beam(0xffdeac, 3.5, -3, 5, -4);
-  beam(0x91d8ff, 1.22, 3, 3, -2);
-  beam(0x97dcff, 4.7, 2, 3, 4);
-  beam(0xff9f50, 2.9, -4, 1, 3);
+  const key = beam(0xffdeac, 3.5, -3, 5, -4),
+    fill = beam(0x91d8ff, 1.22, 3, 3, -2),
+    rim = beam(0x97dcff, 4.7, 2, 3, 4),
+    kicker = beam(0xff9f50, 2.9, -4, 1, 3);
   const flat = new T.MeshBasicMaterial(),
     paint = new T.MeshLambertMaterial();
   const block = new T.BoxGeometry(),
@@ -169,6 +170,7 @@ export function workbench(renderer) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
   const map = new T.CanvasTexture(cv);
+  const flares = [];
   function glow(x, y, z, w, h, color, opacity) {
     const p = new T.Sprite(
       new T.SpriteMaterial({
@@ -184,6 +186,8 @@ export function workbench(renderer) {
     p.position.set(x, y, z);
     p.scale.set(w, h, 1);
     scene.add(p);
+    flares.push({ p, opacity });
+    return p;
   }
   glow(0, 1.35, 2.25, 5.4, 4.1, 0x6398b5, 0.46);
   for (const s of [-1, 1]) {
@@ -234,7 +238,59 @@ export function workbench(renderer) {
     scene.add(obj);
     return { obj, paint };
   });
+  // Home shows three full silhouettes, so keep the room behind them dim.
+  // Other views share these lights, materials and rigs. Restore them on exit.
+  const halo = glow(0, 1.05, 1.15, 2.8, 3, 0xffc168, 0.48);
+  halo.visible = false;
+  const pool = contact.clone();
+  pool.material = new T.MeshBasicMaterial({
+    map,
+    color: 0xffab42,
+    opacity: 0.5,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+  });
+  pool.scale.set(2.4, 3.2, 1);
+  pool.visible = false;
+  function lighting(home) {
+    if (pool.visible === home) return;
+    pool.visible = halo.visible = home;
+    scene.fog.density = home ? 0.019 : 0.084;
+    paint.color.setScalar(home ? 0.37 : 1);
+    flat.color.setScalar(home ? 0.27 : 1);
+    for (const { p, opacity } of flares)
+      p.material.opacity = opacity * (home ? 0.6 : 1);
+    key.position.x = home ? 3 : -3;
+    fill.position.x = home ? -3 : 3;
+    key.intensity = home ? 4 : 3.5;
+    fill.intensity = home ? 1.45 : 1.22;
+    rim.intensity = home ? 6.25 : 4.7;
+    kicker.intensity = home ? 5.4 : 2.9;
+    if (!home) {
+      // A boss scaled down for a previous preview may now be in reserve.
+      library.forEach((r) => r.g.scale.setScalar(1));
+      discs.forEach(({ obj }, i) => {
+        obj.position.x = (1 - i) * 1.18;
+        obj.scale.set(0.87, 1, 0.87);
+      });
+    }
+  }
+  function mount(builds) {
+    group = true;
+    turning.visible = contact.visible = false;
+    scene.remove(...rigs.map((r) => r.g), rig.g);
+    if (opponent) scene.remove(opponent.g);
+    rigs = builds.map((b) => {
+      const r = getRig(b.kind);
+      dress(r, b);
+      scene.add(r.g);
+      discs[b.lane].obj.visible = true;
+      return r;
+    });
+  }
   function solo(model) {
+    lighting(false);
     group = false;
     turning.visible = true;
     for (const d of discs) d.obj.visible = false;
@@ -245,6 +301,62 @@ export function workbench(renderer) {
     contact.visible = true;
   }
   return {
+    home(builds, selectedKind) {
+      lighting(true);
+      // Opening positions can differ from hotkey order.
+      mount([...builds].sort((a, b) => a.lane - b.lane));
+      rigs.forEach((r, i) => {
+        const picked = selectedKind === r.kind;
+        discs[i].paint.color.set(picked ? 0xffcf62 : 0x527487);
+        if (picked) discs[i].obj.add(pool, halo);
+      });
+    },
+    drawHome(time, boxes) {
+      const centre = boxes[1];
+      if (!centre?.width || !centre.height) return;
+      // Off-axis projection: a metre at the podium is exactly "scale" CSS
+      // pixels. The same camera works above a mobile sheet or beside a grid.
+      const scale = Math.min(centre.width / 1.59, centre.height / 2.4),
+        cx = centre.left + centre.width / 2,
+        distance = 8.2,
+        eye = 1.46,
+        z = -0.72,
+        horizon = centre.top + centre.height - scale * (eye + 0.21),
+        frame =
+          2 * distance * Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * scale;
+      camera.position.set(0, eye, z - distance);
+      camera.lookAt(0, eye, z);
+      camera.setViewOffset(
+        frame,
+        frame,
+        frame / 2 - cx,
+        frame / 2 - horizon,
+        innerWidth,
+        innerHeight,
+      );
+      rigs.forEach((r, i) => {
+        const rect = boxes[i],
+          x = (cx - rect.left - rect.width / 2) / scale,
+          disc = discs[i].obj;
+        disc.position.set(x, 0, z);
+        disc.scale.set(1.07, 1, 0.95);
+        r.p.set(x, 0.035, z);
+        // Angle long weapons across the body. Allow for Kraken's tentacles,
+        // Stag's antlers, Oracle's halo and Regent's pauldrons.
+        const angle =
+          r.kind === 8 || r.kind === 7
+            ? -0.12
+            : r.kind >= 12
+              ? -0.42
+              : -0.22 + (i - 1) * 0.15;
+        r.g.rotation.set(0, angle + Math.atan2(x, distance), 0);
+        r.g.scale.setScalar(
+          r.kind === 13 ? 0.78 : r.kind === 15 ? 0.89 : r.kind >= 12 ? 0.93 : 1,
+        );
+        displayPose(r, time + i * 0.92);
+      });
+      renderer.render(scene, camera);
+    },
     show(i, params) {
       solo(getRig(i));
       dress(rig, params);
@@ -257,24 +369,17 @@ export function workbench(renderer) {
       solo(opponent);
     },
     formation(builds, selected, combo = null) {
-      group = true;
-      turning.visible = false;
-      scene.remove(...rigs.map((r) => r.g), rig.g);
-      rigs = builds.map((b) => getRig(b.kind));
-      if (opponent) scene.remove(opponent.g);
-      contact.visible = false;
+      lighting(false);
+      mount(builds);
       for (const [i, r] of rigs.entries()) {
         const b = builds[i],
           d = discs[b.lane];
-        d.obj.visible = true;
         const linked = combo?.members.includes(b.kind);
         d.obj.position.z =
           linked || i === selected ? -0.25 : combo ? 0.54 : 0.15;
         d.paint.color.set(
           linked ? combo.color : i === selected ? 0xffbc47 : 0x568194,
         );
-        dress(r, b);
-        scene.add(r.g);
         r.p.set(d.obj.position.x, 0.034, d.obj.position.z);
         r.g.rotation.set(0, (b.lane - 1) * 0.18 - 0.15, 0);
       }

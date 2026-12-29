@@ -1,3 +1,4 @@
+import { createSquadHome } from "./squadHome.js";
 import { comboHud } from "./comboUI.js";
 import { createComboFX } from "./combofx.js";
 import { buildRealm } from "./realms.js";
@@ -332,14 +333,17 @@ const armoury = createArmoury(studio, profile, portraitsByKind, () => {
   document.querySelector("main").hidden = false;
   $("marks").hidden = $("shade").hidden = false;
   reset(returnMission, returnPlayer);
-  if (editingSquad) {
+  if (editingSquad === "home") {
+    editingSquad = false;
+    showHome(returnMission, { keep: true, view: "gear" });
+  } else if (editingSquad) {
     const tab = editingSquad;
     editingSquad = false;
     openOps(
       tab,
       Number($("crew").querySelector("[aria-pressed=true]").dataset.hero),
     );
-  }
+  } else showHome(returnMission);
 });
 function inspectKit(
   i = game.player?.kind ?? profile.team[0],
@@ -385,11 +389,26 @@ const ops = createOps({
   starsHTML,
   profile,
   stars,
-  finish({ what, site, hard: difficulty, selected, live, tab, candidate }) {
+  finish({
+    what,
+    site,
+    hard: difficulty,
+    selected,
+    live,
+    tab,
+    candidate,
+    fromDesk,
+  }) {
     document.querySelector("main").hidden = false;
     $("marks").hidden = $("shade").hidden = false;
     if (live) {
       resume();
+      return;
+    }
+    if (fromDesk) {
+      document.querySelector("main").hidden = true;
+      $("marks").hidden = $("shade").hidden = true;
+      home.returnFromDetails({ site, difficulty, what, fromDesk, candidate });
       return;
     }
     hard = difficulty;
@@ -402,6 +421,49 @@ const ops = createOps({
     }
   },
 });
+// One home for planning. Enter combat only after rebuilding the battle from
+// the committed plan, with a stable fighter ID even after a lane change.
+const home = createSquadHome({
+  studio,
+  profile,
+  stars,
+  portraits: portraitsByKind,
+  onPlay(site, difficulty, leader) {
+    hard = difficulty;
+    const pilot = profile.team.indexOf(leader);
+    reset(site, pilot < 0 ? undefined : pilot);
+    start();
+  },
+  onTrial(kind, difficulty) {
+    hard = difficulty;
+    launchTrial(kind);
+  },
+  onInspect(kind, slot, site, difficulty) {
+    hard = difficulty;
+    reset(site);
+    editingSquad = "home";
+    inspectKit(kind, slot);
+  },
+  onLegacy(key, site, difficulty, origin) {
+    ops.open(key, site, difficulty, profile.team[0], null, origin);
+  },
+  onHelp(site, difficulty) {
+    hard = difficulty;
+    reset(site);
+    panel();
+  },
+  onSound: () => $("sound").click(),
+  isMuted: () => muted,
+});
+function showHome(site = game.mission, options = {}) {
+  paused = true;
+  clear();
+  pack = null;
+  $("drop").hidden = $("panel").hidden = true;
+  document.querySelector("main").hidden = true;
+  $("marks").hidden = $("shade").hidden = true;
+  home.open(site, hard, options);
+}
 function openOps(
   tab,
   i = game.player?.kind ?? (tab === "roster" ? 3 : profile.team[0]),
@@ -561,6 +623,7 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cam.aspect = aspect;
   camera(1, true);
+  if (home.active) home.fit();
   if (armoury.active) armoury.fit();
   ops.fit();
 }
@@ -1001,12 +1064,12 @@ function results() {
   ]
     .filter(Boolean)
     .join(" · ");
-  $("equipReward").onclick = () =>
-    inspectKit(
-      loot?.i ?? profile.team[0],
-      loot ? "finish" : "weapon",
-      loot?.index,
-    );
+  if (loot) {
+    const inspect = document.createElement("button");
+    inspect.textContent = $("salvage").textContent + " ›";
+    inspect.onclick = () => inspectKit(loot.i, "finish", loot.index);
+    $("salvage").replaceChildren(inspect);
+  }
   return report;
 }
 function panel(end = false) {
@@ -1018,7 +1081,12 @@ function panel(end = false) {
   // Put the pause actions above the scrollable field guide, even in landscape.
   const actions = document.querySelector("#panel nav");
   actions.parentElement.insertBefore(actions, end ? null : $("guide"));
-  $("rewards").hidden = $("equipReward").hidden = !end;
+  $("rewards").hidden = !end;
+  $("equipReward").hidden = game.mode === "ready";
+  $("equipReward").textContent = "Squad";
+  $("restart").hidden = game.mode === "ready";
+  $("resume").textContent =
+    game.mode === "ready" ? "Back to squad" : "Continue";
   $("drop").inert = true;
   $("guide").hidden = end;
   $("recon").hidden = end || game.mode !== "play";
@@ -1072,10 +1140,7 @@ function panel(end = false) {
           isBossTrial(c) ? "Boss trial ready" : "Trial ready",
           open.length > 1,
         );
-        button.onclick = () => {
-          reset(game.mission);
-          openOps("recruits", c.kind);
-        };
+        button.onclick = () => showHome(game.mission, { trial: c.kind });
         invites.append(button);
       }
     }
@@ -1139,7 +1204,7 @@ function panel(end = false) {
       $("result").textContent =
         (won
           ? report.recruited
-            ? name + " is in reserve. Open the roster to deploy them."
+            ? name + " is in reserve. Preview them in your squad."
             : "Trial complete. Your saved squad is ready."
           : "Try again to win both waves.") +
         "\n" +
@@ -1149,7 +1214,6 @@ function panel(end = false) {
         "s · " +
         alive +
         "/3 alive";
-      if (won) $("equipReward").onclick = () => inspectKit(trial.kind);
     }
     if (next)
       $("nextMission").innerHTML =
@@ -1161,7 +1225,11 @@ function panel(end = false) {
     $("tactics").textContent = trial.move;
     $("nextMission").hidden = false;
     $("nextMission").innerHTML =
-      (end ? (won ? "View roster" : "Recruits") : "Leave trial") +
+      (end
+        ? won
+          ? "Deploy " + roster[trial.kind].name
+          : "Trials"
+        : "Trials") +
       " " +
       svg("go");
   }
@@ -1172,6 +1240,7 @@ function panel(end = false) {
     : "Restart";
   $("restart").classList.toggle("primary", end && !next && !(trial && won));
   $("nextMission").classList.toggle("primary", !trial || won);
+  $("equipReward").onclick = () => showHome(game.mission);
   $("panel").scrollTop = 0;
 }
 function resume() {
@@ -1183,14 +1252,18 @@ function resume() {
   acc = 0;
 }
 $("pause").onclick = $("help").onclick = () => panel();
-$("restart").onclick = () =>
-  game.recruit != null ? launchTrial(game.recruit) : reset(game.mission);
+$("restart").onclick = () => {
+  if (game.recruit != null) return launchTrial(game.recruit);
+  reset(game.mission);
+  start();
+};
 $("nextMission").onclick = () => {
   const kind = game.recruit;
-  if (kind == null) return reset(nextSite(game.mission));
-  const won = game.mode === "won";
-  reset(game.mission);
-  openOps(won ? "roster" : "recruits", kind);
+  if (kind == null) return showHome(nextSite(game.mission));
+  showHome(
+    game.mission,
+    game.mode === "won" ? { focus: kind } : { trial: kind },
+  );
 };
 function launchTrial(kind) {
   const c = forKind(kind);
@@ -1206,6 +1279,9 @@ function launchTrial(kind) {
   say(roster[kind].name + " · " + roster[kind].ability + " ready", 1.8);
 }
 function reset(index, selected, recruit = null, builds = loadouts(profile)) {
+  home.hide();
+  document.querySelector("main").hidden = false;
+  $("shade").hidden = $("marks").hidden = false;
   locationScene(index);
   game = new Battle(event, index, builds, hard, recruit, profile.comboId);
   outfit(builds);
@@ -1229,7 +1305,8 @@ function reset(index, selected, recruit = null, builds = loadouts(profile)) {
   ui();
   resume();
 }
-$("resume").onclick = resume;
+$("resume").onclick = () =>
+  game.mode === "ready" ? showHome(game.mission, { keep: true }) : resume();
 $("go").onclick = start;
 function comboAction() {
   if (paused || pack) return;
@@ -1378,6 +1455,7 @@ C.onlostpointercapture = (e) => {
 };
 window.onkeydown = (e) => {
   const k = e.key.toLowerCase();
+  if (home.active) return home.key(e);
   if (armoury.active) {
     if (!e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) armoury.key(k);
     return;
@@ -1417,7 +1495,7 @@ window.onkeydown = (e) => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   if (k === "escape" || k === "p") {
     if (!paused) panel();
-    else if (!$("resume").hidden) resume();
+    else if (!$("resume").hidden) $("resume").click();
     return;
   }
   if (paused) return;
@@ -1923,6 +2001,7 @@ function tick() {
   if (game.mode === "won" || game.mode === "lost") panel(true);
 }
 function draw(dt) {
+  if (home.active) return home.draw(dt, reduced);
   if (ops.active) {
     ops.draw(dt, reduced);
     return;
@@ -1948,7 +2027,7 @@ let last = performance.now(),
 function loop(now) {
   const delta = (now - last) / 1000;
   last = now;
-  if (armoury.active || ops.active) draw(Math.min(delta, 0.1));
+  if (armoury.active || ops.active || home.active) draw(Math.min(delta, 0.1));
   else if (!paused) {
     track(delta);
     acc += Math.min(delta, 0.2);
@@ -1966,4 +2045,6 @@ window.onresize = () => {
 };
 resize();
 ui();
+showHome(0);
+document.fonts.ready.then(() => home.fit());
 requestAnimationFrame(loop);

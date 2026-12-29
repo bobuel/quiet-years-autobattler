@@ -1,19 +1,31 @@
-# The Quiet Years · Team combos · v1.6
+# The Quiet Years · Squad HQ · v1.7
 
-[**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/?v=1.6) · [Review the combat and artwork](review/README.md)
+[**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/?v=1.7) · [Review the combat and artwork](review/README.md)
 
 Lead three mercenaries through six regions, twelve missions and twelve recruitment trials. Take control of any fighter while the other two stay on Auto. **Every fighter has two duo attacks and one trio attack.** All six regional bosses can join the squad.
 
-[![Wren, Silas and Nell send Storm of Wings down the enemy line at Drowned Abbey](review/storm-of-wings.jpg)](https://bobuel.github.io/quiet-years-autobattler/?v=1.6)
+[![Wren, Silas and Nell send Storm of Wings down the enemy line at Drowned Abbey](review/storm-of-wings.jpg)](https://bobuel.github.io/quiet-years-autobattler/?v=1.7)
+
+## Squad HQ
+
+[![Wren, Silas and Nell in the squad room](review/squad-home.jpg)](https://bobuel.github.io/quiet-years-autobattler/?v=1.7)
+
+Your three fighters are the starting screen. Tap a fighter to select them. The gold pad follows your selection. You can launch straight into **Start battle** on Auto or choose your shooter under **Start on**.
+
+- **Swap** shows every reserve. A chain marks someone who can team up with another fighter staying in the squad. A lock opens their trial and its requirements.
+- Try replacing Wren with Stag while Silas and Nell are deployed. The [swap preview](review/swap-phone.jpg) shows **Storm of Wings → Twin Fangs**. Tap a different lane to move Stag there, or confirm with **Swap in Stag**. Cancel leaves your save alone. **Undo** rolls back recent changes during preparation.
+- **[Gear](review/squad-gear.jpg)** equips items immediately. Use **Armoury** for the close-up turntable, locked previews, comparisons and stock kit. **[Orders](review/squad-orders.jpg)** moves the selected fighter and sets Auto targeting.
+- Tap **Squad Alpha** to switch saved plans. Tap the combo below your fighters to [browse all 24 moves](review/squad-combos.jpg).
+- Tap the **mission name** to choose a [campaign mission or trial](review/mission-picker.jpg), difficulty, map or detailed enemy intel. Victory offers the next mission and any new trials. Tap **Squad** after a fight to adjust your lineup, or **Replay** to jump back in.
 
 ## Try a combo
 
 1. **Start Millbrook with Arthur, Rosie and Nathan.** Their [Hold the Line](review/hold-the-line.jpg) salvo damages every foe, heals the squad and patches intact cover. On full Auto they fire it together once the meter fills.
 2. **Time it yourself.** Tap any portrait to take control. Damage from the partners starts the meter and speeds it up. When [Fire combo](review/combo-ready.jpg) lights up, select a target and tap the button or press **X**. You can do this while controlling the third teammate in a duo.
-3. **Change your tactics without changing the team.** Before battle, tap **Combos** under the mission name or press **X**. Open **[Duos](review/duos.jpg) → Lifeline → Equip combo**. Now Arthur and Rosie concentrate fire on one target and heal each teammate for 28. Nathan still has his individual Volley.
-4. **Try a new team.** Choose **[Trios](review/combos.jpg) → Skyfall → Field squad** to deploy Malik, Priya and Rei. Previewing a combo leaves your lineup untouched. A [locked combo](review/phone-combo-locked.jpg) links to the missing partner’s recruitment mission. You can also pick a fighter in **Roster → Combos** to see all three of their moves.
+3. **Change tactics with the same team.** Tap the combo below the squad or press **X**. Open **Duos → Lifeline → Equip combo**. Arthur and Rosie hit one target and heal each teammate for 28. Nathan keeps his individual Volley.
+4. **Try a new team.** Choose **Trios → Skyfall → Equip combo** to deploy Malik, Priya and Rei. Previewing a combo leaves your lineup untouched. A locked combo leads to the missing partner’s trial.
 
-Each squad plan can equip **one combo**. A new lineup automatically picks a matching trio first, then a duo. If you have a choice, your selection stays with that plan. Fielding a duo keeps the third fighter shown as Support in the preview. Of the 816 possible lineups, 271 have a combo and 23 can choose between two. You can still play any lineup and use each fighter’s own ability.
+Each squad plan can equip **one combo**. A new lineup automatically picks a matching trio first, then a duo. If you have a choice, your selection stays with that plan. Fielding a duo keeps the third fighter shown in the preview. Of the 816 possible lineups, 271 have a combo and 23 can choose between two. You can still play any lineup and use each fighter’s own ability.
 
 **One use per wave.** The attack takes 0.6 seconds to land. Keep both partners or all three fighters alive through the wind-up. Switching fighters keeps the attack on its selected target. If that target falls, the team redirects the attack. A fallen partner interrupts it. Each new wave starts with an empty meter. Combos leave ammunition and individual abilities available.
 
@@ -57,9 +69,9 @@ Each squad plan can equip **one combo**. A new lineup automatically picks a matc
 ## Recruit a boss
 
 1. **Win a region’s second mission** on Normal or Hard. The faction crest opens that boss’s trial. Crests saved in v1.4 already count. If you have stars from before bosses were introduced, replay the finale to earn the crest.
-2. Tap the boss on the [victory screen](review/crest.jpg) or open **[Recruits → Bosses](review/boss-trials.jpg)**. Choose a boss and tap **Start trial**. A locked boss has a shortcut to the mission you need. Ashford, Whitecliff and Cinder Works [offer two independent trials](review/boss-map.jpg), one for a boss and one for another mercenary.
+2. Tap the boss on the victory screen or open **Missions → Trials**. Choose a boss and tap **Start trial**. A locked boss has a shortcut to the mission you need. Ashford, Whitecliff and Cinder Works offer two separate trials each.
 3. **Take command of the boss** in the centre of the squad. Your two flanking mercenaries fight alongside you. Try the signature move, switch fighters or let Auto take over. Win both waves to [recruit the boss permanently](review/boss-welcome.jpg). You can retry as often as you like.
-4. Tap **View roster** and choose whom to replace. Your original lineup stays in place until you make the swap. You can field [three bosses at once](review/commanders.jpg) and customise each in the [Armoury](review/boss-kit.jpg).
+4. Tap **Deploy** and choose whom to replace. Your original lineup stays in place until you make the swap. You can field [three bosses at once](review/commanders.jpg) and customise each in the [Armoury](review/boss-kit.jpg).
 
 | Boss | Earn the crest at | Trial | Signature move |
 |---|---|---|---|
@@ -91,10 +103,10 @@ Each region’s second mission ends in a boss fight. Tap **Boss intel** on the m
 
 ## Recruit Wren and the other mercenaries
 
-1. Open **Recruits** or press **U**. Choose **Mercs**, tap Wren and choose **Play Millbrook**. Win the three-wave campaign mission on Normal or Hard. Existing wins count.
-2. Tap **The Rookery** on the results screen or return to **Recruits → Mercs → Wren → Start trial**. You start in control of Wren. She temporarily takes the centre position between your two flanking mercenaries.
+1. Tap Wren’s locked portrait, then **View Millbrook → Select mission → Start battle**. Win the three-wave mission on Normal or Hard. Existing wins count.
+2. Tap **The Rookery** on the results screen or return to **Missions → Trials → Wren → Start trial**. You start in control of Wren. She temporarily takes the centre position between your two flanking mercenaries.
 3. Wait for the snipers to aim, then tap **Flock** or press **E**. Your ravens make three passes over the enemy line. You can hand Wren to **Auto** and switch to a teammate while the birds attack.
-4. Win both waves to [recruit Wren](review/welcome.jpg). Choose **View roster** and select the teammate she should replace. Use **Reserves** to cycle through extra recruits and the page button in the Armoury to cycle between the original six, additional mercenaries and recruited bosses.
+4. Win both waves to [recruit Wren](review/welcome.jpg). Choose **Deploy Wren**, tap the teammate she should replace and confirm the swap.
 
 Trials revisit the battlefield with a different enemy lineup, one supply choice and their own two-wave objective. Trial XP belongs to the three people who fight. Your saved lineup stays intact until you edit it. Replaying a trial leaves your campaign stars unchanged.
 
@@ -115,22 +127,22 @@ Trials revisit the battlefield with a different enemy lineup, one supply choice 
 
 [![Priya’s drone firing as a jet crosses Whitecliff Battery](review/airstrike.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
 
-1. Open **Roster → Field specialists → Done**. The original six mercenaries are available immediately. To try a mixed team, select a reserve and tap the active fighter they should replace.
-2. Tap **Rei** before you start the fight. Choose a sniper, wait for an incoming shot and tap **Leap** or press **E**. She dodges during the leap, cuts through armour and returns to her starting position. You can switch to a teammate while she is in the air.
+1. Open the combo below your squad and choose **Trios → Skyfall → Equip combo**. The original six mercenaries are available immediately. To try a mixed team, tap an active fighter, choose a reserve and confirm the swap.
+2. Choose **Start on → Rei** before you start the fight. Choose a sniper, wait for an incoming shot and tap **Leap** or press **E**. She dodges during the leap, cuts through armour and returns to her starting position. You can switch to a teammate while she is in the air.
 3. Switch to **Malik** and throw a grenade at one of the two middle positions. It takes 0.75 seconds to land. A target that moves can leave the blast area.
 4. **Priya** has a drone that fires while she reloads. Call **Airstrike** early in a wave to hit every living enemy. The selected enemy takes extra damage. If Auto has already used the ability, watch its countdown or pick Rally between waves.
 
-| [Pick your three](review/roster.jpg) | [Set their positions](review/specialists.jpg) |
+| [Pick your three](review/squad-home.jpg) | [Set their positions](review/squad-orders.jpg) |
 |---|---|
-| [![Roster with Malik selected](review/roster.jpg)](review/roster.jpg) | [![Malik, Priya and Rei on the turntable](review/specialists.jpg)](review/specialists.jpg) |
+| [![The new squad screen](review/squad-home.jpg)](review/squad-home.jpg) | [![Assigning a position to Stag](review/squad-orders.jpg)](review/squad-orders.jpg) |
 
-**Try a second plan.** In **Squad**, switch to Bravo before editing your lineup. Pair Rosie with Malik and Rei for healing, area damage and a way through shields. Return to Alpha to restore your previous squad.
+**Try a second plan.** Tap the squad name and switch to Bravo before editing your lineup. Pair Rosie with Malik and Rei for healing, area damage and a way through shields. Return to Alpha to restore your previous squad.
 
 ## Explore the regions
 
-1. Open **Regions** and choose **Channel Coast → Whitecliff Battery**. Tap **Boss intel**, then **Wave 01** to see the opening firing line. Turn the models to learn their silhouettes. The yellow goggles belong to a Spotter. The blue shield belongs to a Bulwark.
-2. For the original squad, go to **Roster** and field Arthur, Rosie and Nathan. Tap **Squad**. Move Arthur to the centre to draw an opening shot. Set him to **Heavies**, Rosie to **Support** and Nathan to **Assist**. Tap **Armoury** to change a survivor’s equipment. Back takes you to the lineup.
-3. Tap **Done**, then **Start battle**. Take over Rosie and pin the Spotter to give your team longer to react to the next attacks. Let Nathan follow your target until you take control of him. Watch the Bulwark’s label change from **Shielded** to **Exposed** and take the shot.
+1. Tap the mission name, open **Map** and choose **Channel Coast → Whitecliff Battery**. Tap **Boss intel**, then **Wave 01** to see the opening firing line. Turn the models to learn their silhouettes. The yellow goggles belong to a Spotter. The blue shield belongs to a Bulwark.
+2. To field the original squad, equip the Hold the Line trio. Tap **Orders** and move Arthur to the centre to draw an opening shot. Set him to **Heavies**, Rosie to **Support** and Nathan to **Assist**. Tap **Gear** to change equipment.
+3. Tap **Start battle**. Take over Rosie and pin the Spotter to give your team longer to react to the next attacks. Let Nathan follow your target until you take control of him. Watch the Bulwark’s label change from **Shielded** to **Exposed** and take the shot.
 
 [![Six regions and faction crests on the campaign map](review/map.jpg)](review/map.jpg)
 
@@ -138,7 +150,7 @@ Win both missions to secure a region. Collect all six stars to master it. All tw
 
 ## Set your squad’s orders
 
-[![Squad selection with Arthur taking centre cover](review/orders.jpg)](review/orders.jpg)
+[![Adjusting orders](review/squad-orders.jpg)](review/squad-orders.jpg)
 
 Alpha, Bravo and Charlie are three saved setups, each with its own three mercenaries. Opening an unused plan copies your current setup. Subsequent changes to combos, gear, starting positions and Auto targeting stay in that plan. XP, unlocked items and rare finishes follow each survivor between plans. To keep a favourite setup intact, switch to another plan before experimenting.
 
@@ -166,7 +178,7 @@ On the six newest battlefields, watch for timber barricades in [the Weald](revie
 
 ## Your first upgrade
 
-1. Open the **Armoury**. Select Arthur, compare his carbine with the 36-round **Drum LMG** and tap **Equip**. Drag his model to inspect the weapon. Press **Back** and start Millbrook.
+1. Open **Gear → Armoury**. Select Arthur, compare his carbine with the 36-round **Drum LMG** and tap **Equip**. Drag his model to inspect the weapon. Press **Back** and start Millbrook.
 2. Finish three waves. A win takes all three survivors to at least level 2. Tap Rosie on the [results screen](review/debrief.jpg) to open her first weapon modification.
 3. Try her **Quick magazine** with the SMG. It holds 20 rounds instead of 24 and reloads in 1.0 seconds instead of 1.4. Take her to Ashford. Switch to Nathan when she starts reloading and line up a shot while she finishes on Auto.
 
@@ -174,7 +186,7 @@ On the six newest battlefields, watch for timber barricades in [the Weald](revie
 
 ## Build your squad
 
-All eighteen fighters have two weapons and the option to wear light webbing for faster rolls. Tap an item to preview its appearance and stats, including gear you have yet to earn. Swaps are free. **Stock kit** restores the selected survivor's original equipment and keeps all progress.
+All eighteen fighters have two weapons and the option to wear light webbing for faster rolls. In the Armoury, tap an item to preview its appearance and stats, including gear you have yet to earn. Swaps are free. **Stock kit** restores the selected survivor's original equipment and keeps all progress.
 
 | Survivor | Weapon choices | Specialist pack | Signature perks |
 |---|---|---|---|
@@ -213,13 +225,13 @@ Each deployed survivor earns 20 XP per wave cleared and another 40 for winning. 
 
 Each level adds 2% of base health. Assault raises shot damage by 5%, 10% and 15% across its ranks. Support reduces ability cooldown by 10%, 20% and 30%. Change paths freely. The first victory awards an early cosmetic finish to a deployed survivor. While any are locked, every third win without a drop guarantees one.
 
-**Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain for that trio. Tap **Normal** beside the Start battle button to try it. Each difficulty tracks stars and crests separately.
+**Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain for that trio. Choose **Hard** in the mission picker to try it. Each difficulty tracks stars and crests separately.
 
-**Saves** stay in the browser on the current device. Use the same browser and site to continue. Squad gear, saved plans, XP and wins carry over from v1.1 through v1.5, including existing recruits and crests. New mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
+**Saves** stay in the browser on the current device. Use the same browser and site to continue. Squad gear, saved plans, XP and wins carry over from v1.1 through v1.6, including existing recruits and crests. New mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
 
 ## Pick a fight
 
-On the region map, choose a location and tap **Select mission** to preview the battlefield, then tap **Start battle**. Each campaign mission lasts three waves.
+Tap the mission name, choose a location and tap **Select mission** to return to squad preparation. Tap **Start battle** when ready. Each campaign mission lasts three waves.
 
 | Mission | What to watch for |
 |---|---|
@@ -250,14 +262,14 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 
 | Action | Touch or mouse | Keyboard |
 |---|---|---|
-| Preview a location | Regions → region → mission → Select mission | M for map, left or right arrow before starting |
-| Preview combos | Combos before battle | X, then left or right arrow |
+| Preview a location | Mission name → Campaign → Select mission | M for missions, left or right arrow before starting |
+| Preview combos | Combo below the formation | X |
 | Fire a charged combo | Fire combo | X |
-| Meet the recruits | Recruits → portrait → play the location or start trial | U, then 1–6 to inspect |
-| Change your lineup | Roster → portrait → replacement | T, then 1–6 to inspect in display order |
-| Manage orders and formation | Squad | G, then 1–3 to select |
+| Meet the recruits | Locked portrait or Missions → Trials | U |
+| Change your lineup | Swap → fighter → reserve → confirm | T |
+| Manage orders and formation | Orders | G |
 | Inspect enemies | Enemy intel before battle or via Pause | I, then 1–4 for position, Escape to return |
-| Open or close the armoury | Armoury or Back | B, or Escape to return |
+| Change equipment | Gear → Armoury | B for Gear, Escape to return |
 | Inspect a survivor in the armoury | Portrait, then drag the model or tap Turn | 1–6 on the current page, then left or right arrow |
 | Begin | Start battle | Space |
 | Change takeover camera | Camera in the field guide | V |
@@ -329,7 +341,8 @@ The build writes `docs/index.html`. The separate [replay viewer](review/README.m
 - `contracts.mjs` maps characters to recruitment missions. `progress.mjs` keeps recruits and temporary guest appearances separate.
 - `recruitModels.js` builds the six mercenary recruits. `recruitfx.js` handles special attacks, projectiles and sounds for all twelve recruits.
 - `campaign.mjs` defines region routes, missions, supply choices, star awards and records.
-- `atlas.js` paints the regional map. `operations.js` manages the mission picker, roster, formation and enemy viewer.
+- `squadHome.js` and `squadHome.css` manage the 3D formation, previews and Undo. `missionsUI.js` and `missionsUI.css` handle campaign and trial selection.
+- `atlas.js` paints the regional map. `operations.js` manages the map and enemy viewer.
 - `progress.mjs` handles the squad save, three plans, XP, level rewards, equipment and separate Hard records.
 - `armoury.js` and `workbench.js` render the equipment comparison panel and turntable.
 - `framing.mjs` calculates the squad camera from the active formation.

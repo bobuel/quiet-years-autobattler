@@ -13,7 +13,7 @@ import {
 } from "./progress.mjs";
 
 export const finishes = ["Service issue", "Burnished copper", "Glacier steel"];
-const categories = {
+export const categories = {
   weapon: [
     "Weapon",
     "M2 11h14v3h-4l-1 3H8l1-3H7l-3 5H2zM14 11V9h4v2h4M8 7h5m-3 0v4",
@@ -298,7 +298,7 @@ const checkmark = glyph("M4 12l5 5L20 6"),
   lock = glyph("M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2");
 const $ = (id) => document.getElementById(id);
 
-function options(slot, i, level) {
+export function options(slot, i, level) {
   const rank = Math.max(1, pathTier(level));
   if (slot === "gear")
     return [

@@ -14,7 +14,7 @@ const partners = (c) => c.members.map(name).join(" + ");
 const size = (c) => (c.members.length === 3 ? "Trio" : "Duo");
 
 // The same insignia follows a technique from the squad preview to the firing line.
-const styles = {
+export const styles = {
   guard: ["#ffcf76", "M6 7l6-2 6 2v5q0 4-6 7-6-3-6-7ZM9 11.5h6M12 8.5v6"],
   storm: ["#76e9ff", "M13 4 6 13h5l-1 7 8-10h-6zM6 7l1.2.6M18 17l-1-.6"],
   hunt: ["#a6ed86", "M6 18 17 7m-5 1 6-2-2 6m-9 2 3 3m-1-5 3 3M5 9q8-8 12 10"],
@@ -29,7 +29,7 @@ const styles = {
   salvo: ["#ffdc8a", "M5 15l5-8m-2 11 8-13m-2 12 5-8M6 8h2m8 8h2"],
   team: ["#91dded", "M5 12l4-5 4 5-4 5ZM11 12l4-5 4 5-4 5Z"],
 };
-function emblem(c) {
+export function emblem(c) {
   const [ink, d] = styles[c?.style ?? "team"];
   return (
     '<svg aria-hidden="true" class="insignia" style="color:' +

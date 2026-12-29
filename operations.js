@@ -168,7 +168,16 @@ const files = {
     "Pin the Spotter to slow new attacks. Existing shots keep their timing.",
   ],
 };
-const orderInfo = {
+export const descriptions = [
+  "Cut squad damage by 80%. Raise the shield just before shots land.",
+  "Restore up to 40 health to each living teammate.",
+  "Hit every enemy at once. Fire early while all four are standing.",
+  "Lob a grenade into a group. Aim at the middle enemy to hit both neighbours.",
+  "Bomb the line. Your target takes extra damage. Your drone fires automatically.",
+  "Leap in, slash through armour and spring back. Dodge shots while airborne.",
+  ...contracts.map((c) => c.move),
+];
+export const orderInfo = {
   auto: ["Balanced", "Choose targets by threat, range and health."],
   medic: ["Support", "Target medics, welders, hexers and spotters."],
   heavy: ["Heavies", "Prioritise armoured enemies and bosses."],
@@ -181,7 +190,7 @@ const tabs = {
   orders: "Squad",
   intel: "Intel",
 };
-const lanes = ["Left", "Centre", "Right"],
+export const lanes = ["Left", "Centre", "Right"],
   planNames = ["Alpha", "Bravo", "Charlie"];
 const siteEmblems = [
   "station",
@@ -267,6 +276,7 @@ export function createOps({
     bar = $("opsTabs");
   let seen = false,
     tab,
+    fromDesk = null,
     site = 0,
     hard = false,
     selected = 0,
@@ -312,7 +322,7 @@ export function createOps({
   function exit(what = "back") {
     root.hidden = true;
     drag = null;
-    finish({ what, site, hard, selected, live, tab, candidate });
+    finish({ what, site, hard, selected, live, tab, candidate, fromDesk });
   }
   $("opsBack").innerHTML = svg("back") + "<span>Back</span>";
   $("opsBack").onclick = () => (tab === "combos" ? closeCombos() : exit());
@@ -344,13 +354,21 @@ export function createOps({
     },
   });
   function openTab(key, boss = false) {
+    if (fromDesk && ["roster", "orders", "combos", "recruits"].includes(key))
+      return exit(key);
     if (key === "combos") {
       comboOrigin = tab;
       board.open(tab === "roster" ? selected : null);
     }
     if (live && key !== "intel") return;
     if (key === "intel")
-      intelTrial = live?.recruit ?? (tab === "recruits" ? candidate : null);
+      intelTrial =
+        live?.recruit ??
+        (tab === "recruits"
+          ? candidate
+          : tab == null
+            ? (fromDesk?.trial ?? null)
+            : null);
     if (key === "roster" && !available(profile, selected))
       selected = profile.team[0];
     tab = key;
@@ -486,7 +504,7 @@ export function createOps({
     btn(
       foot,
       "Select mission " + svg("go"),
-      () => exit(),
+      () => exit(fromDesk ? "selected" : "back"),
       null,
       "pickSite",
     ).className = "primary";
@@ -660,15 +678,6 @@ export function createOps({
       "beginTrial",
     ).className = "primary";
   }
-  const descriptions = [
-    "Cut squad damage by 80%. Raise the shield just before shots land.",
-    "Restore up to 40 health to each living teammate.",
-    "Hit every enemy at once. Fire early while all four are standing.",
-    "Lob a grenade into a group. Aim at the middle enemy to hit both neighbours.",
-    "Bomb the line. Your target takes extra damage. Your drone fires automatically.",
-    "Leap in, slash through armour and spring back. Dodge shots while airborne.",
-    ...contracts.map((c) => c.move),
-  ];
   function drawRoster() {
     const b = memberLoadout(profile, selected),
       k = buildKit(selected, b);
@@ -1027,6 +1036,7 @@ export function createOps({
     bar.replaceChildren();
     for (const [key, name] of Object.entries(tabs)) {
       if (live && key !== "intel") continue;
+      if (fromDesk && key === "roster") continue;
       btn(bar, svg(key) + name, () => openTab(key), tab === key).dataset.tab =
         key;
     }
@@ -1070,16 +1080,18 @@ export function createOps({
     get active() {
       return !root.hidden;
     },
-    open(key, mission, difficulty, hero = 0, battle = null) {
+    open(key, mission, difficulty, hero = 0, battle = null, origin = null) {
+      fromDesk = origin;
       site = mission;
       hard = difficulty;
       live = battle;
       tab = null;
       selected = available(profile, hero) ? hero : profile.team[0];
       candidate =
-        key === "recruits" && forKind(hero)
+        origin?.trial ??
+        (key === "recruits" && forKind(hero)
           ? hero
-          : nextRecruit(mission, profile, stars).kind;
+          : nextRecruit(mission, profile, stars).kind);
       reservePage = 0;
       wave = live?.wave ?? 1;
       angle = -0.25;
