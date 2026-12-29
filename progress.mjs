@@ -2,6 +2,7 @@
 import { missions, score, regions, bossAt, regionOf } from "./campaign.mjs";
 import { orders, validLanes } from "./battle.mjs";
 import { contracts, forKind, canPlay, isBossTrial } from "./contracts.mjs";
+import { combos, matches } from "./combos.mjs";
 export const ids = [
   "arthur",
   "rosie",
@@ -57,11 +58,18 @@ function cleanPlan(raw, profile) {
   const items = Array.isArray(raw) ? raw : raw?.items;
   if (!Array.isArray(items) || ![3, 6, 12, ids.length].includes(items.length))
     return null;
-  const team = validTeam(raw?.team, profile) ? [...raw.team] : [...starters];
+  const validLineup = validTeam(raw?.team, profile);
+  const team = validLineup ? [...raw.team] : [...starters];
   const lanes = team.map((i) => items[i]?.lane);
   const valid = validLanes(lanes);
   return {
     team,
+    comboId:
+      validLineup &&
+      raw.comboId &&
+      matches(team).some((c) => c.id === raw.comboId)
+        ? raw.comboId
+        : null,
     items: ids.map((id, i) => {
       const opts = items[i],
         active = team.indexOf(i);
@@ -77,23 +85,49 @@ function cleanPlan(raw, profile) {
 }
 function applyPlan(profile, plan) {
   profile.team = [...plan.team];
+  profile.comboId = plan.comboId;
   ids.forEach((id, i) => Object.assign(profile.members[id], plan.items[i]));
 }
 function snapshot(profile) {
   return cleanPlan(
-    { team: profile.team, items: ids.map((id) => profile.members[id]) },
+    {
+      team: profile.team,
+      comboId: profile.comboId,
+      items: ids.map((id) => profile.members[id]),
+    },
     profile,
   );
 }
 // A reserve replaces one slot and inherits its opening position. Gear and
 // targeting orders stay with the individual, including while in reserve.
-export function deployTeam(profile, team) {
+function fieldTeam(profile, team, recipe) {
   if (!validTeam(team, profile)) return false;
   const lanes = profile.team.map((i) => profile.members[ids[i]].lane);
+  if (recipe) profile.comboId = recipe.id;
+  else if (team.some((i) => !profile.team.includes(i))) profile.comboId = null;
   profile.team = [...team];
   team.forEach((i, j) => (profile.members[ids[i]].lane = lanes[j]));
   persist(profile);
   return true;
+}
+export function deployTeam(profile, team) {
+  return fieldTeam(profile, team);
+}
+// Previewing locked partners is safe. Keep each partner already in the squad
+// and leave the first free slot in place as the third fighter for a duo.
+export function comboTeam({ team }, { members }) {
+  const missing = members.filter((i) => !team.includes(i));
+  const spare =
+    members.length === 2 ? team.find((i) => !members.includes(i)) : null;
+  return team.map((i) =>
+    members.includes(i) || i === spare ? i : missing.shift(),
+  );
+}
+export function equipCombo(profile, id) {
+  const recipe = combos.find((c) => c.id === id);
+  return recipe
+    ? fieldTeam(profile, comboTeam(profile, recipe), recipe)
+    : false;
 }
 export function substitute(profile, outgoing, incoming) {
   if (!profile.team.includes(outgoing) || profile.team.includes(incoming))
@@ -103,8 +137,8 @@ export function substitute(profile, outgoing, incoming) {
     profile.team.map((i) => (i === outgoing ? incoming : i)),
   );
 }
-// Only positions, orders and equipped items are per-plan. Experience and
-// earned cosmetics are shared by the same survivor across all three.
+// Lineups, combos, positions, orders and equipment belong to each plan.
+// Experience and earned cosmetics follow the fighter across all three.
 export function switchPlan(profile, index) {
   if (
     !Number.isInteger(index) ||
@@ -206,7 +240,7 @@ export function restore(stars) {
   // The current member equipment is authoritative for legacy v1.0 saves.
   const saved = ids.map((id) => (valid ? data.members?.[id] : null));
   const current = cleanPlan(
-    { team: valid ? data.team : null, items: saved },
+    { team: valid ? data.team : null, comboId: data?.comboId, items: saved },
     profile,
   );
   applyPlan(profile, current);
@@ -232,6 +266,7 @@ export function persist(profile) {
         active,
         plans,
         team,
+        comboId: plans[active].comboId,
       }),
     );
     profile.stored = true;

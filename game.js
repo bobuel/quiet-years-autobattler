@@ -1,3 +1,5 @@
+import { comboHud } from "./comboUI.js";
+import { createComboFX } from "./combofx.js";
 import { buildRealm } from "./realms.js";
 import { createBossFX, drawSpecialRound } from "./bossfx.js";
 import { buildWhitecliff } from "./whitecliff.js";
@@ -111,8 +113,16 @@ locationScene(0);
 const updateCover = buildCover(S, barriers),
   fx = createGunFX(S),
   mercFX = createMercFX(S),
-  recruitFX = createRecruitFX(S);
-let game = new Battle(event, 0, loadouts(profile)),
+  recruitFX = createRecruitFX(S),
+  comboFX = createComboFX(S);
+let game = new Battle(
+    event,
+    0,
+    loadouts(profile),
+    false,
+    null,
+    profile.comboId,
+  ),
   anim = 0,
   paused = false,
   muted = true,
@@ -163,6 +173,7 @@ for (const rig of [...party, ...rigs.slice(3)]) {
   if (rig.enemy) S.add(rig.g, rig.shadow);
 }
 const icons = {
+  locked: "M5 11h14v10H5ZM8 11V7a4 4 0 0 1 8 0v4M12 15v2",
   jack: "M4 21h16l-2-4H6Zm3-4-1-7-2-1V3h3v3h3V3h4v3h3V3h3v6l-2 1-1 7m-5-6-2 2 2 2 2-2Z",
   trident:
     "M12 22V2L9 6m3-4 3 4M4 5v3a8 8 0 0 0 16 0V5M2 7l2-3 2 3m12 0 2-3 2 3",
@@ -294,6 +305,7 @@ function portraits() {
   });
 }
 const portraitsByKind = portraits(),
+  comboPanel = comboHud(portraitsByKind, svg),
   cards = [];
 function outfit(builds = loadouts(profile)) {
   for (const rig of party) S.remove(rig.g, rig.shadow);
@@ -641,7 +653,7 @@ function camera(dt, cut = false) {
 }
 $("sound").onclick = () => {
   muted = !muted;
-  fx.sound(!muted);
+  comboFX.sound(!muted, fx.sound(!muted));
   mercFX.sound(!muted);
   recruitFX.sound(!muted);
   $("sound").innerHTML = svg(muted ? "mute" : "sound");
@@ -652,6 +664,11 @@ function say(text, duration = 1.45) {
   until = game.time + duration;
 }
 function event(type, v, n) {
+  if (type === "combo" || type === "comboHit") {
+    comboFX.event(type, v, n, game.time);
+    if (type === "combo") comboPanel.cast(game, v);
+    return;
+  }
   mercFX.event(type, v, n, game.time);
   if (type === "ability" && v.leap && v === game.player) {
     zoom = false;
@@ -752,6 +769,7 @@ function clear(keepSpace = false) {
   $("joy").firstChild.style.transform = "";
 }
 function ui() {
+  comboPanel.update(game);
   const { mode, player: p, wave } = game,
     manual = !!p && mode !== "ready";
   if (ui.mode !== mode || ui.mission !== game.mission) {
@@ -1092,6 +1110,9 @@ function panel(end = false) {
       " blocked   ·   " +
       st.dodges +
       " dodged" +
+      (st.combos
+        ? "   ·   " + st.combos + (st.combos === 1 ? " combo" : " combos")
+        : "") +
       (st.shots
         ? "\nYour shots   " +
           st.hits +
@@ -1186,7 +1207,7 @@ function launchTrial(kind) {
 }
 function reset(index, selected, recruit = null, builds = loadouts(profile)) {
   locationScene(index);
-  game = new Battle(event, index, builds, hard, recruit);
+  game = new Battle(event, index, builds, hard, recruit, profile.comboId);
   outfit(builds);
   if (selected != null) game.select(game.heroes[selected]);
   pack = null;
@@ -1197,6 +1218,7 @@ function reset(index, selected, recruit = null, builds = loadouts(profile)) {
   fx.reset();
   mercFX.reset();
   recruitFX.reset();
+  comboFX.reset();
   zoom = false;
   confirmation = headTime = 0;
   bursts = [];
@@ -1209,6 +1231,12 @@ function reset(index, selected, recruit = null, builds = loadouts(profile)) {
 }
 $("resume").onclick = resume;
 $("go").onclick = start;
+function comboAction() {
+  if (paused || pack) return;
+  if (game.mode === "ready") return openOps("combos");
+  if (game.useCombo()) ui();
+}
+$("combo").onclick = comboAction;
 $("auto").onclick = () => select(null);
 $("skill").onclick = () => {
   game.use(game.player);
@@ -1408,6 +1436,7 @@ window.onkeydown = (e) => {
       game.player?.i,
     );
   }
+  if (k === "x") return comboAction();
   if (k === " " && game.mode === "ready") return start();
   if (/^[123]$/.test(k)) select(game.heroes[+k - 1]);
   if (k === "0") select(null);
@@ -1849,7 +1878,12 @@ function markers() {
       : mode === "break"
         ? "NEXT WAVE IN " + Math.ceil(game.rest)
         : "";
-  if (text && !pack && ($("bossHud").hidden || h > 480))
+  if (
+    text &&
+    !pack &&
+    $("comboBurst").hidden &&
+    ($("bossHud").hidden || h > 480)
+  )
     label(
       text,
       w * 0.5,
@@ -1903,6 +1937,7 @@ function draw(dt) {
   weather(anim, cam, low || reduced, dt);
   mercFX.update(game, cam, dt, low, reduced);
   recruitFX.update(game, cam, dt, low, reduced);
+  comboFX.update(game, cam, rigs, low, reduced);
   bossFX.draw(game, rigs, reduced, low);
   R.render(S, cam);
   markers();

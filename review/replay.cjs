@@ -7,6 +7,8 @@ const begin = /requestAnimationFrame\(loop\);\s*$/;
 if (!begin.test(source))
   throw Error("Game startup changed. Check the replay entry point.");
 const inspection = `
+import {combos as recipes} from "./combos.mjs";
+import {equipCombo as fieldCombo} from "./progress.mjs";
 const state = location.hash.slice(1) || "battle";
 const advance = n => {for(let i=0;i<n;i++)tick()}
 async function inspect(){
@@ -15,7 +17,36 @@ async function inspect(){
    const replayMoves={flock:[6,21],tempest:[7,36],rain:[8,42],rampage:[9,52],hack:[10,25],quake:[11,56],"phone-flock":[6,21],welcome:[6,21]}
    const bossIndex=regions.findIndex(r=>r.boss.toLowerCase()===state.replace(/^phone-/,""))
    const bossMoves = {barrage:[12,23],harpoon:[13,14],meltdown:[14,43],hunt:[15,21],siphon:[16,32],edict:[17,15],"phone-harpoon":[13,14],"boss-welcome":[13,14]}
-   if(Object.hasOwn(bossMoves,state)){
+   const view=state.replace(/^phone-/,"");
+   const beats={"combo-ready":0,"combo-link":12,"combo-hit":39,"combo-recovery":87}
+   const recipe=recipes.find(r=>r.id===(Object.hasOwn(beats,view)?"hold-the-line":view))
+   if(["combos","duos","combo-locked","combo-plan"].includes(view)){
+     if(view==="combo-plan"){
+       profile.hired=contracts.map(c=>c.kind)
+       fieldCombo(profile,"wild-hunt")
+       reset(9)
+       openOps("orders")
+     }else{
+       openOps("combos")
+       if(view==="duos")$("comboDuos").click()
+       if(view==="combo-locked")document.querySelector('[data-combo="wild-hunt"]').click()
+     }
+   }else if(recipe){
+     profile.hired=contracts.map(c=>c.kind)
+     if(!fieldCombo(profile,recipe.id))throw Error("Missing combo partners")
+     const arena={"hold-the-line":0,"skyfall":4,"storm-of-wings":9,"overdrive":10,"wild-hunt":7,"crownfire":11,"twin-fangs":6,"crossfire":1}
+     reset(arena[recipe.id]??2)
+     start()
+     for(let i=0;i<720&&!game.comboReady;i++)tick()
+     if(!game.comboReady)throw Error("Combo failed to charge")
+     select(game.heroes[1])
+     game.target(living(game.foes).sort((a,b)=>b.hp-a.hp)[0])
+     const frame=beats[view]??({"skyfall":40,"crownfire":41,"storm-of-wings":33,"wild-hunt":33,"hold-the-line":31}[view]??32)
+     if(frame){
+       game.useCombo()
+       advance(frame)
+     }
+   }else if(Object.hasOwn(bossMoves,state)){
      const [kind,frames]=bossMoves[state];
      profile.crests[kind-12]=1;
      launchTrial(kind)
@@ -221,5 +252,5 @@ const html = bundle({
 });
 fs.writeFileSync("review/replay.html", html);
 console.log(
-  "Open review/replay.html. Choose #boss-trials, #barrage, #harpoon, #meltdown, #hunt, #siphon, #edict, #boss-squad or a frame listed in review/README.md.",
+  "Open review/replay.html. Choose #combos, #duos, #combo-ready, #skyfall, #storm-of-wings, #wild-hunt or a frame listed in review/README.md.",
 );

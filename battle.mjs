@@ -1,4 +1,6 @@
 // Pure fixed-step combat. Telegraphs, tracers and impacts share one immutable aim point.
+import { resolveCombo } from "./combos.mjs";
+
 export const step = 1 / 60;
 export const kit = [
   {
@@ -985,6 +987,7 @@ export class Battle {
     loadouts = [],
     hard = false,
     recruit = null,
+    preferredComboId = null,
   ) {
     this.send = send;
     this.mission = mission;
@@ -1020,6 +1023,15 @@ export class Battle {
         regenWait: 0,
       };
     });
+    this.combo = resolveCombo(
+      this.heroes.map((h) => h.kind),
+      preferredComboId,
+    );
+    this.comboMembers = this.combo
+      ? this.combo.members.map((kind) =>
+          this.heroes.find((h) => h.kind === kind),
+        )
+      : [];
     this.shieldTrigger = false;
     this.walls = barriers.map((b) => ({ ...b, hp: 100, max: 100 }));
     this.heroes.forEach((h) => (h.walls = this.walls));
@@ -1030,6 +1042,7 @@ export class Battle {
       blocks: 0,
       dodges: 0,
       reliefs: 0,
+      combos: 0,
     };
     this.foes = [0, 1, 2, 3].map((j) => unit(3 + j, (j - 1.5) * 3.4, -8.45, 1));
     this.all = this.heroes.concat(this.foes);
@@ -1050,6 +1063,9 @@ export class Battle {
     );
   }
   deploy() {
+    this.comboUsed = false;
+    this.comboCharge = 0;
+    this.comboAutoWait = 0.9;
     this.elapsed = 0;
     const intel = enemyIntel(this.mission, this.wave, this.hard, this.recruit);
     this.foes.forEach((f, j) => {
@@ -1089,6 +1105,120 @@ export class Battle {
   cycle() {
     const choices = living(this.foes);
     this.target(choices[(choices.indexOf(this.lock) + 1) % choices.length]);
+  }
+  get comboReady() {
+    return (
+      this.mode === "play" &&
+      !!this.combo &&
+      !this.comboUsed &&
+      this.comboCharge >= 1 &&
+      this.comboMembers.every((h) => h.hp) &&
+      this.foes.some((f) => f.hp)
+    );
+  }
+  // Hit damage charges the meter, so a slow marksman contributes as much as
+  // an automatic weapon. The steady part only begins once a partner connects.
+  chargeCombo(dt) {
+    if (
+      !this.combo ||
+      this.comboUsed ||
+      !this.comboCharge ||
+      !this.comboMembers.every((h) => h.hp)
+    )
+      return;
+    if (this.comboCharge < 1) {
+      this.comboCharge = Math.min(1, this.comboCharge + dt / 7.5);
+    } else {
+      this.comboAutoWait = Math.max(0, this.comboAutoWait - dt);
+      if (!this.player && this.comboAutoWait <= 1e-8) this.useCombo();
+    }
+  }
+  comboTargets(primary) {
+    const foes = living(this.foes);
+    const threat = (f) => Number(isBoss(f)) * 2 + Number(!!(f.mark || f.aid));
+    if (!foes.includes(primary)) {
+      primary = foes.sort((a, b) => threat(b) - threat(a) || b.hp - a.hp)[0];
+    }
+    if (!primary) return [];
+    const distance = (f) => Math.abs(primary.x - f.x);
+    const neighbours = foes
+      .filter((f) => f !== primary)
+      .sort((a, b) => distance(a) - distance(b));
+    return [primary, ...neighbours].slice(0, this.combo.count);
+  }
+  useCombo() {
+    if (!this.comboReady) return false;
+    this.comboUsed = true;
+    this.comboCharge = 0;
+    this.stats.combos++;
+    const effect = {
+      type: "combo",
+      recipe: this.combo,
+      members: this.comboMembers,
+      targets: this.comboTargets(this.lock),
+      phase: 0,
+      duration: 0.6,
+    };
+    this.abilities.push(effect);
+    this.send("combo", effect);
+    return true;
+  }
+  comboHit(effect) {
+    const { recipe, members } = effect;
+    // Keep an attack committed to its original target through a handoff.
+    // If a foe fell during the wind-up, fill its place from the live line.
+    effect.targets = members.every((h) => h.hp)
+      ? this.comboTargets(effect.targets[0])
+      : [];
+    if (!effect.targets.length) {
+      this.send("comboHit", effect);
+      return;
+    }
+    const source = members[0];
+    let dealt = 0;
+    effect.targets.forEach((foe, index) => {
+      const before = foe.hp;
+      const damage = index ? (recipe.splash ?? recipe.damage) : recipe.damage;
+      this.specialHit(source, foe, damage, recipe.pierce, {
+        signature: "combo",
+        index,
+      });
+      dealt += before - foe.hp;
+      if (!foe.hp) return;
+      if (recipe.pin && index < recipe.pin) this.pin(foe);
+      if (recipe.delay) this.delayAttack(foe, recipe.delay);
+      if (recipe.tag && !index) {
+        foe.tag = 4;
+        foe.huntBonus = Math.max(25, foe.huntBonus);
+      }
+    });
+
+    const allies = living(this.heroes);
+    for (const ally of allies) {
+      if (recipe.heal) this.restore(ally, recipe.heal);
+      if (recipe.roll) ally.rollCD = 0;
+      if (recipe.charge) ally.skill = Math.max(0, ally.skill - recipe.charge);
+    }
+    if (recipe.drain) {
+      const weakest = allies.sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
+      effect.healer = weakest;
+      this.restore(weakest, Math.round(dealt * recipe.drain));
+    }
+    if (recipe.repair) {
+      for (const wall of this.walls) {
+        if (wall.hp) wall.hp = Math.min(wall.max, wall.hp + recipe.repair);
+      }
+    }
+    if (recipe.shield > this.shield) {
+      // Never reset an existing shield's perk or grant personal credit
+      // for a shared shield cast after an old one has expired.
+      if (!this.shield) {
+        this.shieldOwner = null;
+        this.shieldTrigger = false;
+      }
+      this.shield = recipe.shield;
+    }
+    this.send("comboHit", effect);
   }
   use(h) {
     if (
@@ -1523,6 +1653,16 @@ export class Battle {
     }
     const amount = Math.min(h.hp, Math.round(damage * defence));
     h.hp -= amount;
+    if (
+      h.i >= 3 &&
+      this.combo &&
+      !this.comboUsed &&
+      this.comboMembers.includes(s.hacker ?? s.source) &&
+      this.comboMembers.every((a) => a.hp) &&
+      this.mode === "play"
+    ) {
+      this.comboCharge = Math.min(1, this.comboCharge + amount / 1000);
+    }
     h.hit = 0.26;
     this.send("impact", s, amount);
     if (s.manual) {
@@ -2111,7 +2251,8 @@ export class Battle {
       if (effect.phase >= 1 - 1e-8) {
         effect.phase = 1;
         this.abilities.splice(j, 1);
-        if (!effect.times) this.detonate(effect);
+        if (effect.type === "combo") this.comboHit(effect);
+        else if (!effect.times) this.detonate(effect);
       }
     }
     if (!living(this.heroes).length) this.mode = "lost";
@@ -2127,6 +2268,7 @@ export class Battle {
         a.aim = a.speed = a.duck = a.volley = a.chain = a.rampage = 0;
       });
     } else {
+      this.chargeCombo(dt);
       for (const f of living(this.foes)) this.raider(f, dt);
       for (const h of living(this.heroes)) this.survivor(h, dt, input);
     }

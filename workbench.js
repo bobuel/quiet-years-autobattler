@@ -256,7 +256,7 @@ export function workbench(renderer) {
       role = type;
       solo(opponent);
     },
-    formation(builds, selected) {
+    formation(builds, selected, combo = null) {
       group = true;
       turning.visible = false;
       scene.remove(...rigs.map((r) => r.g), rig.g);
@@ -267,8 +267,12 @@ export function workbench(renderer) {
         const b = builds[i],
           d = discs[b.lane];
         d.obj.visible = true;
-        d.obj.position.z = i === selected ? -0.25 : 0.15;
-        d.paint.color.setHex(i === selected ? 0xffbc47 : 0x568194);
+        const linked = combo?.members.includes(b.kind);
+        d.obj.position.z =
+          linked || i === selected ? -0.25 : combo ? 0.54 : 0.15;
+        d.paint.color.set(
+          linked ? combo.color : i === selected ? 0xffbc47 : 0x568194,
+        );
         dress(r, b);
         scene.add(r.g);
         r.p.set(d.obj.position.x, 0.034, d.obj.position.z);

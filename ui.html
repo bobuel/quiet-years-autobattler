@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
-    <title>The Quiet Years · Boss trials v1.5</title>
+    <title>The Quiet Years · Team combos v1.6</title>
     <style>
       @font-face{font-family:B;src:url(data:font/woff2;base64,FONTFILE);font-weight:700}
       HUDCSS
@@ -64,7 +64,9 @@
           ><button id="help" aria-label="Controls">?</button
           ><button id="pause" aria-label="Pause"></button>
         </nav>
+        <button id="combo" hidden></button>
       </header>
+      <div id="comboBurst" hidden role="status"></div>
       <div id="movement" hidden>
         <button id="joy" aria-label="Move"><i></i></button>
         <div id="travels">
@@ -129,6 +131,18 @@
         <h1 id="title"></h1>
         <div id="guide">
           <button id="recon">Enemy intel</button>
+          <p>
+            <strong>Team combos / X</strong> opens the list before a fight.
+            Choose a duo or trio to preview the squad and equip one combo per
+            plan. If a partner is missing, tap Recruit to find their trial.
+          </p>
+          <p>
+            In battle, hits from the partners charge the meter. Keep them alive.
+            On Auto they attack together when charged. In manual control, pick
+            your target, then tap <strong>Fire combo</strong> or press
+            <strong>X</strong> once per wave. Your individual abilities stay
+            available.
+          </p>
           <p>
             <strong>Boss fights</strong> end the second mission of every region.
             Inspect the last wave in Intel. At half health, the boss changes
@@ -303,6 +317,7 @@
         <div id="legend"></div>
         <div id="displayBox"></div>
         <div id="lineup"></div>
+        <button id="opsCombo" hidden></button>
         <button id="spin" aria-label="Turn model"></button>
       </div>
       <section id="brief" aria-label="Briefing">

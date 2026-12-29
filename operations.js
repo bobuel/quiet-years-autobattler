@@ -1,3 +1,4 @@
+import { comboBoard } from "./comboUI.js";
 import * as T from "three";
 import { actor, enemyDisplayPose } from "./actors.js";
 import {
@@ -314,7 +315,7 @@ export function createOps({
     finish({ what, site, hard, selected, live, tab, candidate });
   }
   $("opsBack").innerHTML = svg("back") + "<span>Back</span>";
-  $("opsBack").onclick = () => exit();
+  $("opsBack").onclick = () => (tab === "combos" ? closeCombos() : exit());
   $("opsMode").onclick = () => {
     if (live) return;
     hard = !hard;
@@ -324,7 +325,29 @@ export function createOps({
   $("spin").onclick = () => {
     angle += Math.PI;
   };
+  let comboOrigin = null;
+  function closeCombos() {
+    if (comboOrigin) openTab(comboOrigin);
+    else exit();
+  }
+  const board = comboBoard({
+    profile,
+    studio,
+    btn,
+    svg,
+    refresh,
+    exit,
+    back: closeCombos,
+    recruit(kind) {
+      candidate = kind;
+      openTab("recruits");
+    },
+  });
   function openTab(key, boss = false) {
+    if (key === "combos") {
+      comboOrigin = tab;
+      board.open(tab === "roster" ? selected : null);
+    }
     if (live && key !== "intel") return;
     if (key === "intel")
       intelTrial = live?.recruit ?? (tab === "recruits" ? candidate : null);
@@ -997,7 +1020,7 @@ export function createOps({
     $("display").hidden = isMap;
     $("spin").hidden =
       tab !== "intel" && tab !== "roster" && tab !== "recruits";
-    $("lineup").hidden = tab !== "orders";
+    $("lineup").hidden = tab !== "orders" && tab !== "combos";
     $("opsMode").innerHTML = svg("difficulty") + (hard ? "Hard" : "Normal");
     $("opsMode").disabled = !!live;
     $("opsMode").setAttribute("aria-pressed", String(hard));
@@ -1013,7 +1036,9 @@ export function createOps({
     else if (tab === "recruits") drawRecruits();
     else if (tab === "roster") drawRoster();
     else if (tab === "orders") drawSquad();
+    else if (tab === "combos") board.draw();
     else intel();
+    board.shortcut(tab, selected, () => openTab("combos"));
     fit();
   }
   function fit() {
@@ -1022,6 +1047,7 @@ export function createOps({
   }
   const pad = $("displayBox");
   pad.onpointerdown = (e) => {
+    if (tab === "combos") return;
     if (tab === "intel" || tab === "roster" || tab === "recruits") {
       drag = { id: e.pointerId, x: e.clientX, angle };
       pad.setPointerCapture(e.pointerId);
@@ -1072,7 +1098,9 @@ export function createOps({
       }
     },
     key(k) {
-      if (k === "escape") return exit();
+      if (k === "escape" || (k === "x" && tab === "combos"))
+        return tab === "combos" ? closeCombos() : exit();
+      if (k === "x") return openTab("combos");
       const page = {
         i: "intel",
         g: "orders",
@@ -1104,6 +1132,7 @@ export function createOps({
       }
       if (k === "arrowleft" || k === "arrowright") {
         const d = k === "arrowleft" ? -1 : 1;
+        if (tab === "combos") board.cycle(d);
         if (tab === "regions")
           pickMission(
             route[(route.indexOf(site) + d + route.length) % route.length],

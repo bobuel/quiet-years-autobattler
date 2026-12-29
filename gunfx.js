@@ -174,6 +174,7 @@ function makeSounds() {
     context.resume();
     enabled = true;
     play("ready", listener);
+    return context;
   }
   function play(kind, x = 0, move) {
     if (!enabled || !bank[kind] || playing.size >= 28) return;
