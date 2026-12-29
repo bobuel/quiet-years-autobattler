@@ -1,14 +1,38 @@
-# The Quiet Years · Mercenaries · v1.2
+# The Quiet Years · Regional recruitment · v1.3
 
 [**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/) · [Review the combat and artwork](review/README.md)
 
-Choose three of six mercenaries and take over anyone on the firing line in a real-time 3D firefight. Let the others fight on Auto, switch when you need a new angle or a loaded weapon, and build a different kit for each of them between missions. Fight across three regions, six missions and 18 waves on Normal or Hard.
+Lead three mercenaries in a real-time 3D firefight. Take control of any of them while the others fight on Auto. Start with six fighters and recruit six more across three regions. Build one of 220 possible trios, give them orders and save three different lineups.
+
+[![Wren launches her flock over Millbrook](review/flock.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+
+## Recruit your first mercenary
+
+1. Open **Recruits** or press **U**. Tap Wren and choose **Play Millbrook**. Win the three-wave campaign mission on Normal or Hard. Existing wins count.
+2. Tap **The Rookery** on the results screen or return to **Recruits → Wren → Start trial**. You start in control of Wren. She temporarily takes the centre position between your two flanking mercenaries.
+3. Wait for the snipers to aim, then tap **Flock** or press **E**. Your ravens make three passes over the enemy line. You can hand Wren to **Auto** and switch to a teammate while the birds attack.
+4. Win both waves to [recruit Wren](review/welcome.jpg). Choose **View roster** and select the teammate she should replace. Use **Reserves** to cycle through extra recruits and the page button in the Armoury to switch between the original six and the new hires.
+
+Trials revisit the battlefield with a different enemy lineup, one supply choice and their own two-wave objective. Trial XP belongs to the three people who fight. Your saved lineup stays intact until you edit it. Replaying a trial leaves your campaign stars unchanged.
+
+| Region | Win this mission | Recruitment trial | Fighter and signature move |
+|---|---|---|---|
+| The Lowlands | Millbrook Services | The Rookery | **Wren**, raven keeper · [Flock](review/flock.jpg) pins enemies with a swarm of birds. |
+| The Lowlands | Ashford Yard | Dead Current | **Silas**, wizard · [Tempest](review/tempest.jpg) chains armour-piercing lightning between targets. |
+| Channel Coast | Blackwater Docks | The Last Ferry | **Nell**, medieval archer · [Arrow rain](review/rain.jpg) sends three volleys over cover. |
+| Channel Coast | Whitecliff Battery | Midnight Drop | **Vince**, 1920s gangster · [Rampage](review/rampage.jpg) refills the drum and fires at double speed. |
+| Iron North | Northfell | Ghost Signal | **Echo**, cyborg · [Hack](review/hack.jpg) interrupts a hostile and turns their weapon against their allies. |
+| Iron North | Cinder Works | Cold Start | **Atlas**, mech · [Quake](review/quake.jpg) staggers enemies across the firing line. |
+
+| [Inspect all six](review/recruits.jpg) | [Take a new team into battle](review/new-team.jpg) |
+|---|---|
+| [![The six recruitment trials](review/recruits.jpg)](review/recruits.jpg) | [![Wren, Silas and Atlas in formation](review/new-team.jpg)](review/new-team.jpg) |
+
+## Try the original specialists
 
 [![Priya’s drone firing as a jet crosses Whitecliff Battery](review/airstrike.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
 
-## Try the specialists
-
-1. Open **Roster → Field specialists → Done**. All six mercenaries are available immediately. To try a mixed team, select a reserve and tap the active fighter they should replace.
+1. Open **Roster → Field specialists → Done**. The original six mercenaries are available immediately. To try a mixed team, select a reserve and tap the active fighter they should replace.
 2. Tap **Rei** before you start the fight. Choose a sniper, wait for an incoming shot and tap **Leap** or press **E**. She dodges during the leap, cuts through armour and returns to her starting position. You can switch to a teammate while she is in the air.
 3. Switch to **Malik** and throw a grenade at one of the two middle positions. It takes 0.75 seconds to land. A target that moves can leave the blast area.
 4. **Priya** has a drone that fires while she reloads. Call **Airstrike** early in a wave to hit every living enemy. The selected enemy takes extra damage. If Auto has already used the ability, watch its countdown or pick Rally between waves.
@@ -27,7 +51,7 @@ Choose three of six mercenaries and take over anyone on the firing line in a rea
 
 [![The Lowlands, Channel Coast and Iron North on the regional map](review/regions.jpg)](review/regions.jpg)
 
-Each region has two missions. Win both to secure the region. Collect all six stars to master it. The map tracks Normal and Hard independently and keeps the original five mission records in place. Whitecliff follows Blackwater, with Northfell and Cinder Works closing out the route. Every fight is open from the start.
+Each region has two campaign missions and two recruitment trials. Win both to secure the region. Collect all six stars to master it. The map tracks Normal and Hard independently and keeps the original five mission records in place. Whitecliff follows Blackwater, with Northfell and Cinder Works closing out the route. Every campaign location is open from the start.
 
 ## Set your squad’s orders
 
@@ -65,7 +89,7 @@ Manual control overrides the selected survivor’s order. Switching away puts th
 
 ## Build your squad
 
-All six start with two weapons and the option to wear light webbing for faster rolls. Tap an item to preview its appearance and stats, including gear you have yet to earn. Swaps are free. **Stock kit** restores the selected survivor's original equipment and keeps all progress.
+All twelve have two weapons and the option to wear light webbing for faster rolls. Tap an item to preview its appearance and stats, including gear you have yet to earn. Swaps are free. **Stock kit** restores the selected survivor's original equipment and keeps all progress.
 
 | Survivor | Weapon choices | Specialist pack | Signature perks |
 |---|---|---|---|
@@ -75,6 +99,12 @@ All six start with two weapons and the option to wear light webbing for faster r
 | Malik · Sapper | Breach gun or Drum cannon | Blast pouch extends the blast radius from 4.4 to 7 metres. | Shrapnel adds 20 splash damage. Shockwave delays enemy shots by 1 second. |
 | Priya · Operator | Pulse rifle or Compact SMG | Drone battery shortens the firing interval from 1.6 seconds to 1 second. | Overclock doubles drone damage. Payload adds 15 damage per airstrike target. |
 | Rei · Ninja | Machine pistol or Silent carbine | Field wrap restores 18 health on a successful slash. | Keen edge adds 35 slash damage. Quickdraw reloads her gun on landing. |
+| Wren · Keeper | Rook carbine or Twilight SMG | Caller’s whistle boosts damage against the selected target. | Black wings adds damage to each pass. Shriek pins the line again. |
+| Silas · Wizard | Storm staff or Ember staff | Focus orb boosts the first lightning bolt. | Charged boosts every bolt. Siphon heals Silas per hit. |
+| Nell · Archer | Longbow or Shortbow | Deep quiver carries three extra arrows. | Fire arrows increases rain damage. Bodkin lets the rain pierce armour. |
+| Vince · Gangster | Tommy gun or Trench SMG | Ammo sling extends Rampage by one second. | Vendetta doubles Rampage damage. Iron nerve halves incoming damage during Rampage. |
+| Echo · Cyborg | Plasma rifle or Ion repeater | Relay pack gives each hacked shot 10 more damage. | Feedback shocks the shooter. Override makes hacked shots pierce armour. |
+| Atlas · Mech | Arm cannon or Gatling gun | Repair kit restores 25 HP to each intact barrier on Quake. | Aftershock adds damage. Piston heals Atlas per hit. |
 
 Each deployed survivor earns 20 XP per wave cleared and another 40 for winning. Replays count, fallen teammates share the rewards and a defeat keeps the XP for completed waves. Earn 10 extra XP once per survivor per mission when Arthur shields an impact, Rosie restores health or Nathan hits at least two enemies with a Volley. Malik and Priya also earn the bonus for hitting multiple enemies with a grenade or an airstrike, and Rei earns it for landing a slash. Auto can earn these bonuses too. Reserves keep their equipment, level and orders until their next deployment.
 
@@ -94,11 +124,11 @@ Each level adds 2% of base health. Assault raises shot damage by 5%, 10% and 15%
 
 **Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain for that trio. Tap **Normal** beside the Start battle button to try it. Each difficulty has 18 stars to collect.
 
-**Saves** stay in the browser on the current device. Use the same browser and site to continue. The original squad and saved plans carry over from v1.1. The new mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
+**Saves** stay in the browser on the current device. Use the same browser and site to continue. Squad gear, saved plans, XP and wins carry over from v1.1 and v1.2. The new mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
 
 ## Pick a fight
 
-On the region map, choose a location and tap **Select mission** to preview the battlefield, then tap **Start battle**. Each mission lasts three waves.
+On the region map, choose a location and tap **Select mission** to preview the battlefield, then tap **Start battle**. Each campaign mission lasts three waves.
 
 | Mission | What to watch for |
 |---|---|
@@ -126,11 +156,12 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 | Action | Touch or mouse | Keyboard |
 |---|---|---|
 | Preview a location | Regions → region → mission → Select mission | M for map, left or right arrow before starting |
+| Meet the recruits | Recruits → portrait → play the location or start trial | U, then 1–6 to inspect |
 | Change your lineup | Roster → portrait → replacement | T, then 1–6 to inspect in display order |
 | Manage orders and formation | Squad | G, then 1–3 to select |
 | Inspect enemies | Enemy intel before battle or via Pause | I, then 1–4 for position, Escape to return |
 | Open or close the armoury | Armoury or Back | B, or Escape to return |
-| Inspect a survivor in the armoury | Portrait, then drag the model or tap Turn | 1–6, then left or right arrow |
+| Inspect a survivor in the armoury | Portrait, then drag the model or tap Turn | 1–6 on the current page, then left or right arrow |
 | Begin | Start battle | Space |
 | Change takeover camera | Camera in the field guide | V |
 | Pick supplies during a break | Supply card | 1, 2 or 3 |
@@ -164,6 +195,12 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 | Malik · Sapper | Breach gun | 6 | 1.92 s | [Grenade](review/grenade.jpg) deals 75 base damage to the target and 42 to nearby enemies | 10 s |
 | Priya · Operator | Pulse rifle | 21 | 1.62 s | [Airstrike](review/bombardment.jpg) deals 35 base damage across the line and 25 extra to the target. Drone fires for 9 base damage. | 14 s |
 | Rei · Ninja | Machine pistol | 16 | 1.20 s | [Leap](review/leap.jpg) evades attacks for 1.2 seconds and delivers a [120-damage slash](review/slash.jpg) halfway through | 9 s |
+| Wren · Keeper | Rook carbine | 20 | 1.68 s | Flock deals 10 per pass to each enemy | 12 s |
+| Silas · Wizard | Storm staff | 8 | 1.74 s | Tempest hits for 65, 45, 35 and 25 in sequence | 12 s |
+| Nell · Archer | Longbow | 6 | 1.86 s | Arrow rain deals 14 per volley and 6 more on the selected target | 13 s |
+| Vince · Gangster | Tommy gun | 32 | 1.95 s | Rampage adds 50% damage and double fire rate for 3 seconds | 11 s |
+| Echo · Cyborg | Plasma rifle | 16 | 1.72 s | Hack forces three 32-damage shots. A lone enemy hits itself. | 12 s |
+| Atlas · Mech | Arm cannon | 8 | 2.25 s | Quake deals 70 to the target and 45 to the rest | 15 s |
 
 Tap the speaker to hear the gun reports, reloads, near misses and cover impacts. The game starts muted. The field guide has graphics and motion controls. The default camera frames the whole squad in portrait and landscape. Switch to Shoulder in the field guide for a closer view of the selected survivor.
 
@@ -183,6 +220,8 @@ npm run review
 The build writes `docs/index.html`. The separate [replay viewer](review/README.md) freezes individual moments for inspection.
 
 - `battle.mjs` runs the 60 Hz simulation, enemy lineups and AI.
+- `contracts.mjs` maps characters to recruitment missions. `progress.mjs` keeps recruits and temporary guest appearances separate.
+- `recruitModels.js` builds the six new characters, while `recruitfx.js` renders their special attacks, projectiles and sounds.
 - `campaign.mjs` defines region routes, missions, supply choices, star awards and records.
 - `atlas.js` paints the regional map. `operations.js` manages the mission picker, roster, formation and enemy viewer.
 - `progress.mjs` handles the squad save, three plans, XP, level rewards, equipment and separate Hard records.

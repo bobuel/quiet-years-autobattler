@@ -1,6 +1,25 @@
-# The Quiet Years · v1.2 playtest
+# The Quiet Years · v1.3 playtest
 
 [Play the game](https://bobuel.github.io/quiet-years-autobattler/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
+
+## Recruitment trials
+
+[![Wren calls the flock in The Rookery](flock.jpg)](flock.jpg)
+
+Run `npm run review` and open `review/replay.html` with a fragment from the table. The viewer uses isolated storage and a fixed combat clock. The screenshots below use 1280 × 720 except for the 390 × 820 phone view.
+
+| Replay | What to check |
+|---|---|
+| [#recruits](recruits.jpg) · [#phone-recruits](phone-recruits.jpg) | Wren has joined. Silas is available for a trial and the other four still need campaign wins. |
+| [#flock](flock.jpg) | At 0.35 s the birds bank over the firing line. Enemy labels remain visible above them. |
+| [#tempest](tempest.jpg) | The bolt starts at the wizard’s staff. Follow the chain between the armoured enemies. |
+| [#rain](rain.jpg) | The first arrows descend toward the dock just before the 0.75 s impact. |
+| [#rampage](rampage.jpg) | The drum empties at double speed while the orange ring is visible. |
+| [#hack](hack.jpg) | The target’s label changes to Hacked. Pink fire travels along the enemy line. |
+| [#quake](quake.jpg) | The ground fractures reach the far barriers and the stagger interrupts hostile fire. |
+| [#welcome](welcome.jpg) · [#new-team](new-team.jpg) | Compare the trial reward with Wren, Silas and Atlas deployed together after recruitment. |
+
+The v1.3 suite has 123 passing tests. A separate simulation cleared Millbrook on Auto with all 220 distinct level-one trios. The trials were tested with Arthur, a guest and Nathan on Normal and Hard. Touch emulation at 740 × 390 confirmed that a returning player’s campaign wins opened the right trials. After Wren joined, replacing Rosie and equipping Wren’s second weapon persisted through reload. The 34-viewport layout check and software WebGL captures do not measure physical phone performance.
 
 ## Mercenaries
 
@@ -18,7 +37,7 @@ Use the offline viewer at 1280 × 720 for desktop, or 390 × 820 for the phone c
 
 [![Rei in the air over Millbrook](leap.jpg)](leap.jpg)
 
-The 109 tests cover the six-person roster, all 120 ordered deployments, opening Auto clears for all 20 distinct trios, ability timing, individual equipment, campaign records and migration of older saves. The roster and planning controls were checked across 34 viewport sizes in Chromium. Touch tests used emulation. Physical phone performance remains unmeasured.
+The v1.2 tests cover the six-person roster, all 120 ordered deployments, opening Auto clears for all 20 distinct trios, ability timing, individual equipment, campaign records and migration of older saves. The roster and planning controls were checked across 34 viewport sizes in Chromium. Touch tests used emulation. Physical phone performance remains unmeasured.
 
 ## Regional campaign
 
