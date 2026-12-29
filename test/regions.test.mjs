@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   regions,
   regionOf,
+  bossAt,
   route,
   missions,
   nextSite,
@@ -13,6 +14,8 @@ import {
 import {
   loadouts,
   restore,
+  award,
+  hasCrest,
   profileKey,
   equipItem,
   setOrder,
@@ -44,14 +47,15 @@ test("Regional route includes every location once while preserving the v1.0 reco
     hardStars: [2, 1, 3, 2, 3],
     members: { rosie: { mod: 1, xp: 200 } },
   });
-  assert.deepEqual(route, [0, 1, 2, 5, 3, 4]);
+  assert.deepEqual(route, [0, 1, 2, 5, 3, 4, 6, 7, 8, 9, 10, 11]);
   assert.equal(new Set(route).size, missions.length);
   assert.equal(nextSite(2), 5);
   assert.equal(nextSite(5), 3);
-  assert.equal(nextSite(4), undefined);
+  assert.equal(nextSite(4), 6);
+  assert.equal(nextSite(11), undefined);
   assert.equal(regionOf(5), 1);
-  assert.deepEqual(records(), [3, 2, 3, 1, 2, 0]);
-  assert.deepEqual(profile.hardStars, [2, 1, 3, 2, 3, 0]);
+  assert.deepEqual(records(), [3, 2, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(profile.hardStars, [2, 1, 3, 2, 3, 0, 0, 0, 0, 0, 0, 0]);
   assert.equal(profile.members.rosie.mod, 1);
   assert.deepEqual(
     loadouts(profile).map((m) => m.lane),
@@ -127,4 +131,45 @@ test("Broken plans cannot duplicate lanes, grant XP or unlock gear", (t) => {
   assert.equal(p.members.arthur.xp, 0);
   assert.equal(p.members.arthur.perk, 0);
   assert.equal(p.members.arthur.order, "auto");
+});
+
+test("Crests require actual boss victories and survive reload independently of legacy stars", (t) => {
+  const p = fixture(t, {
+    version: 1,
+    hardStars: Array(6).fill(3),
+    crests: [-1, 4, true, 0, null, 99],
+  });
+  assert.deepEqual(p.crests, Array(6).fill(0));
+  for (const [index, region] of regions.entries()) {
+    const [first, finale] = region.sites;
+    assert.equal(bossAt(first), null);
+    assert.equal(bossAt(finale), region.boss);
+    const battle = (hard = false) => {
+      const game = new Battle(undefined, finale, loadouts(p), hard);
+      game.wave = 3;
+      game.deploy();
+      game.foes.forEach((f) => (f.hp = 0));
+      game.mode = "won";
+      return game;
+    };
+    const loss = battle();
+    loss.mode = "lost";
+    const trial = battle();
+    trial.recruit = 7;
+    const legacy = battle();
+    legacy.foes[2].role = "Warden";
+    for (const game of [loss, trial, legacy])
+      assert.equal(award(p, game).crest, false);
+    assert.equal(hasCrest(p, index, false), false);
+    const victory = battle();
+    assert.equal(award(p, victory).crest, true);
+    assert.equal(award(p, victory).crest, true);
+    assert.equal(award(p, battle()).crest, false);
+    assert.equal(hasCrest(restore(records()), index, false), true);
+    assert.equal(hasCrest(p, index, true), false);
+    assert.equal(award(p, battle(true)).crest, true);
+  }
+  assert.deepEqual(restore(records()).crests, [3, 3, 3, 3, 3, 3]);
+  for (const key of ["boss", "faction", "specialist", "emblem"])
+    assert.equal(new Set(regions.map((r) => r[key])).size, regions.length);
 });

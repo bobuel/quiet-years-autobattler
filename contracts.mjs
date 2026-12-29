@@ -62,5 +62,5 @@ export const nextRecruit = (site, profile, stars) => {
   const ready = (c) =>
     canPlay(c, profile, stars) && !profile.hired.includes(c.kind);
   const here = atSite(site);
-  return ready(here) ? here : (contracts.find(ready) ?? here);
+  return ready(here) ? here : (contracts.find(ready) ?? here ?? contracts[0]);
 };

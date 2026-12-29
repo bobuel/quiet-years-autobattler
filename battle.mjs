@@ -390,32 +390,62 @@ const encounters = [
   [
     [160, "Raider", "Raider", "Rifle", "Raider"],
     [239, "Rifle", "Raider", "Raider", "Rifle"],
-    [318, "Raider", "Rifle", "Captain", "Raider"],
+    [318, "Scorcher", "Rifle", "Captain", "Raider"],
   ],
   [
     [185, "Raider", "Gunner", "Raider", "Rifle"],
-    [255, "Medic", "Raider", "Gunner", "Raider"],
-    [320, "Gunner", "Captain", "Rifle", "Medic"],
+    [255, "Medic", "Scorcher", "Gunner", "Raider"],
+    [320, "Gunner", "Scorcher", "Rook", "Medic"],
   ],
   [
     [230, "Gunner", "Raider", "Medic", "Gunner"],
-    [300, "Rifle", "Gunner", "Raider", "Rifle"],
+    [300, "Rifle", "Gunner", "Harpooner", "Rifle"],
     [342, "Medic", "Warden", "Raider", "Gunner"],
   ],
   [
     [233, "Rifle", "Captain", "Gunner", "Rifle"],
-    [278, "Medic", "Gunner", "Captain", "Medic"],
-    [331, "Spotter", "Captain", "Captain", "Gunner"],
+    [278, "Welder", "Gunner", "Captain", "Medic"],
+    [331, "Welder", "Captain", "Bulwark", "Gunner"],
   ],
   [
     [239, "Gunner", "Medic", "Gunner", "Rifle"],
     [269, "Bulwark", "Rifle", "Medic", "Warden"],
-    [315, "Medic", "Warden", "Warden", "Rifle"],
+    [315, "Welder", "Bulwark", "Furnace", "Rifle"],
   ],
   [
     [260, "Spotter", "Gunner", "Bulwark", "Rifle"],
-    [285, "Bulwark", "Medic", "Captain", "Gunner"],
-    [335, "Spotter", "Warden", "Bulwark", "Medic"],
+    [285, "Harpooner", "Medic", "Captain", "Gunner"],
+    [335, "Spotter", "Warden", "Kraken", "Medic"],
+  ],
+  [
+    [250, "Hunter", "Rifle", "Hunter", "Raider"],
+    [302, "Spotter", "Gunner", "Captain", "Hunter"],
+    [350, "Hunter", "Warden", "Medic", "Hunter"],
+  ],
+  [
+    [260, "Rifle", "Hunter", "Bulwark", "Rifle"],
+    [305, "Hunter", "Gunner", "Hunter", "Medic"],
+    [348, "Hunter", "Rifle", "Stag", "Hunter"],
+  ],
+  [
+    [265, "Hexer", "Rifle", "Gunner", "Hexer"],
+    [315, "Medic", "Captain", "Hexer", "Rifle"],
+    [355, "Hexer", "Warden", "Hexer", "Spotter"],
+  ],
+  [
+    [270, "Medic", "Gunner", "Hexer", "Rifle"],
+    [318, "Hexer", "Bulwark", "Captain", "Hexer"],
+    [358, "Rifle", "Hexer", "Oracle", "Gunner"],
+  ],
+  [
+    [274, "Rifle", "Sentinel", "Medic", "Gunner"],
+    [320, "Spotter", "Captain", "Sentinel", "Rifle"],
+    [360, "Sentinel", "Warden", "Medic", "Sentinel"],
+  ],
+  [
+    [275, "Gunner", "Sentinel", "Captain", "Rifle"],
+    [328, "Sentinel", "Spotter", "Warden", "Medic"],
+    [365, "Spotter", "Sentinel", "Regent", "Medic"],
   ],
 ];
 // Each recruit's trial tests their speciality. The key is a roster ID,
@@ -446,9 +476,130 @@ const trials = {
     [260, "Gunner", "Warden", "Captain", "Gunner"],
   ],
 };
-// Base damage increases by six each wave for single shots. Burst damage
-// is per round and scales more gently, as every round can hit independently.
+// Keep both lists in region order, independent of the mission IDs.
+export const specialistRoles = [
+  "Scorcher",
+  "Harpooner",
+  "Welder",
+  "Hunter",
+  "Hexer",
+  "Sentinel",
+];
+export const bossRoles = [
+  "Rook",
+  "Kraken",
+  "Furnace",
+  "Stag",
+  "Oracle",
+  "Regent",
+];
+export const isBoss = (f) => bossRoles.includes(f?.role);
+export const guarded = (f, foes) =>
+  (f.role === "Sentinel" || f.role === "Regent") &&
+  f.hp > 0 &&
+  foes.some((ally) => ally !== f && ally.hp > 0);
 const troops = {
+  Scorcher: {
+    hp: 1,
+    wind: 1,
+    damage: 12,
+    cover: 65,
+    delay: 1.13,
+    move: "Scorch",
+  },
+  Harpooner: {
+    hp: 0.94,
+    wind: 1.3,
+    damage: 18,
+    cover: 0,
+    delay: 1.43,
+    move: "Harpoon",
+    pierceCover: true,
+  },
+  Welder: {
+    hp: 0.8,
+    wind: 1.15,
+    damage: 10,
+    cover: 28,
+    delay: 1.23,
+    move: "Slag",
+  },
+  Hunter: {
+    hp: 0.98,
+    wind: 0.94,
+    damage: 15,
+    cover: 24,
+    delay: 1.18,
+    move: "Hunt",
+  },
+  Hexer: {
+    hp: 0.92,
+    wind: 1.2,
+    damage: 17,
+    cover: 20,
+    delay: 1.25,
+    move: "Siphon",
+  },
+  Sentinel: {
+    hp: 1.13,
+    wind: 1.1,
+    damage: 10,
+    cover: 16,
+    delay: 1.35,
+    rounds: 2,
+    move: "Edict",
+  },
+  Rook: {
+    hp: 2.55,
+    wind: 1.07,
+    damage: 7,
+    cover: 25,
+    delay: 1.14,
+    rounds: 3,
+    move: "Barrage",
+  },
+  Kraken: {
+    hp: 2.55,
+    wind: 1.43,
+    damage: 24,
+    cover: 0,
+    delay: 1.17,
+    move: "Harpoon",
+    pierceCover: true,
+  },
+  Furnace: {
+    hp: 2.68,
+    wind: 1.35,
+    damage: 30,
+    cover: 100,
+    delay: 1.12,
+    move: "Meltdown",
+  },
+  Stag: {
+    hp: 2.96,
+    wind: 1.1,
+    damage: 25,
+    cover: 36,
+    delay: 0.95,
+    move: "Hunt",
+  },
+  Oracle: {
+    hp: 2.8,
+    wind: 1.3,
+    damage: 23,
+    cover: 22,
+    delay: 0.92,
+    move: "Siphon",
+  },
+  Regent: {
+    hp: 2.9,
+    wind: 1.18,
+    damage: 10,
+    cover: 15,
+    delay: 1.02,
+    rounds: 3,
+    move: "Edict",
+  },
   Spotter: { hp: 0.86, wind: 1.2, damage: 10, cover: 18, delay: 1.38 },
   Bulwark: { hp: 1.17, wind: 1.14, damage: 17, cover: 40, delay: 1.12 },
   Raider: { hp: 1, wind: 1, damage: 12, cover: 19, delay: 1.13 },
@@ -465,11 +616,21 @@ const troops = {
   },
   Warden: { hp: 2.05, wind: 1.16, damage: 22, cover: 55, delay: 0.9 },
 };
-const barrage = { wind: 0.94, damage: 4, cover: 13, delay: 0.7, rounds: 5 };
+const phaseTwo = {
+  Warden: { wind: 0.94, damage: 4, cover: 13, delay: 0.7, rounds: 5 },
+  Rook: { ...troops.Rook, wind: 0.91, damage: 5, rounds: 6 },
+  Kraken: { ...troops.Kraken, wind: 1.12, damage: 19, rounds: 2 },
+  Furnace: { ...troops.Furnace, wind: 1.05, damage: 47, delay: 0.76 },
+  Stag: { ...troops.Stag, wind: 0.67, delay: 0.66 },
+  Oracle: { ...troops.Oracle, wind: 1.08, damage: 13, rounds: 3 },
+  Regent: { ...troops.Regent, wind: 0.92, rounds: 5, delay: 0.84 },
+};
+const pattern = (f) => (f.enraged ? phaseTwo[f.role] : troops[f.role]);
 export const shieldRaised = (f) => f.role === "Bulwark" && f.hp > 0 && !f.mark;
 export const coordinating = (f) =>
   f.role === "Spotter" && f.hp > 0 && !f.pinned && !f.hacked;
 
+// Single shots gain six damage per wave. Bursts gain two per round.
 function attackStats(spec, wave, hard) {
   return {
     damage: Math.round(
@@ -498,17 +659,13 @@ export function liveIntel(game, f) {
     const { damage, rounds, cover, duration } = f.mark;
     return { damage, rounds, cover, wind: duration };
   }
-  const next = attackStats(
-    f.enraged ? barrage : troops[f.role],
-    game.wave,
-    game.hard,
-  );
+  const next = attackStats(pattern(f), game.wave, game.hard);
   if (game.foes.some((a) => a !== f && coordinating(a))) next.wind *= 0.8;
   return next;
 }
 const priorities = {
-  medic: ["Medic", "Spotter"],
-  heavy: ["Captain", "Warden", "Gunner", "Bulwark"],
+  medic: ["Medic", "Spotter", "Welder", "Hexer"],
+  heavy: ["Captain", "Warden", "Gunner", "Bulwark", "Sentinel", ...bossRoles],
 };
 export const orders = ["auto", ...Object.keys(priorities), "assist"];
 export const validLanes = (lanes) =>
@@ -516,7 +673,13 @@ export const validLanes = (lanes) =>
   lanes.length === kit.length &&
   kit.every((_, i) => lanes.includes(i));
 export const height = (f) =>
-  f.role === "Warden" ? 1.14 : f.role === "Captain" ? 1.09 : 1;
+  isBoss(f)
+    ? 1.28
+    : f.role === "Warden"
+      ? 1.14
+      : f.role === "Captain"
+        ? 1.09
+        : 1;
 export const center = (f) => (1.29 - 0.77 * f.duck) * height(f);
 export const head = (f) => (1.67 - 0.82 * f.duck) * height(f);
 const clamp = (v, l, h) => Math.max(l, Math.min(h, v));
@@ -580,6 +743,7 @@ export function intercept(shot) {
   if (h.leap) return "dodge";
   if (h.roll && h.roll.phase > 0.16 && h.roll.phase < 0.84) return "dodge";
   if (Math.abs(h.x - shot.x) > 0.44) return "dodge";
+  if (shot.pierceCover) return "hit";
   const wall = behind(h);
   if (wall && h.duck >= 0.78 && Math.abs(shot.x - wall.x) < 1.16) return wall;
   return "hit";
@@ -709,7 +873,7 @@ export class Battle {
       const { role, hp } = intel[j];
       Object.assign(f, unit(f.i, f.home, f.start, hp), {
         role,
-        cd: [1.55, 0.55, 2.12, 1.04][j],
+        cd: bossRoles.includes(role) ? 0.8 : [1.55, 0.55, 2.12, 1.04][j],
         turn: 0,
       });
     });
@@ -1036,16 +1200,13 @@ export class Battle {
       if (!wall.hp) this.send("breakCover", wall);
       return;
     }
-    const defence =
-      h.i < 3 && this.shield > 0
-        ? 0.2
-        : s.pierce || s.slash
-          ? 1
-          : shieldRaised(h) && !s.head
-            ? 0.4
-            : h.role === "Warden" && !s.head
-              ? 0.6
-              : 1;
+    let defence = h.i < 3 && this.shield > 0 ? 0.2 : 1;
+    if (h.i >= 3 && !s.head && !s.pierce && !s.slash) {
+      if (shieldRaised(h)) defence = 0.4;
+      if (h.role === "Warden") defence = 0.6;
+      if (guarded(h, this.foes)) defence = 0.5;
+      if (h.role === "Furnace") defence = !h.mark ? 0.35 : h.enraged ? 1.5 : 1;
+    }
     let damage = h.rampage && h.kit.perk === 2 ? s.damage * 0.5 : s.damage;
     if (s.hacker) s.hacker.specialty = true;
     if (s.rampage) s.source.specialty = true;
@@ -1095,15 +1256,33 @@ export class Battle {
       this.stats.hits++;
       if (s.head) this.stats.heads++;
     }
-    if (h.role === "Warden" && h.hp && h.hp <= h.max / 2 && !h.enraged) {
+    if (s.move === "Siphon" && s.source.hp && h.i < 3) {
+      const gain = Math.min(s.source.max - s.source.hp, amount);
+      if (gain) {
+        s.source.hp += gain;
+        this.send("enemyHeal", s.source, gain);
+      }
+    }
+    if (
+      (h.role === "Warden" || isBoss(h)) &&
+      h.hp &&
+      h.hp <= h.max / 2 &&
+      !h.enraged
+    ) {
       h.enraged = true;
-      this.send("rage", h);
+      if (isBoss(h)) h.resolve = Math.max(h.resolve, 2.25);
+      this.send(isBoss(h) ? "bossPhase" : "rage", h);
     }
     if (h.hp && h.i >= 3 && !h.resolve && !s.volley && !h.pinned) {
       // Concentrated hits interrupt a wind-up and force the shooter below the parapet.
       h.stress += s.head ? 55 : Math.min(amount, 22);
-      const threshold =
-        h.role === "Warden" ? 98 : h.role === "Captain" ? 88 : 50;
+      const threshold = isBoss(h)
+        ? 120
+        : h.role === "Warden"
+          ? 98
+          : h.role === "Captain"
+            ? 88
+            : 50;
       if (h.stress >= threshold) {
         if (s.source?.kind === 1 && s.source.kit.perk === 1) h.tag = 2;
         this.pin(h);
@@ -1286,6 +1465,7 @@ export class Battle {
           (f.mark ? 22 : 0) +
           (f.tag && h.kind !== 1 ? 45 : 0) +
           (f.aid ? 18 : 0) +
+          (guarded(f, choices) ? -32 : 0) +
           (f.role === "Rifle" ? 19 : f.role === "Captain" ? 10 : 0) +
           (f.hp < 48 ? 22 : 0) -
           Math.abs(f.x - h.x) * 5 +
@@ -1297,12 +1477,19 @@ export class Battle {
       }
       if (h.kind === 4) this.drone(h, dt);
       const own = this.walls.find((w) => Math.abs(h.home - w.x) < 1.14);
-      // A collapsed position or an exposed flank triggers a real relocation.
+      // Dodge a harpoon before it fires, even on the opening cast. Other
+      // relocations wait for a collapsed position or an exposed flank.
       if (
         !h.rollCD &&
         !h.volley &&
-        this.elapsed > 2 &&
-        (own?.hp === 0 ||
+        (this.foes.some(
+          (f) =>
+            f.mark?.target === h &&
+            f.mark.pierceCover &&
+            f.mark.left < 0.52 &&
+            Math.abs(f.mark.x - h.x) < 0.44,
+        ) ||
+          (this.elapsed > 2 && own?.hp === 0) ||
           (h.kind === 0 &&
             this.wave === 2 &&
             this.elapsed > 4 &&
@@ -1478,7 +1665,10 @@ export class Battle {
       const { target } = f.aid;
       if (target.hp && (f.aid.left -= dt) > 0) return;
       if (target.hp) {
-        const gain = Math.min(target.max - target.hp, 68);
+        const gain = Math.min(
+          target.max - target.hp,
+          f.role === "Welder" ? 100 : 68,
+        );
         target.hp += gain;
         this.send("enemyHeal", target, gain);
       }
@@ -1507,17 +1697,23 @@ export class Battle {
     }
     f.aim = Math.max(0, f.aim - dt * 2);
     const old = f.x;
-    f.x +=
-      (f.home +
-        Math.sin(this.elapsed * (1 + f.i * 0.2) + f.i) * (0.22 * this.wave) -
-        f.x) *
-      dt *
-      3;
+    const hunting = f.role === "Hunter" || f.role === "Stag";
+    const pace = hunting ? (f.enraged ? 6 : 3) : 1 + f.i * 0.2;
+    const range = hunting ? 1.25 : 0.22 * this.wave;
+    const destination = f.home + Math.sin(this.elapsed * pace + f.i) * range;
+    f.x += (destination - f.x) * dt * (hunting ? 8 : 3);
     f.speed = (f.x - old) / (dt * 2);
+    if (hunting) f.speed = clamp(f.speed, -1, 1);
     if (f.cd > 0) return;
-    if (f.role === "Medic" && !f.skill) {
+    const welding = f.role === "Welder";
+    if ((welding || f.role === "Medic") && !f.skill) {
       const wounded = living(this.foes)
-        .filter((a) => a !== f && a.max - a.hp >= 32)
+        .filter(
+          (a) =>
+            a !== f &&
+            a.max - a.hp >= 32 &&
+            (!welding || priorities.heavy.includes(a.role)),
+        )
         .sort((a, b) => b.max - b.hp - (a.max - a.hp))[0];
       if (wounded) {
         f.aid = { target: wounded, duration: 1.5, left: 1.5 };
@@ -1533,9 +1729,9 @@ export class Battle {
     const h = target?.hp
       ? target
       : choices[Math.floor(this.random() * choices.length)];
-    // Snapshot the attack so crossing the Warden's threshold never changes
+    // Snapshot the attack so crossing a phase threshold never changes
     // a warning or the damage of a round already in flight.
-    const spec = f.enraged ? barrage : troops[f.role];
+    const spec = pattern(f);
     const attack = attackStats(spec, this.wave, this.hard);
     const supported = this.foes.some(
       (ally) => ally !== f && coordinating(ally),
@@ -1550,8 +1746,15 @@ export class Battle {
       rounds: attack.rounds,
       cover: attack.cover,
       delay: spec.delay,
-      guard: f.role === "Rifle" || f.role === "Warden" || this.random() < 0.27,
+      move: spec.move,
+      pierceCover: !!spec.pierceCover,
+      guard:
+        isBoss(f) ||
+        f.role === "Rifle" ||
+        f.role === "Warden" ||
+        this.random() < 0.27,
     };
+    if (hunting) f.speed = 0;
     f.focus = f.mark;
     f.turn++;
     this.send("warning", f);

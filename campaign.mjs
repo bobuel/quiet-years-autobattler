@@ -1,4 +1,4 @@
-import { living } from "./battle.mjs";
+import { living, bossRoles, specialistRoles } from "./battle.mjs";
 
 export const missions = [
   {
@@ -11,7 +11,7 @@ export const missions = [
     name: "Ashford Yard",
     short: "Ashford",
     level: "Veteran",
-    tip: "Pin the medic before he heals a gunner.",
+    tip: "Roll away from Rook’s barrage. He doubles the burst at half health.",
   },
   {
     name: "Blackwater Docks",
@@ -28,36 +28,116 @@ export const missions = [
   {
     name: "Cinder Works",
     short: "Cinder",
-    level: "Finale",
-    tip: "Focus on one Warden at a time.",
+    level: "Foundry siege",
+    tip: "Shoot Furnace’s glowing core while he aims.",
   },
   {
     name: "Whitecliff Battery",
     short: "Whitecliff",
     level: "Coastal assault",
-    tip: "Silence the Spotter to slow incoming fire.",
+    tip: "Harpoons pierce cover. Roll sideways when Kraken aims.",
+  },
+  {
+    name: "Briar Hollow",
+    short: "Briar",
+    level: "Ambush",
+    tip: "Hunters stand still to aim. Use that moment for a headshot.",
+  },
+  {
+    name: "Hartwood Keep",
+    short: "Hartwood",
+    level: "Siege",
+    tip: "Pin Stag to stop his dash. Watch for a faster second phase.",
+  },
+  {
+    name: "Reedwater",
+    short: "Reedwater",
+    level: "Marsh patrol",
+    tip: "Deny the Hexers healing by ducking behind cover.",
+  },
+  {
+    name: "Drowned Abbey",
+    short: "Abbey",
+    level: "Ritual",
+    tip: "Oracle heals on every hit. Duck for the whole burst.",
+  },
+  {
+    name: "Clocktower Row",
+    short: "Clocktower",
+    level: "City assault",
+    tip: "Headshots bypass the Sentinels’ guard.",
+  },
+  {
+    name: "Crown Palace",
+    short: "Palace",
+    level: "Finale",
+    tip: "Take down the escort to break Regent’s guard.",
   },
 ];
 
-// Keep mission IDs stable for saves even when the campaign route changes.
+// Preserve the original mission IDs, regardless of route order.
 export const regions = [
   {
     name: "The Lowlands",
     sites: [0, 1],
-    story: "Clear the service road and reclaim the rail line through Ashford.",
+    faction: "Red Jacks",
+    emblem: "jack",
+    color: "#ff8061",
+    story: "The Red Jacks have cut the rail line. Drive them out of Ashford.",
   },
   {
     name: "Channel Coast",
     sites: [2, 5],
+    faction: "Undertow",
+    emblem: "trident",
+    color: "#58e8ed",
     story:
-      "Break through the docks and retake the gun battery above the Channel.",
+      "Undertow divers hold the coastal guns. Take the battery before high tide.",
   },
   {
     name: "Iron North",
     sites: [3, 4],
-    story: "Secure the radar station before the final push into the foundry.",
+    faction: "Ironclads",
+    emblem: "anvil",
+    color: "#ffab48",
+    story: "The Ironclads are forging a new army. Shut down the foundry.",
   },
-];
+  {
+    name: "The Weald",
+    sites: [6, 7],
+    faction: "Thorn Court",
+    emblem: "antlers",
+    color: "#92e68b",
+    story:
+      "The Thorn Court hunts travellers after dusk. Follow the lanterns to the keep.",
+  },
+  {
+    name: "The Fens",
+    sites: [8, 9],
+    faction: "The Veil",
+    emblem: "veil",
+    color: "#d6a1ff",
+    story:
+      "The Veil has rung the abbey bells for three nights. Silence the ritual.",
+  },
+  {
+    name: "Crown District",
+    sites: [10, 11],
+    faction: "Crown Guard",
+    emblem: "crown",
+    color: "#ffdb6e",
+    story:
+      "The Crown Guard has sealed off London. Fight through to the palace.",
+  },
+].map((region, i) => ({
+  ...region,
+  boss: bossRoles[i],
+  specialist: specialistRoles[i],
+}));
+export function bossAt(site) {
+  const region = regions[regionOf(site)];
+  return region && region.sites[1] === site ? region.boss : null;
+}
 export const route = regions.flatMap((r) => r.sites);
 export const regionOf = (i) => regions.findIndex((r) => r.sites.includes(i));
 export const nextSite = (i) => route[route.indexOf(i) + 1];

@@ -175,7 +175,7 @@ export function paintAtlas(canvas) {
   for (let x = 0; x <= 960; x += 80) box(x, 0, 1.2, 800, "#e6efc11c");
   for (let y = 0; y <= 800; y += 80) box(0, y, 960, 1.2, "#e6efc11c");
   ctx.restore();
-  // Tiny illustrated landmarks sit around the three selectable region flags.
+  // Tiny illustrated landmarks sit around the selectable region flags.
   function village(x, y, n) {
     for (let i = 0; i < n; i++) {
       const xx = Math.round(x + rand() * 80 - 40),
@@ -232,7 +232,26 @@ export function paintAtlas(canvas) {
   path("M683 466L702 452L721 466Z", ink);
   path("M533 608L550 541H563L577 608M526 552L601 538V564", null, ink, 7);
   box(593, 561, 16, 12, "#bd6234");
-  const line = "M256 522C366 569 527 690 668 608C797 449 577 316 425 224";
+  // Hartwood's crenellations, the bell tower and the London clock.
+  path(
+    "M99 570v-61h10v9h10v-9h10v30h25v-30h10v9h10v-9h10v61Z",
+    ink,
+    "#b2c898",
+    3,
+  );
+  for (const x of [113, 168]) box(x, 532, 5, 10, gold);
+  path("M133 570v-14q8-13 16 0v14Z", "#a79865");
+  path("M140 537v-62l31 9-31 9", "#b83b22", light, 3);
+  path("M626 293V251l25-17v-27l14-49 14 49v27l25 17v42Z", ink, "#bca9c0", 3);
+  for (let i = 0; i < 3; i++) box(640 + 20 * i, 256, 8, 23, "#b18ac9");
+  spot(665, 219, 8, "#dbafe8");
+  path("M386 553v-74l18-31 18 31v74Z", ink, gold, 3);
+  path("M378 554h52M384 516h41", null, light, 4);
+  spot(404, 496, 14, gold);
+  path("M404 485v11l7 4", null, ink, 3);
+  for (let i = 0; i < 3; i++) box(392 + 10 * i, 525, 5, 17, "#cb9349");
+  const line =
+    "M230 384C322 579 562 675 692 648C839 395 522 249 298 128C50 308 148 473 230 648C515 645 428 333 689 128C807 243 692 327 649 392";
   path(line, null, "#05162791", 9);
   ctx.setLineDash([7, 12]);
   path(line, null, gold, 4);

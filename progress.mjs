@@ -1,5 +1,5 @@
 // Persistent rewards are separate from each battle's temporary supplies.
-import { missions, score } from "./campaign.mjs";
+import { missions, score, regions, bossAt, regionOf } from "./campaign.mjs";
 import { orders, validLanes } from "./battle.mjs";
 import { contracts, forKind } from "./contracts.mjs";
 export const ids = [
@@ -182,6 +182,10 @@ export function restore(stars) {
         cleanMember(valid ? data.members?.[id] : null, i < 3 ? credit : 0),
       ]),
     ),
+    // Each bit records a boss victory on Normal (1) or Hard (2).
+    crests: regions.map((_, i) =>
+      valid && [1, 2, 3].includes(data.crests?.[i]) ? data.crests[i] : 0,
+    ),
     hardStars: missions.map((_, i) =>
       valid ? integer(data.hardStars?.[i], 3) : 0,
     ),
@@ -216,6 +220,7 @@ export function persist(profile) {
         members,
         hardStars,
         hired: profile.hired,
+        crests: profile.crests,
         wins,
         dry,
         active,
@@ -326,8 +331,20 @@ export function award(profile, game, rng = Math.random) {
       ...progress(member),
     };
   });
-  let loot = null;
+  let loot = null,
+    crest = false;
   if (won) {
+    const boss = bossAt(game.mission);
+    if (
+      game.recruit == null &&
+      boss &&
+      game.foes?.some((f) => f.role === boss && f.hp === 0)
+    ) {
+      const i = regionOf(game.mission),
+        bit = game.hard ? 2 : 1;
+      crest = !hasCrest(profile, i, game.hard);
+      profile.crests[i] |= bit;
+    }
     if (game.hard && !contract)
       profile.hardStars[game.mission] = Math.max(
         score(game),
@@ -350,8 +367,11 @@ export function award(profile, game, rng = Math.random) {
       profile.dry = 0;
     }
   }
-  const report = { members, loot, waves, won, recruited };
+  const report = { members, loot, waves, won, recruited, crest };
   victories.set(game, report);
   persist(profile);
   return report;
 }
+
+export const hasCrest = (profile, i, hard) =>
+  !!(profile.crests[i] & (hard ? 2 : 1));

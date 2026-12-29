@@ -1,4 +1,5 @@
 import * as T from "three";
+import * as factions from "./factionModels.js";
 import * as recruits from "./recruitModels.js";
 
 // Small rigid clothing panels share a material and are baked together
@@ -1895,7 +1896,7 @@ const gaiters = {
 };
 function equip(a) {
   const k = a.kit;
-  if (k.role === a.role) return;
+  if (k.role === a.role && k.faction === a.faction) return;
   if (k.active) for (const m of k.active.parts) m.visible = false;
   const heavy = a.role === "Gunner" || a.role === "Warden";
   if (a.role === "Raider") k.sets.Raider ??= scavengerKit(a);
@@ -1903,18 +1904,24 @@ function equip(a) {
   if (a.role === "Medic") k.sets.Medic ??= medicKit(a);
   if (a.role === "Spotter") k.sets.Spotter ??= spotterKit(a);
   if (a.role === "Bulwark") k.sets.Bulwark ??= bulwarkKit(a);
+  if (factions.known(a.role))
+    k.sets[a.role] ??= factions.build(a, part, gunmetal, lamps);
   k.active = k.sets[a.role];
   k.role = a.role;
   if (k.active) for (const m of k.active.parts) m.visible = true;
   k.baseMask.visible = !k.active || !!k.active.base;
 
-  const pattern = gaiters[a.role];
+  factions.uniform(a, part);
+  a.jacket.visible = !k.active?.pattern;
+  a.receiver.visible = !k.active?.customGun;
+  const pattern = k.active?.pattern ?? gaiters[a.role];
   if (pattern) {
     const geometry = shape("gaiters" + a.role, shinBody(3, ...pattern));
     for (const leg of a.legs) leg.shin.geometry = geometry;
   }
-  a.magazine.visible = !heavy;
-  a.muzzle.position.z = heavy ? -1.066 : a.role === "Rifle" ? -1.098 : -0.86;
+  a.magazine.visible = !(heavy || k.active?.boss || k.active?.customGun);
+  a.muzzle.position.z =
+    k.active?.muzzle ?? (heavy ? -1.066 : a.role === "Rifle" ? -1.098 : -0.86);
 }
 
 // Mesh family 3 belongs to raiders. Keep the original actor entry point
@@ -1964,7 +1971,7 @@ function buildActor(index, x, z, i) {
   let width = [
     1.08, 0.93, 1, 1.04, 1.15, 0.95, 0.94, 1.01, 1.04, 0.94, 1.09, 0.96, 1.18,
   ][i];
-  part(torso, "coat" + i, (loft, oval, slab, pipe) => {
+  const jacket = part(torso, "coat" + i, (loft, oval, slab, pipe) => {
     loft(
       coat,
       0,
@@ -2250,6 +2257,7 @@ function buildActor(index, x, z, i) {
     balance,
     support,
     receiver,
+    jacket,
     magazine,
     torso,
     head,
@@ -2407,10 +2415,16 @@ export function pose(a, time, dt, move, duck, aim) {
     a.sword.visible = a.fist.visible = false;
   }
   const givingAid = a.role === "Medic" && !!a.aid;
+  if (a.role === "Welder" && a.aid)
+    aim = a.reduced ? 1 : fade(a.aid.duration - a.aid.left, 0, 0.24);
   const enraged = a.role === "Warden" && !!a.enraged;
   if (a.kit) {
     equip(a);
     const kit = a.kit.active;
+    if (kit?.animate) {
+      width *= kit.width;
+      kit.animate(a.reduced ? 0 : time, !!a.enraged, aim);
+    }
     if (kit?.caseMesh) kit.caseMesh.visible = givingAid;
     if (kit?.vents) {
       kit.vents.visible = enraged;
@@ -2515,6 +2529,7 @@ export function pose(a, time, dt, move, duck, aim) {
   if (a.enemy) {
     // Rest the receiver in front of the armoured vest, below the line of
     // sight. The barrel still runs along the wall during a crouch.
+    if (a.kit?.active?.boss) arms.position.z -= 0.067;
     arms.position.z -= 0.224 * fold;
     arms.position.y += 0.142 * fold;
   }
@@ -3428,7 +3443,9 @@ export function enemyDisplayPose(rig, role, time = 0) {
   displayPose(rig, time);
   // Vary the carry angle and sway by the weight of the weapon.
   const swell = Math.sin(time * 2.62 + rig.i * 1.72);
-  if (role === "Rifle") {
+  if (rig.kit?.active?.carry) {
+    rig.kit.active.carry(swell);
+  } else if (role === "Rifle") {
     rig.arms.position.set(0.292, 0.161 + 0.011 * swell, -0.174);
     rig.arms.rotation.set(0.452, 0.97, -0.14, "YXZ");
   } else if (role === "Gunner" || role === "Warden") {

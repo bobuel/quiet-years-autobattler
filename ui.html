@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
-    <title>The Quiet Years · Recruitment v1.3</title>
+    <title>The Quiet Years · Factions v1.4</title>
     <style>
       @font-face{font-family:B;src:url(data:font/woff2;base64,FONTFILE);font-weight:700}
       HUDCSS
@@ -41,6 +41,17 @@
           <button id="rosterBtn" title="Choose mercenaries (T)"></button>
           <button id="ordersBtn" title="Manage squad (G)"></button>
           <button id="intelBtn" title="Enemy intel (I)"></button>
+        </div>
+        <div id="bossHud" hidden>
+          <div id="insignia"></div>
+          <div id="bossInfo">
+            <div id="bossHeading">
+              <b id="bossName"></b><span id="bossPhase"></span
+              ><span id="bossHP"></span>
+            </div>
+            <div id="bossBar"><i></i></div>
+            <div id="bossMove"></div>
+          </div>
         </div>
         <div id="wave" hidden>
           <div>
@@ -100,6 +111,7 @@
       <section>
         <small id="cleared"></small>
         <h2 id="choose">Choose supplies</h2>
+        <div id="bossPreview" hidden></div>
         <div id="packs"></div>
         <div id="countdown"><i></i></div>
         <div id="timer"></div>
@@ -117,6 +129,11 @@
         <h1 id="title"></h1>
         <div id="guide">
           <button id="recon">Enemy intel</button>
+          <p>
+            <strong>Boss fights</strong> end the second mission of every region.
+            Inspect the last wave in Intel. At half health, the boss changes
+            tactics. Win to collect the faction crest on this difficulty.
+          </p>
           <p>
             <strong>Recruits / U</strong> lists six mercenaries. Win the
             campaign mission at their location on either difficulty to open

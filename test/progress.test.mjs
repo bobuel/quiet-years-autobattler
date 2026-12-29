@@ -58,13 +58,13 @@ test("Legacy clears credit all survivors once per map and retain the original st
   const oldKey = "the-quiet-years.mission-stars.v1";
   store.setItem(oldKey, "[3,0,1]");
   const profile = restore(records());
-  assert.deepEqual(records(), [3, 0, 1, 0, 0, 0]);
+  assert.deepEqual(records(), [3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   assert.deepEqual(xp(profile), [200, 200, 200]);
   assert.deepEqual(
     loadouts(profile).map((k) => k.level),
     [3, 3, 3],
   );
-  assert.deepEqual(profile.hardStars, [0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(profile.hardStars, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   assert.ok(equipItem(profile, 1, "gear", 2));
   store.setItem(oldKey, "[3,3,1,2,2]");
   const again = restore(records());
@@ -185,8 +185,8 @@ test("Hard grants 50% extra XP and keeps only the highest Hard rating for each m
   replay.heroes[0].hp = 0;
   award(profile, replay, () => 0);
   const loaded = restore(records());
-  assert.deepEqual(loaded.hardStars, [0, 0, 0, 0, 3, 0]);
-  assert.deepEqual(records(), [0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(loaded.hardStars, [0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(records(), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   assert.deepEqual(xp(loaded), [315, 300, 300]);
 });
 
@@ -296,7 +296,7 @@ test("Malformed profile values never equip invalid or locked items", (t) => {
   assert.equal(profile.members.rosie.path, 2);
   assert.equal(profile.members.nathan.armour, 0);
   assert.equal(profile.members.nathan.gear, 0);
-  assert.deepEqual(profile.hardStars, [0, 3, 0, 0, 0, 0]);
+  assert.deepEqual(profile.hardStars, [0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 });
 
 test("Unavailable storage keeps session progress, a later successful write restores persistence", (t) => {

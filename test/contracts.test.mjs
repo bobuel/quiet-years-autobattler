@@ -18,7 +18,7 @@ import {
   equipItem,
 } from "../progress.mjs";
 
-function setup(t, data, stars = Array(6).fill(0)) {
+function setup(t, data, stars = Array(route.length).fill(0)) {
   const prev = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
   const store = new Map(data ? [[profileKey, JSON.stringify(data)]] : []);
   Object.defineProperty(globalThis, "localStorage", {
@@ -44,14 +44,14 @@ function trial(profile, c, hard = false) {
     c.kind,
   );
 }
-test("Each campaign location offers exactly one new recruit for a win on either difficulty", (t) => {
-  const stars = Array(6).fill(0),
+test("Each original campaign location offers exactly one new recruit for a win on either difficulty", (t) => {
+  const stars = Array(route.length).fill(0),
     p = setup(t);
   assert.deepEqual(
     contracts.map((c) => c.site),
-    route,
+    route.slice(0, 6),
   );
-  for (const region of regions)
+  for (const region of regions.slice(0, 3))
     assert.equal(
       contracts.filter((c) => region.sites.includes(c.site)).length,
       2,
@@ -94,7 +94,7 @@ test("The guest replaces the centre fighter for two waves without changing any s
 });
 test("A victory recruits the guest once across plans and replays without granting campaign stars", (t) => {
   const p = setup(t);
-  const stars = Array(6).fill(0);
+  const stars = Array(route.length).fill(0);
   for (const c of contracts) {
     for (const hard of [true, false]) {
       const g = trial(p, c, hard);
@@ -161,4 +161,15 @@ test("Previous six-person plans, XP and stars survive. Locked guests cannot leak
   assert.equal(loadouts(p)[0].mod, 1);
   switchPlan(p, 2);
   assert.deepEqual(p.team, [0, 1, 2]);
+});
+
+test("New regions keep all trials accessible without attaching another to the wrong site", (t) => {
+  const stars = Array(route.length).fill(0),
+    p = setup(t);
+  for (const site of route.slice(6)) {
+    assert.equal(atSite(site), undefined);
+    assert.equal(nextRecruit(site, p, stars), contracts[0]);
+  }
+  stars[5] = 1;
+  assert.equal(nextRecruit(11, p, stars), atSite(5));
 });

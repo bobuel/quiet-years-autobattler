@@ -1054,6 +1054,46 @@ body.precision #scene {
   font-size: 0.95em;
   letter-spacing: 0.18em;
 }
+#bossPreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85em;
+  padding: 0.65em 1em;
+  border-radius: 0.5em;
+  text-align: left;
+  background: linear-gradient(115deg, #192c37ed, #061521ec);
+  border: 1px solid color-mix(in srgb, var(--faction) 60%, #102533);
+  margin: 0 0 0.7em;
+}
+#bossPreview svg {
+  color: var(--faction);
+  width: 2.4em;
+  height: 2.4em;
+  flex: none;
+}
+#bossPreview b {
+  color: var(--faction);
+  display: block;
+  text-transform: uppercase;
+  font-size: 1.15em;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.18em;
+}
+#bossPreview span {
+  font-size: max(13px, 1em);
+  line-height: 1.14;
+}
+@media (max-height: 380px) {
+  #drop:has(#bossPreview:not([hidden])) h2 {
+    font-size: 2em;
+    margin-bottom: 0.27em;
+  }
+  #bossPreview {
+    padding: 0.4em;
+    margin-bottom: 0.4em;
+  }
+}
 #packs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2467,20 +2507,33 @@ body.precision #scene {
   white-space: nowrap;
 }
 #flags button[data-region="0"] {
-  top: 65%;
-  left: 26.6%;
+  top: 48%;
+  left: 24%;
 }
 #flags button[data-region="1"] {
-  top: 76%;
-  left: 69.6%;
+  top: 81%;
+  left: 72%;
 }
 #flags button[data-region="2"] {
-  top: 28%;
-  left: 44.3%;
+  top: 16%;
+  left: 31%;
+}
+#flags button[data-region="3"] {
+  top: 81%;
+  left: 24%;
+}
+#flags button[data-region="4"] {
+  top: 16%;
+  left: 72%;
+}
+#flags button[data-region="5"] {
+  top: 49%;
+  left: 68%;
 }
 #flags button svg {
   width: 1.63em;
   height: 1.63em;
+  color: var(--faction);
 }
 #flags button small {
   display: block;
@@ -3392,6 +3445,7 @@ body.precision #scene {
 #ops[data-page="recruits"] #displayBox {
   cursor: grab;
 }
+#siteBoss,
 #siteRecruit,
 #offer {
   display: flex;
@@ -3408,16 +3462,19 @@ body.precision #scene {
   background: linear-gradient(115deg, #4a3d2b, #12212b 80%);
   width: 100%;
 }
+#siteBoss img,
 #siteRecruit img,
 #offer img {
   height: 100%;
   object-fit: cover;
   background: #304856;
 }
+#siteBoss span,
 #siteRecruit span,
 #offer span {
   flex: 1;
 }
+#siteBoss small,
 #siteRecruit small,
 #offer small {
   display: block;
@@ -3809,5 +3866,215 @@ body.precision #scene {
 @media (max-width: 364px) and (orientation: portrait) {
   #locker:has(#moreCrew:not([hidden])) #crew button img {
     display: none;
+  }
+}
+
+#siteBoss {
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--faction) 24%, #132837),
+    #12212b 80%
+  );
+  border-color: color-mix(in srgb, var(--faction) 55%, #102533);
+  color: var(--faction);
+}
+#hostiles button.boss img {
+  background: radial-gradient(
+    ellipse at bottom,
+    var(--faction) -75%,
+    #172531 80%
+  );
+}
+#hostiles button.long span {
+  font-size: 0.78em;
+}
+#sites button:nth-child(2) small {
+  color: var(--faction);
+}
+#chapter svg {
+  width: 1.65em;
+  height: 1.65em;
+  vertical-align: middle;
+  margin-right: 0.44em;
+}
+#chart {
+  container-type: size;
+}
+@container (width < 490px) {
+  #flags button {
+    font-size: clamp(10px, 3.2cqw, 14px);
+    padding: 0.6em 0.64em;
+    gap: 0.5em;
+  }
+  #flags button[data-region="2"] {
+    left: 26%;
+  }
+  #flags button[data-region="5"] {
+    left: 73%;
+  }
+}
+@container (height < 202px) {
+  #flags button {
+    padding: 0.35em 0.55em;
+    min-height: 31px;
+    font-size: clamp(10px, 6.25cqh, 12px);
+  }
+  #flags button small {
+    margin-top: 0.26em;
+  }
+}
+
+/* The boss occupies the wave counter during the final encounter. */
+#bossHud {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -0.4em;
+  width: min(28vw, 22em);
+  display: flex;
+  align-items: center;
+  gap: 0.72em;
+  background: linear-gradient(115deg, #061421f0, #0d1c27f0);
+  border: 1px solid color-mix(in srgb, var(--faction) 58%, #06111b);
+  border-radius: 0.45em;
+  padding: 0.43em 0.83em 0.47em 0.67em;
+  text-transform: uppercase;
+  box-shadow: 0 3px 16px #03081387;
+  white-space: nowrap;
+}
+#insignia {
+  display: flex;
+  color: var(--faction);
+}
+#insignia svg {
+  width: 2.2em;
+  height: 2.2em;
+}
+#bossInfo {
+  flex: 1;
+  min-width: 0;
+}
+#bossHeading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.62em;
+  font-size: 0.82em;
+  color: #f2eada;
+  letter-spacing: 0.06em;
+}
+#bossName {
+  font-size: 1.52em;
+  color: var(--faction);
+}
+#bossHP {
+  margin-left: auto;
+  letter-spacing: 0.025em;
+}
+#bossHud.rage #bossPhase {
+  color: #ff885c;
+}
+#bossBar {
+  height: 0.45em;
+  position: relative;
+  margin: 0.25em 0 0.27em;
+  background: #3c4349;
+  transform: skew(-13deg);
+}
+#bossBar i {
+  display: block;
+  background: var(--faction);
+  height: 100%;
+  transform-origin: left;
+}
+#bossBar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to right,
+      transparent 49.4%,
+      #0a1520 49.4% 50.6%,
+      transparent 50.6%
+    ),
+    repeating-linear-gradient(to right, #091824bb 0px 1px, transparent 1px 10%);
+}
+#bossMove {
+  font-size: 0.84em;
+  letter-spacing: 0.065em;
+  color: #d9e8f2;
+}
+#bossHud.charge #bossMove {
+  color: var(--faction);
+}
+@media (max-width: 1000px), (max-height: 530px) {
+  #bossHud {
+    font-size: clamp(11px, 1.5vw, 13px);
+    width: min(30vw, 240px);
+    padding: 0.4em 0.6em;
+  }
+  #insignia svg {
+    width: 1.85em;
+    height: 1.85em;
+  }
+}
+@media (max-width: 790px) and (orientation: landscape) {
+  #insignia {
+    display: none;
+  }
+  #bossHud {
+    font-size: 11px;
+    top: -0.18em;
+  }
+  #bossHeading {
+    font-size: 0.86em;
+  }
+  #bossMove {
+    letter-spacing: 0.04em;
+    font-size: 0.88em;
+  }
+}
+@media (max-width: 610px) and (min-height: 421px), (orientation: portrait) {
+  #bossHud {
+    top: calc(100% + 0.68em);
+    width: min(77vw, 283px);
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-width: 730px) {
+  header:has(#bossHud:not([hidden])) #brand svg {
+    display: none;
+  }
+  header:has(#bossHud:not([hidden])) #brand div {
+    font-size: 15px;
+  }
+  #bossHud {
+    left: 53%;
+    width: 33vw;
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #bossHud {
+    padding: 0.25em 0.58em;
+    top: -0.3em;
+    font-size: 11px;
+  }
+  #bossName {
+    font-size: 1.27em;
+  }
+  #bossBar {
+    height: 0.37em;
+    margin: 0.21em 0;
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  #ops[data-page="intel"] #briefBody {
+    gap: 0.19em;
+  }
+  #ops[data-page="intel"] #brief p {
+    line-height: 1.08;
+  }
+  #ops[data-page="intel"] #brief #hostiles img {
+    height: 2.33em;
   }
 }

@@ -13,7 +13,28 @@ async function inspect(){
  await document.fonts.ready
  if (state !== "ready") {
    const replayMoves={flock:[6,21],tempest:[7,36],rain:[8,42],rampage:[9,52],hack:[10,25],quake:[11,56],"phone-flock":[6,21],welcome:[6,21]}
-   if(Object.hasOwn(replayMoves,state)){
+   const bossIndex=regions.findIndex(r=>r.boss.toLowerCase()===state.replace(/^phone-/,""))
+   if(["map","boss-intel","phone-boss-intel"].includes(state)){
+     reset(11);openOps("regions")
+     if(state!=="map")$("mapIntel").click()
+   }else if(["weald","fens","clocktower"].includes(state)){
+     reset(({weald:6,fens:8,clocktower:10})[state]);start();advance(78)
+   }else if(bossIndex!==-1 || ["crest","phase","phone-phase","briefing"].includes(state)){
+     const phase=state.endsWith("phase")
+     const index=phase?5:state==="briefing"?1:state==="crest"?0:bossIndex
+     for (const id of ids.slice(0,3)) Object.assign(profile.members[id],{xp:550,armour:2,gear:2,mod:1,perk:1,path:1})
+     reset(regions[index].sites[1]);start()
+     for(let i=0;i<7200 && !paused;i++){
+       tick()
+       if(pack && state==="briefing" && game.wave===2)break
+       if(pack)chooseSupply(pack.auto)
+       if(game.wave!==3 || state==="crest")continue
+       const boss=game.foes.find(isBoss)
+       if(phase && boss.enraged && boss.mark && boss.mark.left<.46)break
+       if(!phase && game.elapsed>(index===0?2.92:1.4))break
+     }
+     if(state==="briefing"?$("bossPreview").hidden:state==="crest"?!profile.crests[index]:!game.foes.some(f=>isBoss(f)&&f.hp))throw Error("Check boss timing")
+   }else if(Object.hasOwn(replayMoves,state)){
      const [kind,frames]=replayMoves[state]
      stars[forKind(kind).site]=2
      launchTrial(kind)
@@ -170,5 +191,5 @@ const html = bundle({
 });
 fs.writeFileSync("review/replay.html", html);
 console.log(
-  "Open review/replay.html. Choose #recruits, #flock, #tempest, #rain, #rampage, #hack, #quake or a frame listed in review/README.md.",
+  "Open review/replay.html. Choose #map, #boss-intel, #rook, #kraken, #furnace, #stag, #oracle, #regent, #phase or a frame listed in review/README.md.",
 );

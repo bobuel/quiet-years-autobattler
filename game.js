@@ -1,3 +1,5 @@
+import { buildRealm } from "./realms.js";
+import { createBossFX, drawSpecialRound } from "./bossfx.js";
 import { buildWhitecliff } from "./whitecliff.js";
 import { createOps } from "./operations.js";
 import { workbench } from "./workbench.js";
@@ -17,6 +19,7 @@ import {
   missions,
   route,
   regionOf,
+  bossAt,
   regions,
   nextSite,
   regionStatus,
@@ -40,6 +43,8 @@ import { buildArena } from "./arena.js";
 import { buildCover } from "./cover.js";
 import {
   Battle,
+  isBoss,
+  guarded,
   shieldRaised,
   coordinating,
   center,
@@ -76,13 +81,15 @@ function locationScene(index) {
   if (!maps[index]) {
     const stage = new T.Scene();
     const update =
-      index === 5
-        ? buildWhitecliff(stage, R)
-        : index >= 3
-          ? buildFrontier(stage, R, index)
-          : index
-            ? buildDistrict(stage, R, index)
-            : buildArena(stage, R);
+      index >= 6
+        ? buildRealm(stage, R, index)
+        : index === 5
+          ? buildWhitecliff(stage, R)
+          : index >= 3
+            ? buildFrontier(stage, R, index)
+            : index
+              ? buildDistrict(stage, R, index)
+              : buildArena(stage, R);
     maps[index] = { stage, update };
   }
   const { stage, update } = maps[index];
@@ -150,6 +157,22 @@ for (const rig of [...party, ...rigs.slice(3)]) {
   if (rig.enemy) S.add(rig.g, rig.shadow);
 }
 const icons = {
+  jack: "M4 21h16l-2-4H6Zm3-4-1-7-2-1V3h3v3h3V3h4v3h3V3h3v6l-2 1-1 7m-5-6-2 2 2 2 2-2Z",
+  trident:
+    "M12 22V2L9 6m3-4 3 4M4 5v3a8 8 0 0 0 16 0V5M2 7l2-3 2 3m12 0 2-3 2 3",
+  anvil: "M2 8h5V6h15c0 4-4 6-7 7v2l4 5H6l4-5v-2H8L2 8Zm8 5h5M8 2l3 2m5-2-2 2",
+  antlers:
+    "M2 6l3 5 4 2m13-7-3 5-4 2M5 2l1 6 5 3m8-9-1 6-5 3M8 5l3 6-3 4 4 7 4-7-3-4 3-6m-7 9 3 2 3-2",
+  veil: "M2 12Q12 0 22 12Q12 24 2 12ZM12 8l3 4-3 4-3-4ZM12 2v2m0 16v2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",
+  crown: "M3 6l5 5 4-8 4 8 5-5-2 11H5ZM5 20h14m-7-9v2",
+  tree: "M12 2 6 9h2l-5 6h4l-4 4h18l-4-4h4l-5-6h2ZM12 19v4",
+  keep: "M3 21V4h2v3h3V4h2v6h4V4h2v3h3V4h2v17H3ZM10 21v-5a2 2 0 0 1 4 0v5",
+  reeds:
+    "M3 21q3-3 6 0t6 0q3-3 6 0M8 18 6 6l-2-2v4l2 1m6 8V2l2 2v3l-2 2m4 9 3-9 2-1V5l-2 1v3",
+  abbey: "M3 21V10l5 3V8l4-6 4 6v5l5-3v11ZM10 21v-4l2-3 2 3v4m-2-12v1",
+  clock:
+    "M7 21V8l5-6 5 6v13M4 21h16M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 10v2h1",
+  palace: "M2 21h20M4 18V9h16v9M2 9l10-6 10 6ZM8 12v6m4-6v6m4-6v6",
   recruits:
     "M4 20v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2H4ZM14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm5-5v7m-3-3.5h6",
   Flock: "M2 5l8 3 2 4 3-4 7-3-3 8-5 2-2 5-2-5-5-2ZM7 10l3 3m7-3-3 3",
@@ -210,6 +233,7 @@ const svg = (icon) =>
   '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
   icons[icon] +
   '"/></svg>';
+const bossFX = createBossFX(S, svg);
 for (const id of ["auto", "target", "duck", "fire", "pause"])
   $(id).innerHTML = svg(id) + (id === "pause" ? "" : id);
 $("go").innerHTML = "Start battle " + svg("go");
@@ -383,7 +407,7 @@ function campaignHeader() {
   $("hard").setAttribute("aria-pressed", String(hard));
   $("hard").innerHTML = svg("difficulty") + (hard ? "Hard" : "Normal");
   const scores = hard ? profile.hardStars : stars;
-  $("wave").hidden = ready;
+  $("wave").hidden = ready || !$("bossHud").hidden;
   $("kicker").textContent = ready
     ? (hard ? "Hard" : "Campaign") +
       "   ·   " +
@@ -391,9 +415,7 @@ function campaignHeader() {
       " / " +
       missions.length * 3 +
       " stars"
-    : hard
-      ? "The Quiet Years · Hard"
-      : "The Quiet Years";
+    : (hard ? "Hard · " : "") + regions[regionOf(game.mission)].faction;
   const trial = forKind(game.recruit);
   $("location").textContent = trial?.title ?? missions[game.mission].name;
   $("wavesTotal").textContent = "0" + game.waves;
@@ -439,6 +461,21 @@ function showSupplies() {
     "  /  Wave 0" +
     game.wave +
     " clear";
+  const upcoming =
+    game.wave === 2 && game.recruit == null && bossAt(game.mission);
+  const scout = $("bossPreview");
+  scout.hidden = !upcoming;
+  if (upcoming) {
+    const region = regions[regionOf(game.mission)];
+    scout.style.setProperty("--faction", region.color);
+    scout.innerHTML =
+      svg(region.emblem) +
+      "<div><b>Next up · " +
+      upcoming +
+      "</b><span>" +
+      missions[game.mission].tip +
+      "</span></div>";
+  }
   supplyButtons.forEach((b, i) =>
     b.classList.toggle("suggested", i === pack.auto),
   );
@@ -650,7 +687,11 @@ function event(type, v, n) {
     delete hold.scene;
   }
   if (type === "fall" && v.i < 3) say(v.kit.name + " down");
-  if (type === "wave") say("Wave 0" + v + "   /   0" + game.waves);
+  if (type === "fall" && isBoss(v)) say(v.role + " down");
+  if (type === "wave" && !game.foes.some(isBoss))
+    say("Wave 0" + v + "   /   0" + game.waves);
+  bossFX.event(type, v, game, n);
+
   if (["impact", "block", "dodge", "heal"].includes(type)) {
     const p = type === "heal" ? v : v.target;
     const point =
@@ -696,7 +737,19 @@ function ui() {
     ui.mode = mode;
     ui.mission = game.mission;
   }
+  const piercing =
+    p &&
+    (game.foes.some(
+      (f) =>
+        f.mark?.pierceCover &&
+        f.mark.target === p &&
+        intercept(f.mark) === "hit",
+    ) ||
+      game.shots.some(
+        (s) => s.pierceCover && s.target === p && intercept(s) === "hit",
+      ));
   const signature = [
+    piercing,
     game.mission,
     mode,
     p?.i,
@@ -752,19 +805,21 @@ function ui() {
               : "Returning to cover"
             : p.roll
               ? "Changing cover"
-              : p.reload
-                ? "Reloading · Switch or take cover"
-                : p.duck >= 0.78 && behind(p)
-                  ? "In cover · Release to fire"
-                  : danger(game, p)
-                    ? behind(p)
-                      ? "Incoming · Hold Duck or dodge"
-                      : "Incoming · Move sideways"
-                    : Math.abs(p.x) > 4.65 && p.z < 3.12
-                      ? "Flanking · +25% damage"
-                      : zoom
-                        ? "Drag to aim · Fire for a burst"
-                        : "Hold Fire · Drag to aim";
+              : piercing
+                ? "Harpoon · Move sideways"
+                : p.reload
+                  ? "Reloading · Switch or take cover"
+                  : p.duck >= 0.78 && behind(p)
+                    ? "In cover · Release to fire"
+                    : danger(game, p)
+                      ? behind(p)
+                        ? "Incoming · Hold Duck or dodge"
+                        : "Incoming · Move sideways"
+                      : Math.abs(p.x) > 4.65 && p.z < 3.12
+                        ? "Flanking · +25% damage"
+                        : zoom
+                          ? "Drag to aim · Fire for a burst"
+                          : "Hold Fire · Drag to aim";
   $("count").textContent = "0" + wave;
   Array.from($("bars").children).forEach((bar, i) =>
     bar.classList.toggle("on", i < wave),
@@ -931,24 +986,24 @@ function panel(end = false) {
   document.querySelector("main").inert = true;
   const m = missions[game.mission],
     trial = forKind(game.recruit),
+    boss = trial ? null : bossAt(game.mission),
     offer = atSite(game.mission);
   $("chapter").textContent =
     (game.hard ? "Hard  /  " : "The Quiet Years  /  ") + m.name;
   $("title").textContent = end
     ? won
-      ? game.mission === route.at(-1)
-        ? "Foundry held"
+      ? boss
+        ? boss + " down"
         : "Mission clear"
       : "Squad down"
     : "Field guide";
-  $("tactics").textContent = [
-    "The captain hits hard enough to break weakened cover. Watch the dashed line and roll clear.",
-    "Hold cover until the gunner finishes all three shots. The mint line shows a medic treating another enemy. Pin the medic to interrupt.",
-    "Pin medics to stop healing. Shoot the Warden’s visor to bypass body armour. At half health he switches to five-round bursts.",
-    "Stop the medics in wave two. Save intact barriers for the captains.",
-    "Pin the medic and concentrate on one Warden. Roll clear of the second Warden’s burst.",
-    "Pin the Spotter before the other enemies aim. The Bulwark lowers the shield when aiming.",
-  ][game.mission];
+  const zone = regions[regionOf(game.mission)];
+  $("tactics").textContent =
+    zone.faction +
+    "  /  " +
+    (boss ? "Boss · " + boss : zone.specialist) +
+    " — " +
+    m.tip;
   $("result").hidden = $("medals").hidden = !end;
   $("options").hidden = $("view").hidden = end;
   const next = won && !trial && nextSite(game.mission) != null;
@@ -959,7 +1014,7 @@ function panel(end = false) {
       alive = living(game.heroes).length;
     if (won && !game.hard && !trial) save(stars, game);
     const report = results();
-    if (won && !trial && !available(profile, offer.kind)) {
+    if (won && !trial && offer && !available(profile, offer.kind)) {
       const button = $("offer");
       button.hidden = false;
       button.innerHTML =
@@ -987,11 +1042,18 @@ function panel(end = false) {
         " · " +
         status.total +
         "/6 stars";
+      if (report.crest) {
+        $("chapter").innerHTML =
+          svg(region.emblem) +
+          (hard ? "Hard · " : "") +
+          region.faction +
+          " crest earned";
+      }
     }
     $("medals").innerHTML = starsHTML(score(game));
     $("result").textContent =
       game.kills +
-      " raiders stopped   ·   " +
+      " foes stopped   ·   " +
       Math.round(game.time) +
       "s   ·   " +
       alive +
@@ -1101,6 +1163,7 @@ function reset(index, selected, recruit = null, builds = loadouts(profile)) {
   $("drop").hidden = true;
   ui.mode = null;
   ui.previous = null;
+  bossFX.reset();
   fx.reset();
   mercFX.reset();
   recruitFX.reset();
@@ -1230,7 +1293,7 @@ C.onpointerdown = (e) => {
   let best = Math.max(32, Math.min(75, w / 7)),
     choice;
   for (const f of living(game.foes)) {
-    const [x, y] = project(f.x, 1.45, f.z);
+    const [x, y] = project(f.x, 1.45 * height(f), f.z);
     const d = Math.hypot(x - e.clientX, y - e.clientY);
     if (d < best) {
       choice = f;
@@ -1352,6 +1415,7 @@ function position(a, dt) {
   r.pitch = a.pitch;
   r.lean = a.lean;
   r.role = a.role;
+  if (foe) r.faction = regionOf(game.mission);
   r.shieldRaised = shieldRaised(a);
   r.enraged = a.enraged;
   r.aid = a.aid;
@@ -1480,6 +1544,7 @@ function markers() {
       }
     }
   }
+  if (!reduced && !zoom) bossFX.impacts(ctx, game, project, glint, ring);
   // Sight line follows the locked point, including after the target moves away.
   const warned = new Set();
   for (const f of living(game.foes).sort(warningOrder)) {
@@ -1501,7 +1566,7 @@ function markers() {
       if (!warned.has(p)) {
         const safe = intercept(mark) !== "hit";
         label(
-          safe ? "CLEAR" : "!   INCOMING",
+          safe ? "CLEAR" : mark.pierceCover ? "ROLL SIDEWAYS" : "!   INCOMING",
           w * 0.5,
           h * 0.665,
           safe ? mint : red,
@@ -1527,7 +1592,8 @@ function markers() {
     warned.add(mark.target);
     ring(u, v, radius + 1, ink, 5);
     ring(u, v, radius + 1, color, 3, 1 - mark.left / mark.duration);
-    if (!safe) label("!", u, v, white, size + 5);
+    if (!safe && mark.pierceCover) label("ROLL", u, v, white, size, true);
+    else if (!safe) label("!", u, v, white, size + 5);
     else label(check === "dodge" ? "CLEAR" : "COVER", u, v, mint, size, true);
   }
   for (const s of game.shots) {
@@ -1546,7 +1612,11 @@ function markers() {
       Math.abs(y) > h * 4
     )
       continue;
-    const color = s.source.i >= 3 ? red : gold;
+    const color = s.move
+      ? regions[regionOf(game.mission)].color
+      : s.source.i >= 3
+        ? red
+        : gold;
     const a = Math.max(0, pos - 0.38),
       b = Math.min(1, pos + 0.15);
     const X = x + (u - x) * b,
@@ -1555,29 +1625,46 @@ function markers() {
     line(x + (u - x) * a, y + (v - y) * a, X, Y, color, 4);
     ctx.globalAlpha = 1;
     line(x + (u - x) * a, y + (v - y) * a, X, Y, white, 1.4);
-    if (!reduced && !low) glint(X, Y, 7, color);
+    if (!reduced && !low) glint(X, Y, s.move ? 13 : 7, color);
+    if (s.move)
+      drawSpecialRound(
+        ctx,
+        s.move,
+        color,
+        X,
+        Y,
+        Math.atan2(v - y, u - x),
+        small,
+      );
   }
   for (const f of living(game.foes)) {
+    const boss = isBoss(f),
+      tint = regions[regionOf(game.mission)].color;
     const [x, y] = project(f.x, 1.4, f.z),
-      top = project(f.x, 2.04 * height(f), f.z)[1] - 7;
+      top = project(f.x, (boss ? 2.33 : 2.07) * height(f), f.z)[1] - 7;
     if (x < 0 || x > w || y < 0 || y > h) continue;
     const marked = f === lock,
       aim = f.mark && (!p || p === f.mark.target);
     const bar =
-        f.role === "Warden"
+        boss || f.role === "Warden"
           ? clamp(w * 0.12, 41, 90)
           : clamp(w * 0.074, 34, 55),
-      c = marked ? gold : red;
+      c = marked ? gold : boss ? tint : red;
+    if (boss && top < (aspect < 1 ? 148 : h <= 480 ? 52 : 92)) continue;
     const left = clamp(x - bar / 2, 3, w - 3 - bar);
     ctx.fillStyle = ink;
     ctx.fillRect(left - 2, top - 2, bar + 4, 8);
     ctx.fillStyle = c;
     ctx.fillRect(left, top, (bar * f.hp) / f.max, 4);
-    if (f.role === "Warden") {
-      // The central notch marks the transition to five-round bursts.
+    if (boss || f.role === "Warden") {
+      // The central notch marks the second phase.
       ctx.fillStyle = ink;
       ctx.fillRect(left + bar / 2 - 1, top - 1, 2, 6);
     }
+    // The boss HUD already displays name and move. Give small screens
+    // room above tall silhouettes, especially in landscape.
+    if (boss && top - size * 1.7 < (aspect < 1 ? 148 : h <= 480 ? 56 : 96))
+      continue;
     if (
       f.hacked > 0 ||
       aim ||
@@ -1596,19 +1683,23 @@ function markers() {
               : f.pinned
                 ? "PINNED"
                 : (aim ? "!  " : "") +
-                  (f.enraged
-                    ? w > 750
-                      ? "WARDEN · FURY"
-                      : "FURY"
-                    : f.role === "Bulwark"
-                      ? shieldRaised(f)
-                        ? "SHIELDED"
-                        : "EXPOSED"
-                      : coordinating(f)
-                        ? "SPOTTER"
-                        : f.role === "Rifle"
-                          ? "SNIPER"
-                          : f.role.toUpperCase()),
+                  (boss
+                    ? (aim ? f.mark.move : f.role).toUpperCase()
+                    : guarded(f, game.foes)
+                      ? "GUARDED"
+                      : f.enraged
+                        ? w > 750
+                          ? "WARDEN · FURY"
+                          : "FURY"
+                        : f.role === "Bulwark"
+                          ? shieldRaised(f)
+                            ? "SHIELDED"
+                            : "EXPOSED"
+                          : coordinating(f)
+                            ? "SPOTTER"
+                            : f.role === "Rifle"
+                              ? "SNIPER"
+                              : f.role.toUpperCase()),
         x,
         top - size,
         f.hacked > 0
@@ -1619,13 +1710,15 @@ function markers() {
               ? "#93dcff"
               : coordinating(f)
                 ? "#ffcf4b"
-                : f.aid
-                  ? mint
-                  : aim || f.enraged
-                    ? "#ff9076"
-                    : marked
-                      ? gold
-                      : white,
+                : boss
+                  ? tint
+                  : f.aid
+                    ? mint
+                    : aim || f.enraged
+                      ? "#ff9076"
+                      : marked
+                        ? gold
+                        : white,
         size,
         true,
       );
@@ -1725,7 +1818,7 @@ function markers() {
       : mode === "break"
         ? "NEXT WAVE IN " + Math.ceil(game.rest)
         : "";
-  if (text && !pack)
+  if (text && !pack && ($("bossHud").hidden || h > 480))
     label(
       text,
       w * 0.5,
@@ -1779,6 +1872,7 @@ function draw(dt) {
   weather(anim, cam, low || reduced, dt);
   mercFX.update(game, cam, dt, low, reduced);
   recruitFX.update(game, cam, dt, low, reduced);
+  bossFX.draw(game, rigs, reduced, low);
   R.render(S, cam);
   markers();
   ui();

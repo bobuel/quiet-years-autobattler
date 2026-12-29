@@ -7,10 +7,14 @@ import {
   enemyIntel,
   liveIntel,
   coordinating,
+  guarded,
+  isBoss,
+  specialistRoles,
   shieldRaised,
 } from "./battle.mjs";
 import {
   available,
+  hasCrest,
   trialLoadouts,
   memberLoadout,
   deployTeam,
@@ -23,6 +27,7 @@ import {
 import {
   regions,
   regionOf,
+  bossAt,
   regionStatus,
   missions,
   route,
@@ -38,6 +43,78 @@ import { paintAtlas } from "./atlas.js";
 
 const $ = (id) => document.getElementById(id);
 const files = {
+  Scorcher: [
+    "Scorcher",
+    "Incendiary rifle",
+    "Incendiary rounds strip 65 HP from a barrier.",
+    "Roll sideways before impact to save your cover.",
+  ],
+  Harpooner: [
+    "Harpooner",
+    "Piercing shot",
+    "The harpoon passes straight through cover.",
+    "Move sideways when the harpoon locks on.",
+  ],
+  Welder: [
+    "Welder",
+    "Armour repair",
+    "Repairs 100 HP on a wounded heavy unit.",
+    "Pin the Welder when you see the green repair beam.",
+  ],
+  Hunter: [
+    "Hunter",
+    "Skirmisher",
+    "Sidesteps between shots and stops to draw a bead.",
+    "Wait for the warning line, then take a headshot.",
+  ],
+  Hexer: [
+    "Hexer",
+    "Life drain",
+    "Each hit drains health from your squad and heals the Hexer.",
+    "Duck behind intact cover to deny the heal.",
+  ],
+  Sentinel: [
+    "Sentinel",
+    "Royal escort",
+    "Takes half damage to the body while an ally is alive.",
+    "Aim for the head to bypass the guard.",
+  ],
+  Rook: [
+    "Rook",
+    "Boss · Barrage",
+    "A three-round burst targets one spot. At half health Rook fires six rounds.",
+    "Roll out of the line of fire as the ring fills.",
+  ],
+  Kraken: [
+    "Kraken",
+    "Boss · Harpoon",
+    "Harpoons pierce cover. Below half health Kraken fires a pair.",
+    "Dodge sideways. Stay clear until both shots pass.",
+  ],
+  Furnace: [
+    "Furnace",
+    "Boss · Meltdown",
+    "Armour cuts body damage by 65% between attacks. Meltdown shatters cover.",
+    "Shoot the core while Furnace aims. After half health, exposed hits deal 50% extra.",
+  ],
+  Stag: [
+    "Stag",
+    "Boss · Hunt",
+    "Bounds across the keep. At half health Stag doubles his speed and draws faster.",
+    "Pin him mid-dash or take a headshot as he draws.",
+  ],
+  Oracle: [
+    "Oracle",
+    "Boss · Siphon",
+    "Each hit heals Oracle. At half health one draining bolt becomes three.",
+    "Stay down for the entire burst to deny healing.",
+  ],
+  Regent: [
+    "Regent",
+    "Boss · Edict",
+    "The escort halves body damage. At half health Regent fires five-round bursts.",
+    "Eliminate the escort or shoot the head to bypass the guard.",
+  ],
   Raider: [
     "Raider",
     "Line infantry",
@@ -89,8 +166,8 @@ const files = {
 };
 const orderInfo = {
   auto: ["Balanced", "Choose targets by threat, range and health."],
-  medic: ["Support", "Prioritise enemy medics and spotters."],
-  heavy: ["Heavies", "Hunt captains, wardens, gunners and bulwarks."],
+  medic: ["Support", "Target medics, welders, hexers and spotters."],
+  heavy: ["Heavies", "Prioritise armoured enemies and bosses."],
   assist: ["Assist", "Help your shooter focus fire. Balanced on full Auto."],
 };
 const tabs = {
@@ -102,8 +179,20 @@ const tabs = {
 };
 const lanes = ["Left", "Centre", "Right"],
   planNames = ["Alpha", "Bravo", "Charlie"];
-const emblems = ["station", "docks", "north"];
-const siteEmblems = ["station", "yard", "docks", "north", "forge", "coast"];
+const siteEmblems = [
+  "station",
+  "yard",
+  "docks",
+  "north",
+  "forge",
+  "coast",
+  "tree",
+  "keep",
+  "reeds",
+  "abbey",
+  "clock",
+  "palace",
+];
 function portraits(renderer) {
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(28, 1, 0.02, 10);
@@ -113,21 +202,35 @@ function portraits(renderer) {
   key.position.set(3, 4, -3);
   rim.position.set(-3, 2, 2);
   scene.add(r.g, new T.HemisphereLight(0xe4f2ff, 0x887466, 1.83), key, rim);
-  cam.position.set(-0.55, 1.68, -1.42);
-  cam.lookAt(0, 1.6, 0);
-  const size = renderer.getSize(new T.Vector2()),
-    pr = renderer.getPixelRatio(),
-    images = {};
-  renderer.setPixelRatio(1);
-  renderer.setSize(120, 120, false);
-  for (const role of Object.keys(files)) {
-    enemyDisplayPose(r, role, 0);
-    renderer.render(scene, cam);
-    images[role] = renderer.domElement.toDataURL();
-  }
-  renderer.setPixelRatio(pr);
-  renderer.setSize(size.x, size.y, false);
-  return images;
+  const images = new Map();
+  // One temporary drawing buffer for all uncached portraits on this page.
+  return (faction, roles) => {
+    const missing = new Set(
+      roles.filter((role) => !images.has(faction + role)),
+    );
+    if (missing.size) {
+      const size = renderer.getSize(new T.Vector2()),
+        pr = renderer.getPixelRatio();
+      try {
+        renderer.setDrawingBufferSize(120, 120, 1);
+        r.faction = faction;
+        for (const role of missing) {
+          const boss = isBoss({ role });
+          if (boss) cam.position.set(-0.68, 1.76, -2.04);
+          else if (specialistRoles.includes(role))
+            cam.position.set(-0.59, 1.66, -1.65);
+          else cam.position.set(-0.55, 1.68, -1.42);
+          cam.lookAt(0, boss ? 1.7 : 1.6, 0);
+          enemyDisplayPose(r, role, 0);
+          renderer.render(scene, cam);
+          images.set(faction + role, renderer.domElement.toDataURL());
+        }
+      } finally {
+        renderer.setDrawingBufferSize(size.x, size.y, pr);
+      }
+    }
+    return roles.map((role) => images.get(faction + role));
+  };
 }
 
 export function createOps({
@@ -204,7 +307,7 @@ export function createOps({
   $("spin").onclick = () => {
     angle += Math.PI;
   };
-  function openTab(key) {
+  function openTab(key, boss = false) {
     if (live && key !== "intel") return;
     if (key === "intel")
       intelTrial = live?.recruit ?? (tab === "recruits" ? candidate : null);
@@ -212,15 +315,15 @@ export function createOps({
       selected = profile.team[0];
     tab = key;
     if (tab === "intel" && !live) {
-      wave = 1;
-      opponent = 0;
+      wave = boss ? 3 : 1;
+      opponent = boss ? 2 : 0;
     }
     $("brief").scrollTop = 0;
     refresh();
   }
   function pickMission(i) {
     site = i;
-    candidate = atSite(site).kind;
+    candidate = nextRecruit(site, profile, stars).kind;
     wave = 1;
     opponent = 0;
     refresh();
@@ -239,11 +342,11 @@ export function createOps({
       const a = regionStatus(r, scores);
       const b = btn(
         flags,
-        svg(emblems[i]) +
+        svg(r.emblem) +
           "<span>" +
           r.name +
           "<small>" +
-          a.title +
+          (hasCrest(profile, i, hard) ? "✓ Crest" : a.title) +
           " · " +
           a.total +
           "/6</small></span>",
@@ -256,11 +359,24 @@ export function createOps({
         i === rIndex,
       );
       b.dataset.region = i;
+      b.style.setProperty("--faction", r.color);
+      b.title = r.faction + " · " + r.boss + " · " + a.title;
     });
-    const a = regionStatus(region, scores);
+    const earned = hasCrest(profile, rIndex, hard);
+    const count = regions.filter((_, i) => hasCrest(profile, i, hard)).length;
+    const finale = bossAt(site);
+    body.style.setProperty("--faction", region.color);
     body.innerHTML =
       heading(
-        "Region 0" + (rIndex + 1) + "  /  03  ·  " + a.title,
+        "Region 0" +
+          (rIndex + 1) +
+          "  /  0" +
+          regions.length +
+          "  ·  " +
+          count +
+          "/" +
+          regions.length +
+          " crests",
         region.name,
       ) +
       '<p class="story">' +
@@ -272,10 +388,12 @@ export function createOps({
       const b = btn(
         sites,
         svg(siteEmblems[i]) +
-          "<span><small>0" +
-          (route.indexOf(i) + 1) +
+          "<span><small>" +
+          String(route.indexOf(i) + 1).padStart(2, "0") +
           "  /  " +
-          m.level +
+          (bossAt(i)
+            ? "Boss · " + region.boss + (earned ? " ✓" : "")
+            : region.specialist) +
           "</small>" +
           m.name +
           '</span><span class="rating">' +
@@ -287,31 +405,61 @@ export function createOps({
       b.dataset.mission = i;
     }
     const c = atSite(site);
-    const state = available(profile, c.kind)
-      ? "Recruited"
-      : canPlay(c, profile, stars)
-        ? "Trial ready"
-        : "Win to open trial";
+    if (c) {
+      const state = available(profile, c.kind)
+        ? "Recruited"
+        : canPlay(c, profile, stars)
+          ? "Trial ready"
+          : "Win to open trial";
+      btn(
+        body,
+        '<img alt="" src="' +
+          cards[c.kind].querySelector("img").src +
+          '"><span><small>' +
+          state +
+          "</small>" +
+          roster[c.kind].name +
+          " · " +
+          c.title +
+          "</span>" +
+          svg("go"),
+        () => {
+          candidate = c.kind;
+          openTab("recruits");
+        },
+        null,
+        "siteRecruit",
+      );
+    } else {
+      images ??= portraits(renderer);
+      btn(
+        body,
+        '<img alt="" src="' +
+          images(rIndex, [region.boss])[0] +
+          '"><span><small>' +
+          region.faction +
+          (earned ? " · Crest earned" : " · Region boss") +
+          "</small>" +
+          region.boss +
+          " · " +
+          files[region.boss][1].split(" · ")[1] +
+          "</span>" +
+          svg("intel"),
+        () => {
+          site = region.sites[1];
+          openTab("intel", true);
+        },
+        null,
+        "siteBoss",
+      );
+    }
     btn(
-      body,
-      '<img alt="" src="' +
-        cards[c.kind].querySelector("img").src +
-        '"><span><small>' +
-        state +
-        "</small>" +
-        roster[c.kind].name +
-        " · " +
-        c.title +
-        "</span>" +
-        svg("go"),
-      () => {
-        candidate = c.kind;
-        openTab("recruits");
-      },
+      foot,
+      svg("intel") + (finale ? "Boss intel" : "Intel"),
+      () => openTab("intel", !!finale),
       null,
-      "siteRecruit",
+      "mapIntel",
     );
-    btn(foot, svg("intel") + "Intel", () => openTab("intel"), null, "mapIntel");
     btn(
       foot,
       "Select mission " + svg("go"),
@@ -679,8 +827,12 @@ export function createOps({
     const lineup = enemyIntel(briefingSite, wave, hard, intelTrial),
       enemy = lineup[opponent];
     const [name, type, behavior, counter] = files[enemy.role];
-    studio().enemy(enemy.role);
+    const faction = regionOf(briefingSite),
+      region = regions[faction],
+      finale = intelTrial == null && bossAt(briefingSite);
     const active = wave === live?.wave ? live.foes[opponent] : null;
+    studio().enemy(enemy.role, faction, !!active?.enraged);
+    body.style.setProperty("--faction", region.color);
     const action = !active
       ? type
       : active.hacked > 0
@@ -693,36 +845,44 @@ export function createOps({
               ? "Healing"
               : active.mark
                 ? "Aiming at " + active.mark.target.kit.name
-                : shieldRaised(active)
-                  ? "Shield raised"
-                  : coordinating(active)
-                    ? "Directing fire"
-                    : active.enraged
-                      ? "Fury"
-                      : "Holding position";
+                : guarded(active, live.foes)
+                  ? "Guarded"
+                  : shieldRaised(active)
+                    ? "Shield raised"
+                    : coordinating(active)
+                      ? "Directing fire"
+                      : active.enraged
+                        ? isBoss(active)
+                          ? "Phase II"
+                          : "Fury"
+                        : "Holding position";
     $("legend").innerHTML = "<small>" + action + "</small><b>" + name + "</b>";
     body.innerHTML = heading(
-      (hard ? "Hard" : "Normal") + "  /  Enemy intel",
+      (hard ? "Hard" : "Normal") + "  /  " + region.faction,
       forKind(intelTrial)?.title ?? missions[site].name,
     );
     const waves = row("waves", "Choose enemy wave");
     for (let j = 1; j <= (intelTrial == null ? 3 : 2); j++)
       btn(
         waves,
-        "Wave 0" + j,
+        j === 3 && finale ? "Boss · 03" : "Wave 0" + j,
         () => {
           wave = j;
-          opponent = 0;
+          opponent = finale && j === 3 ? 2 : 0;
           refresh();
         },
         wave === j,
       );
     const targets = row("hostiles", "Enemy firing line");
+    const faces = images(
+      faction,
+      lineup.map((f) => f.role),
+    );
     lineup.forEach(({ role }, i) => {
       const b = btn(
         targets,
         '<img src="' +
-          images[role] +
+          faces[i] +
           '" alt=""><span>' +
           files[role][0] +
           "</span>",
@@ -734,6 +894,8 @@ export function createOps({
         i === opponent,
       );
       b.dataset.enemy = role;
+      if (isBoss({ role })) b.classList.add("boss");
+      if (role.length >= 8) b.classList.add("long");
       b.setAttribute(
         "aria-label",
         "Position " + (i + 1) + ", " + files[role][0],
@@ -852,7 +1014,9 @@ export function createOps({
       reservePage = 0;
       wave = live?.wave ?? 1;
       angle = -0.25;
-      opponent = live?.lock?.hp ? live.foes.indexOf(live.lock) : 0;
+      const boss = live?.foes.find((f) => isBoss(f) && f.hp);
+      const target = live?.lock?.hp ? live.lock : boss;
+      opponent = target ? live.foes.indexOf(target) : 0;
       root.hidden = false;
       openTab(key);
       $("opsBack").focus({ preventScroll: true });

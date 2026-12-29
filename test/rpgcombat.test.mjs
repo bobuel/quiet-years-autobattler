@@ -276,9 +276,11 @@ for (const mission of [3, 4]) {
       }
       assert.equal(game.mode, "won");
       assert.equal(game.kills, 12);
-      assert.equal(
-        game.foes.filter((f) => f.role === "Warden").length,
-        mission === 4 ? 2 : 0,
+      assert.deepEqual(
+        game.foes.map((f) => f.role),
+        mission === 4
+          ? ["Welder", "Bulwark", "Furnace", "Rifle"]
+          : ["Welder", "Captain", "Bulwark", "Gunner"],
       );
     });
   }
