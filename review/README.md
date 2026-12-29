@@ -1,12 +1,33 @@
-# The Quiet Years · v1.5 playtest
+# The Quiet Years · v1.6 playtest
 
 [Play the game](https://bobuel.github.io/quiet-years-autobattler/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
+
+## Team combos
+
+[![Kraken, Stag and Oracle unleash Wild Hunt](wild-hunt.jpg)](wild-hunt.jpg)
+
+Run `npm run review` and open `review/replay.html` with a fragment from the tables below. The viewer uses isolated storage. To inspect any attack, use its lowercase name with hyphens between words, such as `#ghost-blade`. Each replay runs the battle until the meter fills, then fires the combo.
+
+| Replay | What to check |
+|---|---|
+| [#ready](ready.jpg) · [#combos](combos.jpg) · [#duos](duos.jpg) | The starter squad has Hold the Line. Select Lifeline to keep Nathan as the third fighter. The preview leaves the current plan unchanged. |
+| [#phone-combo-locked](phone-combo-locked.jpg) · [#phone-duos](phone-duos.jpg) | Check the required recruits, the page arrows for the duos and the third teammate. |
+| [#combo-ready](combo-ready.jpg) · [#combo-link](combo-link.jpg) · [#hold-the-line](hold-the-line.jpg) · [#combo-hit](combo-hit.jpg) · [#combo-recovery](combo-recovery.jpg) | At Millbrook compare the charged button, partner links, projectile paths, impact and return to ordinary fire. |
+| [#skyfall](skyfall.jpg) · [#crownfire](crownfire.jpg) | Compare the coordinated blast at Cinder Works with the three squad shields at Crown Palace. |
+| [#storm-of-wings](storm-of-wings.jpg) · [#overdrive](overdrive.jpg) · [#twin-fangs](twin-fangs.jpg) | Follow lightning along the line, a concentrated salvo on a single target and two archers attacking together. |
+| [#wild-hunt](wild-hunt.jpg) · [#phone-wild-hunt](phone-wild-hunt.jpg) | Compare the all-boss squad at Hartwood Keep in landscape and portrait. |
+
+### Combo checks
+
+- The v1.6 suite passed 164 tests. All 816 distinct starter-gear lineups cleared Millbrook on Auto. Of those, 271 had a matching attack and each landed at least one. Manual casts followed by immediate handoffs also landed for all 24 attacks on Normal and Hard.
+- Checked the preview rules for every combo across all 4,896 orderings of three fighters. Layout checks covered 34 viewport sizes, including 320 × 650 and 568 × 320.
+- Chromium touch emulation covered a fresh save in portrait and a returning save in landscape. Both runs switched characters, aimed a combo, handed control to Auto and completed all three waves. The chosen combos, squad and progression survived a reload. Physical phones were not tested.
 
 ## Recruit all six bosses
 
 [![Regent leads a volley with Stag and Kraken against the Veil](boss-squad.jpg)](boss-squad.jpg)
 
-Run `npm run review`, then open `review/replay.html` with a fragment from the tables below. The viewer uses isolated storage. The [model sheet](playable-bosses.png) shows the new portraits and the front and back of each playable fighter.
+The [model sheet](playable-bosses.png) shows the new portraits and the front and back of each playable fighter.
 
 | Replay | What to check |
 |---|---|

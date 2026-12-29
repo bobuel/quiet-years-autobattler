@@ -1,10 +1,58 @@
-# The Quiet Years · Boss trials · v1.5
+# The Quiet Years · Team combos · v1.6
 
-[**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/?v=1.5) · [Review the combat and artwork](review/README.md)
+[**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/?v=1.6) · [Review the combat and artwork](review/README.md)
 
-Lead a trio through six regions, twelve campaign missions and twelve recruitment trials. Take control of any fighter while the other two stay on Auto. **Every regional boss can join your squad.** With all eighteen fighters recruited, you can field 816 different trios.
+Lead three mercenaries through six regions, twelve missions and twelve recruitment trials. Take control of any fighter while the other two stay on Auto. **Every fighter has two duo attacks and one trio attack.** All six regional bosses can join the squad.
 
-[![Stag, Kraken and Regent take on the Veil at Drowned Abbey](review/boss-squad.jpg)](https://bobuel.github.io/quiet-years-autobattler/?v=1.5)
+[![Wren, Silas and Nell send Storm of Wings down the enemy line at Drowned Abbey](review/storm-of-wings.jpg)](https://bobuel.github.io/quiet-years-autobattler/?v=1.6)
+
+## Try a combo
+
+1. **Start Millbrook with Arthur, Rosie and Nathan.** Their [Hold the Line](review/hold-the-line.jpg) salvo damages every foe, heals the squad and patches intact cover. On full Auto they fire it together once the meter fills.
+2. **Time it yourself.** Tap any portrait to take control. Damage from the partners starts the meter and speeds it up. When [Fire combo](review/combo-ready.jpg) lights up, select a target and tap the button or press **X**. You can do this while controlling the third teammate in a duo.
+3. **Change your tactics without changing the team.** Before battle, tap **Combos** under the mission name or press **X**. Open **[Duos](review/duos.jpg) → Lifeline → Equip combo**. Now Arthur and Rosie concentrate fire on one target and heal each teammate for 28. Nathan still has his individual Volley.
+4. **Try a new team.** Choose **[Trios](review/combos.jpg) → Skyfall → Field squad** to deploy Malik, Priya and Rei. Previewing a combo leaves your lineup untouched. A [locked combo](review/phone-combo-locked.jpg) links to the missing partner’s recruitment mission. You can also pick a fighter in **Roster → Combos** to see all three of their moves.
+
+Each squad plan can equip **one combo**. A new lineup automatically picks a matching trio first, then a duo. If you have a choice, your selection stays with that plan. Fielding a duo keeps the third fighter shown as Support in the preview. Of the 816 possible lineups, 271 have a combo and 23 can choose between two. You can still play any lineup and use each fighter’s own ability.
+
+**One use per wave.** The attack takes 0.6 seconds to land. Keep both partners or all three fighters alive through the wind-up. Switching fighters keeps the attack on its selected target. If that target falls, the team redirects the attack. A fallen partner interrupts it. Each new wave starts with an empty meter. Combos leave ammunition and individual abilities available.
+
+### Trio attacks
+
+| Attack | Field these three | Base effect |
+|---|---|---|
+| [Hold the Line](review/hold-the-line.jpg) | Arthur + Rosie + Nathan | Hit every foe for 25. Heal the squad for 16 and repair 15 HP on intact cover. |
+| [Skyfall](review/skyfall.jpg) | Malik + Priya + Rei | Pierce armour for 80 on the target and 36 on every other foe. |
+| [Storm of Wings](review/storm-of-wings.jpg) | Wren + Silas + Nell | Strike all foes for 40 and delay their attacks by 1 second. |
+| [Overdrive](review/overdrive.jpg) | Vince + Echo + Atlas | Pierce one foe for 120 and cut 2 seconds off all squad ability cooldowns. |
+| [Crownfire](review/crownfire.jpg) | Rook + Furnace + Regent | Burn the target for 60 and the rest for 26. Shield the squad for 2 seconds. |
+| [Wild Hunt](review/wild-hunt.jpg) | Kraken + Stag + Oracle | Pierce 3 foes for 44 each. Heal the weakest ally for 70% of the damage. |
+
+<details>
+<summary>All 18 duo attacks</summary>
+
+| Attack | Partners | Base effect |
+|---|---|---|
+| Lifeline | Arthur + Rosie | Hit one foe for 35 and heal each living teammate for 28. |
+| Second Wind | Rosie + Oracle | Drain 2 foes for 42 each. Restore the damage dealt to the weakest ally. |
+| Soul Storm | Oracle + Silas | Pierce 3 foes for 28 each and heal the weakest ally for half the damage. |
+| Thunderbirds | Silas + Wren | Shock every enemy for 28 and pin your target behind cover. |
+| Black Sky | Wren + Priya | Hit every foe for 20 and delay all enemy attacks by 1.5 seconds. |
+| Carpet Bomb | Priya + Malik | Bomb the target for 50 and every other enemy for 26. |
+| Flashpoint | Malik + Furnace | Blast the target for 62 and its nearest ally for 33. Pin both. |
+| Ironclad | Furnace + Atlas | Hit 2 foes for 28 each. Repair 25 HP on intact cover and shield the squad for 1.5 seconds. |
+| Power Surge | Atlas + Echo | Zap 3 foes for 28 each and cut 1.5 seconds off all squad ability cooldowns. |
+| Ghost Blade | Echo + Rei | Slice through armour for 92 and delay the target’s attack by 1.5 seconds. |
+| Shadowstep | Rei + Nell | Hit 2 foes for 46 each, pin the first and refresh the squad’s rolls. |
+| [Twin Fangs](review/twin-fangs.jpg) | Nell + Stag | Fire armour-piercing arrows at 2 enemies for 59 damage each. |
+| Deadeye | Stag + Nathan | Pierce one foe for 88. The next hit within 4 seconds deals 25% more damage. |
+| Double Tap | Nathan + Vince | Shoot the target for 74 and its nearest ally for 50. |
+| Crossfire | Vince + Rook | Rake 3 foes for 30 each and pin all three. |
+| Royal Salute | Rook + Regent | Pierce one foe for 78 and shield the squad for 1.5 seconds. |
+| Undertow | Regent + Kraken | Drain 2 foes for 45 each, delay them by 1 second and heal the weakest ally for half. |
+| Breakwater | Kraken + Arthur | Harpoon one foe for 65 and shield the squad for 2.5 seconds. |
+
+</details>
 
 ## Recruit a boss
 
@@ -92,7 +140,7 @@ Win both missions to secure a region. Collect all six stars to master it. All tw
 
 [![Squad selection with Arthur taking centre cover](review/orders.jpg)](review/orders.jpg)
 
-Alpha, Bravo and Charlie are three saved setups, each with its own three mercenaries. Opening an unused plan copies your current setup. Subsequent changes to gear, starting positions and Auto targeting stay in that plan. XP, unlocked items and rare finishes follow each survivor between plans. To keep a favourite setup intact, switch to another plan before experimenting.
+Alpha, Bravo and Charlie are three saved setups, each with its own three mercenaries. Opening an unused plan copies your current setup. Subsequent changes to combos, gear, starting positions and Auto targeting stay in that plan. XP, unlocked items and rare finishes follow each survivor between plans. To keep a favourite setup intact, switch to another plan before experimenting.
 
 Select a survivor and tap a starting position to swap places. The enemy just left of centre tries to target your centre survivor with their first shot each wave. HUD portraits follow the starting formation. Keys 1–3 refer to the numbered active slots. Moving a fighter between lanes leaves their number unchanged. Substitutes inherit the outgoing mercenary’s number and position.
 
@@ -167,7 +215,7 @@ Each level adds 2% of base health. Assault raises shot damage by 5%, 10% and 15%
 
 **Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain for that trio. Tap **Normal** beside the Start battle button to try it. Each difficulty tracks stars and crests separately.
 
-**Saves** stay in the browser on the current device. Use the same browser and site to continue. Squad gear, saved plans, XP and wins carry over from v1.1 through v1.4, including existing recruits and crests. New mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
+**Saves** stay in the browser on the current device. Use the same browser and site to continue. Squad gear, saved plans, XP and wins carry over from v1.1 through v1.5, including existing recruits and crests. New mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
 
 ## Pick a fight
 
@@ -203,6 +251,8 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 | Action | Touch or mouse | Keyboard |
 |---|---|---|
 | Preview a location | Regions → region → mission → Select mission | M for map, left or right arrow before starting |
+| Preview combos | Combos before battle | X, then left or right arrow |
+| Fire a charged combo | Fire combo | X |
 | Meet the recruits | Recruits → portrait → play the location or start trial | U, then 1–6 to inspect |
 | Change your lineup | Roster → portrait → replacement | T, then 1–6 to inspect in display order |
 | Manage orders and formation | Squad | G, then 1–3 to select |
@@ -273,6 +323,7 @@ npm run review
 The build writes `docs/index.html`. The separate [replay viewer](review/README.md) freezes individual moments for inspection.
 
 - `battle.mjs` runs the 60 Hz simulation, enemy lineups, boss phases and AI.
+- `combos.mjs` lists partners, attack values and effects. `comboUI.js` builds the squad preview and charge meter. `combofx.js` draws the six attack styles and synthesizes their sound effects.
 - `factionModels.js` builds the six factions and playable commanders. `bossfx.js` renders boss attacks, phase changes and the status bar.
 - `realms.js` builds the woodland, marsh and palace battlefields.
 - `contracts.mjs` maps characters to recruitment missions. `progress.mjs` keeps recruits and temporary guest appearances separate.
