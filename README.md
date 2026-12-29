@@ -1,10 +1,27 @@
-# The Quiet Years · Regional recruitment · v1.3
+# The Quiet Years · Regional bosses · v1.4
 
 [**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/) · [Review the combat and artwork](review/README.md)
 
-Lead three mercenaries in a real-time 3D firefight. Take control of any of them while the others fight on Auto. Start with six fighters and recruit six more across three regions. Build one of 220 possible trios, give them orders and save three different lineups.
+Lead three mercenaries through **six regions and twelve missions**. Take control of any fighter while the other two stay on Auto. Six new specialists join the enemy ranks, and a different boss commands each faction. Recruit six more mercenaries to build any of 220 trios.
 
-[![Wren launches her flock over Millbrook](review/flock.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+[![The squad faces Regent and the Crown Guard at Crown Palace](review/regent.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+
+## Find a boss
+
+Open **Regions → The Lowlands → Ashford Yard → Select mission → Start battle**. Rook steps onto the tracks in wave three. When he lines up a barrage, take control of the mercenary named above his health bar and roll sideways. He doubles the burst at half health.
+
+Each region’s second mission ends in a boss fight. Tap **Boss intel** on the map to [inspect the boss and escort](review/boss-intel.jpg). The [second supply stop](review/briefing.jpg) gives you a last reminder before the fight. Win the mission to [claim a faction crest](review/crest.jpg). Normal and Hard each have six crests and 36 stars to collect.
+
+[![Each specialist stands above their faction boss. From left to right, the bosses are Rook, Kraken, Furnace, Stag, Oracle and Regent.](review/factions.png)](review/factions.png)
+
+| Region and faction | Specialist | Finale | How to handle the boss |
+|---|---|---|---|
+| The Lowlands · Red Jacks | Scorcher burns through cover | [Ashford Yard](review/rook.jpg) | **Rook** fires three rounds at one spot, then six. Roll clear before the burst ruins the barrier. |
+| Channel Coast · Undertow | Harpooner shoots through cover | [Whitecliff Battery](review/kraken.jpg) | **Kraken** fires a second harpoon in phase II. Move sideways and wait for both to pass. |
+| Iron North · Ironclads | Welder repairs heavy units | [Cinder Works](review/furnace.jpg) | **Furnace** opens his armour to aim. Shoot the core, especially in phase II when it takes 50% extra damage. |
+| The Weald · Thorn Court | Hunter sidesteps between shots | [Hartwood Keep](review/stag.jpg) | **Stag** doubles his speed and draws faster. Pin him or wait for the instant he stops to aim. |
+| The Fens · The Veil | Hexer heals by stealing health | [Drowned Abbey](review/oracle.jpg) | **Oracle** turns a single draining bolt into three. Duck for the full burst to deny her healing. |
+| Crown District · Crown Guard | Sentinel resists body shots while allies live | [Crown Palace](review/regent.jpg) | **Regent** fires five rounds in [phase II](review/phase.jpg). Kill his escort to remove the guard or land headshots to bypass it. |
 
 ## Recruit your first mercenary
 
@@ -45,13 +62,13 @@ Trials revisit the battlefield with a different enemy lineup, one supply choice 
 
 ## Explore the regions
 
-1. Open **Regions** and choose **Channel Coast → Whitecliff Battery**. Select **Intel** to see the enemy firing line for each of the three waves. Turn the models to learn their silhouettes. The yellow goggles belong to a Spotter. The blue shield belongs to a Bulwark.
+1. Open **Regions** and choose **Channel Coast → Whitecliff Battery**. Tap **Boss intel**, then **Wave 01** to see the opening firing line. Turn the models to learn their silhouettes. The yellow goggles belong to a Spotter. The blue shield belongs to a Bulwark.
 2. For the original squad, go to **Roster** and field Arthur, Rosie and Nathan. Tap **Squad**. Move Arthur to the centre to draw an opening shot. Set him to **Heavies**, Rosie to **Support** and Nathan to **Assist**. Tap **Armoury** to change a survivor’s equipment. Back takes you to the lineup.
 3. Tap **Done**, then **Start battle**. Take over Rosie and pin the Spotter to give your team longer to react to the next attacks. Let Nathan follow your target until you take control of him. Watch the Bulwark’s label change from **Shielded** to **Exposed** and take the shot.
 
-[![The Lowlands, Channel Coast and Iron North on the regional map](review/regions.jpg)](review/regions.jpg)
+[![Six regions and faction crests on the campaign map](review/map.jpg)](review/map.jpg)
 
-Each region has two campaign missions and two recruitment trials. Win both to secure the region. Collect all six stars to master it. The map tracks Normal and Hard independently and keeps the original five mission records in place. Whitecliff follows Blackwater, with Northfell and Cinder Works closing out the route. Every campaign location is open from the start.
+Win both missions to secure a region. Collect all six stars to master it. All twelve sites are open from the start. The six recruitment trials remain at their original locations across the first three regions. Earlier victories keep their stars. Replay the boss fights to earn the new crests.
 
 ## Set your squad’s orders
 
@@ -64,8 +81,8 @@ Select a survivor and tap a starting position to swap places. The enemy just lef
 | Auto order | Who gets targeted |
 |---|---|
 | Balanced | Enemies in reach, weighted by danger, health, position and active abilities |
-| Support | Exposed enemy medics or spotters |
-| Heavies | Exposed captains, wardens, gunners or bulwarks |
+| Support | Exposed medics, welders, hexers and spotters |
+| Heavies | Exposed captains, wardens, gunners, bulwarks, sentinels and bosses |
 | Assist | Your manually selected enemy while exposed, with balanced targeting on full Auto |
 
 Manual control overrides the selected survivor’s order. Switching away puts the order back in effect. All orders fall back to balanced targeting when their priority targets are unavailable.
@@ -122,9 +139,9 @@ Each deployed survivor earns 20 XP per wave cleared and another 40 for winning. 
 
 Each level adds 2% of base health. Assault raises shot damage by 5%, 10% and 15% across its ranks. Support reduces ability cooldown by 10%, 20% and 30%. Change paths freely. The first victory awards an early cosmetic finish to a deployed survivor. While any are locked, every third win without a drop guarantees one.
 
-**Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain for that trio. Tap **Normal** beside the Start battle button to try it. Each difficulty has 18 stars to collect.
+**Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain for that trio. Tap **Normal** beside the Start battle button to try it. Each difficulty tracks stars and crests separately.
 
-**Saves** stay in the browser on the current device. Use the same browser and site to continue. Squad gear, saved plans, XP and wins carry over from v1.1 and v1.2. The new mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
+**Saves** stay in the browser on the current device. Use the same browser and site to continue. Squad gear, saved plans, XP and wins carry over from v1.1 through v1.3, including existing recruits. New mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
 
 ## Pick a fight
 
@@ -133,13 +150,17 @@ On the region map, choose a location and tap **Select mission** to preview the b
 | Mission | What to watch for |
 |---|---|
 | [Millbrook Services](review/battle.jpg) · Standard | Read the sniper’s sight line, crouch before impact and move when the captain breaks your cover. |
-| [Ashford Yard](review/yard.jpg) · Veteran | Gunners fire a three-round burst at one position. Stay down until the last round or roll out of the whole burst. |
-| [Blackwater Docks](review/docks.jpg) · Elite | Follow the mint line to the enemy medic. Pin him within 1.5 seconds to stop the heal. Shoot the Warden’s visor to bypass his body armour. The notch on his health bar marks the switch to five-round bursts. |
-| [Whitecliff Battery](review/whitecliff.jpg) · Coastal assault | Pin the Spotter first. Shoot the Bulwark when the shield drops. Watch for a Warden in the final wave. |
-| [Northfell](review/northfell.jpg) · Siege | Break up the pair of medics in wave two and protect your barriers for the two captains in the last wave. |
-| [Cinder Works](review/cinder.jpg) · Finale | Pin the medic and bring down one Warden first. Watch the other Warden’s burst while you aim. |
-
-[![The squad under fire in the foundry](review/cinder.jpg)](review/cinder.jpg)
+| [Ashford Yard](review/rook.jpg) · Veteran | Save an interruption for the Medic. Watch for Rook’s barrage. |
+| [Blackwater Docks](review/docks.jpg) · Elite | Follow the mint line to the Medic. Pin him within 1.5 seconds to stop the heal. Shoot the Warden’s visor to bypass his body armour. |
+| [Whitecliff Battery](review/kraken.jpg) · Coastal assault | Pin the Spotter first. Dodge the Harpooner in wave two to practise for Kraken. |
+| [Northfell](review/northfell.jpg) · Siege | The Welder and Medic can both heal in wave two. Assign Support targeting to break up repairs. |
+| [Cinder Works](review/furnace.jpg) · Foundry siege | Take down the Welder before the first repair. Save a damage ability for Furnace’s exposed core. |
+| [Briar Hollow](review/weald.jpg) · Ambush | Hunters fire from both flanks. Pin one and focus on the other. |
+| [Hartwood Keep](review/stag.jpg) · Siege | Keep the Sniper pinned while Stag runs across the keep. |
+| [Reedwater](review/fens.jpg) · Marsh patrol | Watch the sight lines from both Hexers and duck behind intact cover. |
+| [Drowned Abbey](review/oracle.jpg) · Ritual | Remove the Hexer early to cut the number of draining shots. |
+| [Clocktower Row](review/clocktower.jpg) · City assault | Bypass the Sentinels' guard with headshots. Watch for the Medic in wave three. |
+| [Crown Palace](review/regent.jpg) · Finale | Pin the Spotter to slow incoming attacks. The Medic can undo your damage to the escort. |
 
 ### Between waves
 
@@ -219,7 +240,9 @@ npm run review
 
 The build writes `docs/index.html`. The separate [replay viewer](review/README.md) freezes individual moments for inspection.
 
-- `battle.mjs` runs the 60 Hz simulation, enemy lineups and AI.
+- `battle.mjs` runs the 60 Hz simulation, enemy lineups, boss phases and AI.
+- `factionModels.js` builds the new characters and uniforms. `bossfx.js` renders boss attacks, phase changes and the status bar.
+- `realms.js` builds the woodland, marsh and palace battlefields.
 - `contracts.mjs` maps characters to recruitment missions. `progress.mjs` keeps recruits and temporary guest appearances separate.
 - `recruitModels.js` builds the six new characters, while `recruitfx.js` renders their special attacks, projectiles and sounds.
 - `campaign.mjs` defines region routes, missions, supply choices, star awards and records.

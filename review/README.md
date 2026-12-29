@@ -1,6 +1,25 @@
-# The Quiet Years · v1.3 playtest
+# The Quiet Years · v1.4 playtest
 
 [Play the game](https://bobuel.github.io/quiet-years-autobattler/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
+
+## Regional factions and bosses
+
+[![Stag aims at the squad in Hartwood Keep](stag.jpg)](stag.jpg)
+
+Run `npm run review`, then open `review/replay.html` with one of the fragments below. The viewer uses isolated storage. The six boss replays run the first two waves on Auto with level-six starters, using the suggested supplies at both stops. The phase changes and crest come from live combat.
+
+| Replay | What to check |
+|---|---|
+| [#map](map.jpg) · [#boss-intel](boss-intel.jpg) · [#phone-boss-intel](phone-boss-intel.jpg) | Six flags fit the map. The selected boss has a crest, a full model and counters in the last wave of Intel. |
+| [#briefing](briefing.jpg) · [#crest](crest.jpg) | Kraken’s counter appears before the fight. A win against Rook grants a crest and opens Silas’s trial. |
+| [#rook](rook.jpg) · [#kraken](kraken.jpg) · [#furnace](furnace.jpg) | Check the barrage, the harpoon warning through cover and the open core against the foundry lights. |
+| [#weald](weald.jpg) · [#stag](stag.jpg) | Find the Hunters on the lantern road, then track Stag by the antlers at the keep. |
+| [#fens](fens.jpg) · [#oracle](oracle.jpg) | Compare the village with the flooded abbey. Siphon shows the target above the squad. |
+| [#clocktower](clocktower.jpg) · [#regent](regent.jpg) · [#phone-regent](phone-regent.jpg) · [#phase](phase.jpg) | Check the red and gold escort, guard label and phase change below half health. |
+
+[Specialists and commanders](factions.png) appear in campaign order. Compare the second row with the [second phase models](second-phase.png).
+
+The v1.4 suite has 140 tests. A separate Chromium playthrough cleared all 12 missions in order with equipped level-six starters and saved all six Normal crests. The layout checks covered 34 viewport sizes. Chromium touch emulation covered portrait at 390 × 830 and landscape at 740 × 390, including taking control of all three fighters and returning to Auto. These checks do not measure performance on physical phones.
 
 ## Recruitment trials
 
@@ -47,7 +66,7 @@ Open the replay viewer with the following fragments. The viewer uses isolated st
 
 | Replay | What to check |
 |---|---|
-| [#regions](regions.jpg) | Three flags show regional status. The two Channel Coast missions have separate ratings. |
+| [#regions](regions.jpg) | The v1.1 capture shows the first three flags. See [#map](map.jpg) for the current six. The two Channel Coast missions have separate ratings. |
 | [#orders](orders.jpg) | Arthur is in the centre. Check the selected gold platform, drum LMG, plating, positions and Auto orders. |
 | [#spotter](spotter.jpg) and [#bulwark](bulwark.jpg) | Compare the goggles, aerials, shield and visor with the same characters on the firing line. |
 | [#whitecliff](whitecliff.jpg) | At 1.33 seconds the Spotter is still coordinating enemy fire. The Bulwark has the shield up. |
