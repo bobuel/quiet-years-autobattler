@@ -1,6 +1,24 @@
-# The Quiet Years · v1.1 playtest
+# The Quiet Years · v1.2 playtest
 
 [Play the game](https://bobuel.github.io/quiet-years-autobattler/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
+
+## Mercenaries
+
+[![The specialist team in formation](specialists.jpg)](specialists.jpg)
+
+Use the offline viewer at 1280 × 720 for desktop, or 390 × 820 for the phone captures. These frames come from the playable Three.js renderer.
+
+| Replay | What to check |
+|---|---|
+| [#roster](roster.jpg) and [#phone-roster](phone-roster.jpg) | The first row holds the three active people. Select a reserve to see the three replacement choices. |
+| [#specialists](specialists.jpg) | The three new silhouettes, weapons and formation pads. Use `#malik`, `#priya` or `#rei` for the individual model. |
+| [#grenade](grenade.jpg) | The arc travels toward the second position at Blackwater. Use `#blast` to see where the grenade lands. |
+| [#airstrike](airstrike.jpg) → [#bombardment](bombardment.jpg) | At 0.85 seconds the jet and drone are both visible. At 1.63 seconds all four blast effects are visible. Use `#drone` for drone fire alone. |
+| [#leap](leap.jpg) → [#slash](slash.jpg) | The sword draws during the outward arc. The strike lands halfway through a 1.2 second round trip. The gun returns on landing. |
+
+[![Rei in the air over Millbrook](leap.jpg)](leap.jpg)
+
+The 109 tests cover the six-person roster, all 120 ordered deployments, opening Auto clears for all 20 distinct trios, ability timing, individual equipment, campaign records and migration of older saves. The roster and planning controls were checked across 34 viewport sizes in Chromium. Touch tests used emulation. Physical phone performance remains unmeasured.
 
 ## Regional campaign
 
@@ -21,7 +39,7 @@ At 390 × 820, check [#phone-map](phone-map.jpg), [#phone-squad](phone-squad.jpg
 
 The campaign was checked at 34 desktop, tablet and phone sizes. The 740 × 390 touch test used reduced motion and a previous profile. It covered the map, Whitecliff, inspecting a Bulwark, saving Bravo with Arthur in the centre, reloading to verify the formation and its independent orders, controlling all three survivors, pausing to read enemy health and resuming with the same survivor selected.
 
-The 91 tests include comparing the briefings with every wave on Normal and Hard, resuming saved plans, swapping lanes, targeting orders, shield timing and the Spotter’s effect on new attacks. Scripted play clears Whitecliff on Normal with starter equipment and on Hard with an upgraded level 6 squad. In a 1280 × 720 software WebGL replay the Whitecliff handoff submitted 277 draws and 236,938 triangles. The squad viewer used 71 draws and the Bulwark viewer used 29. These numbers describe rendering work. Performance on physical phones still needs testing.
+The v1.1 tests include comparing the briefings with every wave on Normal and Hard, resuming saved plans, swapping lanes, targeting orders, shield timing and the Spotter’s effect on new attacks. Scripted play clears Whitecliff on Normal with starter equipment and on Hard with an upgraded level 6 squad. In a 1280 × 720 software WebGL replay the Whitecliff handoff submitted 277 draws and 236,938 triangles. The squad viewer used 71 draws and the Bulwark viewer used 29. These numbers describe rendering work. Performance on physical phones still needs testing.
 
 ## Squad progression and the armoury
 
@@ -112,7 +130,7 @@ Low preserves target cues while reducing shadow, rain and roadside detail. The [
 
 ## Earlier v1.0 release checks
 
-The 78 automated tests cover equipment effects, XP, storage recovery, stars, difficulty, combat and camera framing. Scripted play clears Northfell and Cinder Works on Normal with starter kits and Hard with upgraded kits.
+The v1.0 automated tests cover equipment effects, XP, storage recovery, stars, difficulty, combat and camera framing. Scripted play clears Northfell and Cinder Works on Normal with starter kits and Hard with upgraded kits.
 
 A separate Chromium touch test at 740 × 390 restored a v0.3 save with two mission wins. All three survivors started at level 3. Normal showed five stars, Hard showed zero and Rosie's equipped mod survived a page reload. The same run tested mission selection, simultaneous movement and fire, zoom, targeting, a roll, handoffs, abilities, Auto, pause, the camera setting and restart with reduced motion.
 

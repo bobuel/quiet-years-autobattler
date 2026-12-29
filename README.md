@@ -1,15 +1,28 @@
-# The Quiet Years · Regional campaign · v1.1
+# The Quiet Years · Mercenaries · v1.2
 
 [**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/) · [Review the combat and artwork](review/README.md)
 
-Take over any of three survivors in a real-time 3D firefight. Let the others fight on Auto, switch when you need a new angle or a loaded weapon, and build a different kit for each of them between missions. Fight across three regions, six missions and 18 waves on Normal or Hard.
+Choose three of six mercenaries and take over anyone on the firing line in a real-time 3D firefight. Let the others fight on Auto, switch when you need a new angle or a loaded weapon, and build a different kit for each of them between missions. Fight across three regions, six missions and 18 waves on Normal or Hard.
 
-[![Rosie and the squad fighting at Whitecliff Battery](review/whitecliff.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+[![Priya’s drone firing as a jet crosses Whitecliff Battery](review/airstrike.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
 
-## Try the new campaign
+## Try the specialists
+
+1. Open **Roster → Field specialists → Done**. All six mercenaries are available immediately. To try a mixed team, select a reserve and tap the active fighter they should replace.
+2. Tap **Rei** before you start the fight. Choose a sniper, wait for an incoming shot and tap **Leap** or press **E**. She dodges during the leap, cuts through armour and returns to her starting position. You can switch to a teammate while she is in the air.
+3. Switch to **Malik** and throw a grenade at one of the two middle positions. It takes 0.75 seconds to land. A target that moves can leave the blast area.
+4. **Priya** has a drone that fires while she reloads. Call **Airstrike** early in a wave to hit every living enemy. The selected enemy takes extra damage. If Auto has already used the ability, watch its countdown or pick Rally between waves.
+
+| [Pick your three](review/roster.jpg) | [Set their positions](review/specialists.jpg) |
+|---|---|
+| [![Roster with Malik selected](review/roster.jpg)](review/roster.jpg) | [![Malik, Priya and Rei on the turntable](review/specialists.jpg)](review/specialists.jpg) |
+
+**Try a second plan.** In **Squad**, switch to Bravo before editing your lineup. Pair Rosie with Malik and Rei for healing, area damage and a way through shields. Return to Alpha to restore your previous squad.
+
+## Explore the regions
 
 1. Open **Regions** and choose **Channel Coast → Whitecliff Battery**. Select **Intel** to see the enemy firing line for each of the three waves. Turn the models to learn their silhouettes. The yellow goggles belong to a Spotter. The blue shield belongs to a Bulwark.
-2. Tap **Squad** and choose Bravo. Move Arthur to the centre to draw an opening shot. Set him to **Heavies**, Rosie to **Support** and Nathan to **Assist**. Tap **Armoury** to change a survivor’s equipment. Back takes you to the lineup.
+2. For the original squad, go to **Roster** and field Arthur, Rosie and Nathan. Tap **Squad**. Move Arthur to the centre to draw an opening shot. Set him to **Heavies**, Rosie to **Support** and Nathan to **Assist**. Tap **Armoury** to change a survivor’s equipment. Back takes you to the lineup.
 3. Tap **Done**, then **Start battle**. Take over Rosie and pin the Spotter to give your team longer to react to the next attacks. Let Nathan follow your target until you take control of him. Watch the Bulwark’s label change from **Shielded** to **Exposed** and take the shot.
 
 [![The Lowlands, Channel Coast and Iron North on the regional map](review/regions.jpg)](review/regions.jpg)
@@ -20,9 +33,9 @@ Each region has two missions. Win both to secure the region. Collect all six sta
 
 [![Squad selection with Arthur taking centre cover](review/orders.jpg)](review/orders.jpg)
 
-Alpha, Bravo and Charlie are three saved setups for the same three survivors. Opening an unused plan copies your current setup. Subsequent changes to gear, starting positions and Auto targeting stay in that plan. XP, unlocked items and rare finishes follow each survivor between plans. To keep a favourite setup intact, switch to another plan before experimenting.
+Alpha, Bravo and Charlie are three saved setups, each with its own three mercenaries. Opening an unused plan copies your current setup. Subsequent changes to gear, starting positions and Auto targeting stay in that plan. XP, unlocked items and rare finishes follow each survivor between plans. To keep a favourite setup intact, switch to another plan before experimenting.
 
-Select a survivor and tap a starting position to swap places. The enemy just left of centre tries to target your centre survivor with their first shot each wave. HUD portraits follow the starting formation. Number keys always select the same person.
+Select a survivor and tap a starting position to swap places. The enemy just left of centre tries to target your centre survivor with their first shot each wave. HUD portraits follow the starting formation. Keys 1–3 refer to the numbered active slots. Moving a fighter between lanes leaves their number unchanged. Substitutes inherit the outgoing mercenary’s number and position.
 
 | Auto order | Who gets targeted |
 |---|---|
@@ -52,15 +65,18 @@ Manual control overrides the selected survivor’s order. Switching away puts th
 
 ## Build your squad
 
-All three start with two weapons and the option to wear light webbing for faster rolls. Tap an item to preview its appearance and stats, including gear you have yet to earn. Swaps are free. **Stock kit** restores the selected survivor's original equipment and keeps all progress.
+All six start with two weapons and the option to wear light webbing for faster rolls. Tap an item to preview its appearance and stats, including gear you have yet to earn. Swaps are free. **Stock kit** restores the selected survivor's original equipment and keeps all progress.
 
 | Survivor | Weapon choices | Specialist pack | Signature perks |
 |---|---|---|---|
 | Arthur · Guard | Carbine or Drum LMG | Tool pack repairs intact barriers when he raises Shield. | Bastion extends Shield. Covering fire helps the first ally hit under Shield recharge their ability. |
 | Rosie · Medic | SMG or Burst rifle | Trauma bag gives the weakest survivor extra healing. | Target marking rewards a teammate’s next hit within two seconds of a pin. Aftercare adds four healing pulses. |
 | Nathan · Scout | Marksman or Lever rifle | [Rangefinder](review/pack.jpg) boosts damage against enemies winding up a shot. | Deadeye refunds a round for the first headshot in a magazine. Disruptor delays enemies hit by Volley. |
+| Malik · Sapper | Breach gun or Drum cannon | Blast pouch extends the blast radius from 4.4 to 7 metres. | Shrapnel adds 20 splash damage. Shockwave delays enemy shots by 1 second. |
+| Priya · Operator | Pulse rifle or Compact SMG | Drone battery shortens the firing interval from 1.6 seconds to 1 second. | Overclock doubles drone damage. Payload adds 15 damage per airstrike target. |
+| Rei · Ninja | Machine pistol or Silent carbine | Field wrap restores 18 health on a successful slash. | Keen edge adds 35 slash damage. Quickdraw reloads her gun on landing. |
 
-Each survivor earns 20 XP per wave cleared and another 40 for winning. Replays count, fallen teammates share the rewards and a defeat keeps the XP for completed waves. Earn 10 extra XP once per survivor per mission when Arthur shields an impact, Rosie restores health or Nathan hits at least two enemies with a Volley. Auto can earn these bonuses too.
+Each deployed survivor earns 20 XP per wave cleared and another 40 for winning. Replays count, fallen teammates share the rewards and a defeat keeps the XP for completed waves. Earn 10 extra XP once per survivor per mission when Arthur shields an impact, Rosie restores health or Nathan hits at least two enemies with a Volley. Malik and Priya also earn the bonus for hitting multiple enemies with a grenade or an airstrike, and Rei earns it for landing a slash. Auto can earn these bonuses too. Reserves keep their equipment, level and orders until their next deployment.
 
 | Level | Total XP | Unlock |
 |---|---:|---|
@@ -74,11 +90,11 @@ Each survivor earns 20 XP per wave cleared and another 40 for winning. Replays c
 | 9 | 1,060 | Glacier steel finish |
 | 10 | 1,270 | Skill rank III |
 
-Each level adds 2% of base health. Assault raises shot damage by 5%, 10% and 15% across its ranks. Support reduces ability cooldown by 10%, 20% and 30%. Change paths freely. The first victory awards an early cosmetic finish to one survivor. While any are locked, every third win without a drop guarantees one.
+Each level adds 2% of base health. Assault raises shot damage by 5%, 10% and 15% across its ranks. Support reduces ability cooldown by 10%, 20% and 30%. Change paths freely. The first victory awards an early cosmetic finish to a deployed survivor. While any are locked, every third win without a drop guarantees one.
 
-**Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain. Tap **Normal** beside the Start battle button to try it. Each difficulty has 18 stars to collect.
+**Hard** gives enemies 25% more health and 20% more damage. It pays 50% more XP and guarantees an early finish on victory while any remain for that trio. Tap **Normal** beside the Start battle button to try it. Each difficulty has 18 stars to collect.
 
-**Saves** stay in the browser on the current device. Use the same browser and site to continue. On first launch, each original mission with a recorded win grants all three survivors 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
+**Saves** stay in the browser on the current device. Use the same browser and site to continue. The original squad and saved plans carry over from v1.1. The new mercenaries start at level 1. For saves that predate XP, each original mission with a recorded win grants Arthur, Rosie and Nathan 100 XP. Existing stars carry over to Normal. If local storage is unavailable, progress lasts for the session.
 
 ## Pick a fight
 
@@ -110,14 +126,15 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 | Action | Touch or mouse | Keyboard |
 |---|---|---|
 | Preview a location | Regions → region → mission → Select mission | M for map, left or right arrow before starting |
+| Change your lineup | Roster → portrait → replacement | T, then 1–6 to inspect in display order |
 | Manage orders and formation | Squad | G, then 1–3 to select |
 | Inspect enemies | Enemy intel before battle or via Pause | I, then 1–4 for position, Escape to return |
 | Open or close the armoury | Armoury or Back | B, or Escape to return |
-| Inspect a survivor in the armoury | Portrait, then drag the model or tap Turn | 1–3, then left or right arrow |
+| Inspect a survivor in the armoury | Portrait, then drag the model or tap Turn | 1–6, then left or right arrow |
 | Begin | Start battle | Space |
 | Change takeover camera | Camera in the field guide | V |
 | Pick supplies during a break | Supply card | 1, 2 or 3 |
-| Take control | Portrait | 1 Arthur, 2 Rosie, 3 Nathan |
+| Take control | Portrait | 1, 2 or 3 by active slot |
 | Return the squad to AI | Auto | 0 |
 | Move | Drag the stick | WASD |
 | Select an enemy | Tap a raider or Target | Q to cycle |
@@ -144,6 +161,9 @@ A switch keeps health, position, ammo, reload progress, shots in flight and abil
 | Arthur · Guard | Carbine | 18 | 1.68 s | Shield cuts squad damage by 80% for 4 seconds | 13 s |
 | Rosie · Medic | SMG | 24 | 1.40 s | Heal restores up to 40 health to each surviving teammate | 12 s |
 | Nathan · Scout | Marksman rifle | 5 | 2.04 s | Volley hits each living raider for 32 damage | 10 s |
+| Malik · Sapper | Breach gun | 6 | 1.92 s | [Grenade](review/grenade.jpg) deals 75 base damage to the target and 42 to nearby enemies | 10 s |
+| Priya · Operator | Pulse rifle | 21 | 1.62 s | [Airstrike](review/bombardment.jpg) deals 35 base damage across the line and 25 extra to the target. Drone fires for 9 base damage. | 14 s |
+| Rei · Ninja | Machine pistol | 16 | 1.20 s | [Leap](review/leap.jpg) evades attacks for 1.2 seconds and delivers a [120-damage slash](review/slash.jpg) halfway through | 9 s |
 
 Tap the speaker to hear the gun reports, reloads, near misses and cover impacts. The game starts muted. The field guide has graphics and motion controls. The default camera frames the whole squad in portrait and landscape. Switch to Shoulder in the field guide for a closer view of the selected survivor.
 
@@ -164,11 +184,12 @@ The build writes `docs/index.html`. The separate [replay viewer](review/README.m
 
 - `battle.mjs` runs the 60 Hz simulation, enemy lineups and AI.
 - `campaign.mjs` defines region routes, missions, supply choices, star awards and records.
-- `atlas.js` paints the regional map. `operations.js` manages the mission picker, formation and enemy viewer.
+- `atlas.js` paints the regional map. `operations.js` manages the mission picker, roster, formation and enemy viewer.
 - `progress.mjs` handles the squad save, three plans, XP, level rewards, equipment and separate Hard records.
 - `armoury.js` and `workbench.js` render the equipment comparison panel and turntable.
 - `framing.mjs` calculates the squad camera from the active formation.
 - `game.js` handles controls, camera, animation and combat feedback.
+- `mercfx.js` renders the drone, aircraft, grenade, blasts and sword trails and creates the sounds for special attacks.
 - `gunfx.js` renders muzzle flashes, casings and impacts and synthesizes positional sound effects with Web Audio.
 - `actors.js`, `arena.js`, `districts.js`, `frontier.js`, `whitecliff.js` and `cover.js` generate the articulated characters and the world.
 - `ui.html` and `hud.css` define the touch HUD and field guide.
