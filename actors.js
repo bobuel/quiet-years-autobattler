@@ -2294,6 +2294,8 @@ function buildActor(index, x, z, i, hired = false) {
     recoil: 0,
     hit: 0,
     phase: 0,
+    previousX: x,
+    previousZ: z,
     width,
   };
 }
@@ -2359,7 +2361,7 @@ function rollBody(a, phase, tuck) {
   pivot.position.y += (a.g.position.y - floor) / a.g.scale.y;
 }
 
-function loadMagazine(a, phase, reload) {
+export function solveGrip(a, phase = 0, reload = 0) {
   const { magazine, support, arms } = a;
   const grab = fade(phase, 0.04, 0.225) * (1 - fade(phase, 0.7, 0.88)) * reload;
   const swap =
@@ -2407,12 +2409,40 @@ function loadMagazine(a, phase, reload) {
   // Receiver follows the right shoulder. Solve both elbows after updating
   // the support hand so it stays on the magazine all the way to the belt.
   if (a.drawHand) recruits.drawWeapon(a, reload);
+  // A gesture may free the support glove while the trigger hand keeps the gun.
+  if (a.freeHand)
+    support.position
+      .copy(a.freeHand)
+      .sub(arms.position)
+      .applyQuaternion(inverse.copy(arms.quaternion).invert());
+  const shoulder = a.i === 12 ? 0.305 : 0.237;
+  if (!a.enemy && !a.freeHand) {
+    // A long fore-end or a high staff can take the support wrist past
+    // full extension. Bring the whole weapon within reach, preserving the
+    // sight direction, both grips and the nock-to-string contact.
+    A.set(-shoulder, 0.397, 0);
+    B.copy(support.position)
+      .add(belt.set(-0.031, -0.018, 0.026))
+      .applyQuaternion(arms.quaternion)
+      .add(arms.position)
+      .sub(A);
+    const span = B.length();
+    if (span > 0.686) arms.position.addScaledVector(B, 0.686 / span - 1);
+  }
   for (const { s, upper, lower } of a.sleeves) {
-    A.set(s * (a.i === 12 ? 0.305 : 0.237), 0.397, 0);
+    A.set(s * shoulder, 0.397, 0);
     if (s === 1 && a.drawHand) B.copy(a.drawHand.position);
     else if (s === 1) B.set(0.026, -0.093, -0.252);
     else B.copy(support.position).add(belt.set(-0.031, -0.018, 0.026));
     B.applyQuaternion(arms.quaternion).add(arms.position);
+    if (s === -1 && a.freeHand && B.distanceToSquared(A) > 0.686 ** 2) {
+      B.sub(A).setLength(0.686).add(A);
+      support.position
+        .copy(B)
+        .sub(arms.position)
+        .applyQuaternion(inverse.copy(arms.quaternion).invert())
+        .sub(belt);
+    }
     chain(
       upper,
       lower,
@@ -2424,8 +2454,32 @@ function loadMagazine(a, phase, reload) {
   }
 }
 
+// Keep both boots planted when a gesture changes the balance of a pose.
+export function solveLegs(a, duck = 0) {
+  for (const { s, thigh, shin, foot } of a.legs) {
+    A.set(s * 0.113, 0, 0).add(a.pelvis.position);
+    chain(
+      thigh,
+      shin,
+      A,
+      foot.position,
+      P.set(s * (0.28 + 0.57 * duck), (s === 1 ? -0.395 : 0.45) * duck, -1),
+      0.435,
+    );
+  }
+}
+
+// A single raised-and-released beat. Derive every transient from a battle
+// clock so rendering a shot twice (muzzle lookup and draw) never adds force.
+function beat(t, start, peak, end) {
+  return fade(t, start, peak) * (1 - fade(t, peak, end));
+}
+
 export function pose(a, time, dt, move, duck, aim) {
   let { i, head, torso, pelvis, arms, legs, width } = a;
+  a.freeHand = null;
+  a.bowDraw = a.bowFollow = null;
+  a.bowLoose = false;
   if (a.sword) {
     a.arms.visible = a.hilt.visible = true;
     a.sword.visible = a.fist.visible = false;
@@ -2458,44 +2512,135 @@ export function pose(a, time, dt, move, duck, aim) {
     evade = fade(r, 0, 0.195) * (1 - fade(r, 0.805, 1)),
     tuck = a.reduced ? 0 : evade;
   const load = a.reloadPhase ?? 0;
-  const reload = fade(load, 0, 0.18) * (1 - fade(load, 0.83, 1)) * (1 - evade);
-  const brace = fade(load, 0.58, 0.69) * (1 - fade(load, 0.69, 0.76)) * reload;
+  const reload =
+    fade(load, 0, 0.18) *
+    (1 - fade(load, 0.83, 1)) *
+    (1 - evade) *
+    (1 - (a.castWeight || 0));
+  const motion = a.reduced ? 0.33 : 1;
+  const reach = beat(load, 0.21, 0.465, 0.68) * reload * motion;
+  const brace = beat(load, 0.58, 0.69, 0.8) * reload * motion;
+  const rack = beat(load, 0.73, 0.8, 0.93) * reload * motion;
   const lean = clamp(a.lean || 0, -1, 1) * (1 - evade);
   const pitch = clamp(a.pitch || 0, -0.5, 0.5);
-  const shot = clamp(1 - a.recoil / 0.14, 0, 1);
-  // Leave the barrel aligned at the firing instant. Let it rise sharply and
-  // settle more slowly on the actual weapon clock, even in automatic bursts.
+  const staff = a.kind === 7 || a.kind === 16;
+  const cannon = a.kind === 11 || a.kind === 14;
+  const heavy = a.role === "Warden" || a.role === "Gunner";
+  const shot = (0.14 - a.recoil) / Math.min(0.14, a.interval || 0.14);
+  // The muzzle leads the shoulder, then the weight arrives on the rear foot.
+  // Automatic weapons recover before the next round, even in a full burst.
+  const power =
+    clamp((a.weaponKick ?? (heavy ? 0.134 : 0.094)) / 0.1, 0.51, 1.6) *
+    motion *
+    (1 - evade);
   const kick =
-    Math.sin(Math.PI * Math.sqrt(shot)) ** 2 *
-    (i === 1 ? 0.67 : i === 2 ? 1.42 : 1) *
-    (a.reduced ? 0.4 : 1);
-  const hit = clamp(a.hit / 0.26, 0, 1) ** 2 * (a.reduced ? 0.44 : 1);
+    (beat(shot, 0, 0.235, 0.77) - 0.14 * beat(shot, 0.67, 0.81, 1)) * power;
+  const shoulder = beat(shot, 0, 0.37, 0.98) * power;
+  const weight = beat(shot, 0.12, 0.51, 1) * power;
+  const flinch =
+    (a.hitScale ?? 1) *
+    motion *
+    (1 - evade) *
+    (heavy || a.kit?.active?.boss || cannon ? 0.71 : 1);
+  const impactAge = 0.26 - a.hit;
+  const hit = (1 - fade(impactAge, 0.03, 0.205)) * flinch;
+  const buckle = beat(impactAge, 0.025, 0.112, 0.26) * flinch;
+  const sideHit = (a.hitSide ?? 1) * (a.enemy ? -1 : 1) * hit;
+  const fall = fade(a.down || 0, 0, 0.34);
   duck = blend(duck, 1, evade);
   // The trigger opens at aim = .82. The muzzle must already track the sight.
-  aim = fade(aim, 0, 0.82) * (1 - Math.max(reload, evade));
-  const active = Math.min(1, Math.abs(move)) * (1 - evade);
-  a.phase += dt * active * 20;
+  aim = fade(aim, 0, 0.82) * (1 - Math.max(reload, evade, fall));
+  const raise =
+    4 * aim * (1 - aim) * (1 - Math.max(reload, evade, fall)) * motion;
+  const braceShot = a.mark
+    ? (1 - fade(a.mark.left, 0.07, a.mark.duration)) * aim * motion
+    : 0;
+  const bank =
+    (a.rollDir ?? 1) *
+    motion *
+    (beat(r, 0, 0.12, 0.31) - beat(r, 0.69, 0.88, 1));
+  const peek = 4 * duck * (1 - duck) * (1 - evade) * motion;
+  const active = Math.min(1, Math.abs(move)) * (1 - Math.max(evade, fall));
+  // Use actual world travel, then turn the stride into the actor frame.
+  // This also accounts for running toward cover while aiming off to the side.
+  if (dt > 0) {
+    const dx = a.p.x - a.previousX,
+      dz = a.p.z - a.previousZ;
+    const length = Math.hypot(dx, dz);
+    if (active && length && length < 0.65) {
+      const yaw = a.g.rotation.y;
+      a.stepX = (Math.cos(yaw) * dx - Math.sin(yaw) * dz) / length;
+      a.stepZ = (Math.sin(yaw) * dx + Math.cos(yaw) * dz) / length;
+    }
+    a.previousX = a.p.x;
+    a.previousZ = a.p.z;
+    a.phase += dt * active * (a.enemy ? 12 : 19);
+  }
+  const stepX = a.stepX ?? Math.sign(move),
+    stepZ = a.stepZ ?? 0;
   const breath = Math.sin(time * 2.62 + i * 1.72),
-    shift = Math.sin(a.phase) * active;
+    shift = Math.sin(a.phase) * active * motion;
+  const settle =
+    (0.029 * weight +
+      0.089 * buckle +
+      0.049 * reach +
+      0.041 * braceShot +
+      0.063 * peek +
+      0.035 * raise +
+      0.22 * fall) *
+    (1 - duck * 0.74);
   const chestPitch =
     -(0.057 + aim * 0.136 + duck * 0.754 + tuck * 0.32) +
-    0.094 * kick +
-    0.126 * hit +
+    (staff ? -0.108 : a.strings ? 0.04 : 0.124) * shoulder +
+    0.195 * hit -
+    0.086 * buckle -
+    0.077 * braceShot -
+    0.096 * reach +
+    0.093 * brace -
+    0.09 * raise -
+    0.08 * peek +
+    fall * (0.19 + duck * 0.65) +
     0.015 * breath;
   pelvis.position.set(
-    shift * 0.033 + lean * 0.068,
+    shift * 0.046 +
+      lean * 0.091 +
+      bank * 0.052 -
+      0.043 * sideHit -
+      0.05 * reach +
+      0.035 * brace,
     0.932 -
       duck * 0.61 +
       tuck * 0.056 -
-      Math.abs(shift) * 0.036 +
+      Math.abs(shift) * 0.064 +
       breath * 0.004 -
-      0.036 * hit,
-    duck * (0.216 - 0.066 * tuck) + 0.037 * hit,
+      settle,
+    duck * (0.216 - 0.066 * tuck) +
+      0.05 * hit +
+      0.043 * weight -
+      0.038 * braceShot +
+      0.046 * peek +
+      0.081 * fall,
   );
   torso.rotation.set(
     chestPitch,
-    -0.086 + 0.045 * shift + 0.102 * hit - 0.29 * reload - 0.193 * aim,
-    0.036 * shift - 0.078 * hit - 0.248 * lean,
+    -0.086 +
+      0.105 * shift -
+      0.223 * sideHit -
+      0.29 * reload -
+      (a.strings ? 0.36 : 0.193) * aim -
+      0.114 * reach +
+      0.108 * rack -
+      (a.strings ? 0.23 : staff ? -0.188 : 0.102) * shoulder -
+      0.17 * fall,
+    0.068 * shift +
+      0.173 * sideHit -
+      0.278 * lean -
+      0.212 * bank +
+      0.126 * reach -
+      0.143 * brace +
+      0.118 * peek -
+      0.064 * shoulder -
+      0.146 * fall,
     "ZXY",
   );
   torso.scale.x = width;
@@ -2503,11 +2648,16 @@ export function pose(a, time, dt, move, duck, aim) {
     -chestPitch * (1 - 0.87 * tuck) +
       aim * (pitch - 0.065) -
       0.28 * reload +
-      0.112 * hit,
+      0.144 * hit -
+      0.127 * buckle -
+      0.144 * reach -
+      0.267 * fall,
     -torso.rotation.y +
       0.084 * Math.cos(time * 1.2 + i) * (1 - aim) -
-      0.192 * reload,
-    -0.076 * aim + 0.08 * lean,
+      0.192 * reload -
+      0.177 * reach -
+      0.22 * sideHit,
+    -0.076 * aim + 0.08 * lean + 0.12 * sideHit - 0.11 * fall,
   );
   head.position.set(
     (a.enemy ? 0.012 : 0.072) * aim,
@@ -2518,9 +2668,32 @@ export function pose(a, time, dt, move, duck, aim) {
       (a.enemy ? 0.046 : 0) * duck,
     -0.033 - 0.064 * tuck,
   );
+  if (a.enemy && !fall) {
+    // Keep the centre of the face inside the headshot zone, including when
+    // a cross-lane shot hits during a flinch. Transfer excess sway to the
+    // hips before solving the knees so the feet can stay on their marks.
+    A.copy(head.position)
+      .multiply(torso.scale)
+      .applyQuaternion(torso.quaternion)
+      .add(pelvis.position)
+      .applyQuaternion(a.g.quaternion);
+    // Match battle.head and hitZone in the unscaled character frame.
+    const centre = 1.67 - 0.82 * duck;
+    const dx = clamp(A.x, -0.128, 0.128) - A.x;
+    const dy = clamp(A.y, Math.max(0.9, centre - 0.124), centre + 0.124) - A.y;
+    if (dx || dy) {
+      A.set(dx, dy, 0).applyQuaternion(inverse.copy(a.g.quaternion).invert());
+      pelvis.position.add(A);
+    }
+  }
   if (head.userData.braid) {
     head.userData.braid.rotation.x =
-      -0.88 - 0.11 * shift - 0.11 * duck - 0.16 * hit;
+      -0.88 -
+      0.18 * shift -
+      0.11 * duck -
+      0.22 * hit +
+      0.22 * weight -
+      0.21 * reach;
     head.userData.braid.rotation.z =
       -0.73 + 0.046 * breath + 0.13 * shift + 0.17 * lean;
   }
@@ -2535,16 +2708,34 @@ export function pose(a, time, dt, move, duck, aim) {
   const pitchAim = Math.asin(direction.y),
     yawAim = Math.atan2(-direction.x, -direction.z);
   const cant = reload * (1 - duck * 0.45);
+  const push = staff || a.strings ? -0.042 : cannon ? 0.092 : 0.06;
   arms.position.set(
-    0.153 + 0.038 * aim + 0.047 * cant + 0.175 * tuck,
-    0.395 + aim * 0.095 + 0.024 * reload - 0.033 * brace,
-    -0.115 + 0.058 * kick + 0.012 * reload,
+    0.153 +
+      0.038 * aim +
+      0.047 * cant +
+      0.175 * tuck -
+      0.064 * reach +
+      0.032 * rack +
+      0.059 * braceShot,
+    0.395 +
+      aim * 0.095 +
+      0.024 * reload -
+      0.071 * brace +
+      0.045 * rack -
+      0.041 * raise -
+      0.162 * fall,
+    -0.115 +
+      push * kick +
+      0.012 * reload +
+      0.062 * rack -
+      0.038 * reach -
+      0.047 * braceShot,
   );
-  const lower = blend(-0.136, 0.52 + 0.071 * brace, reload);
-  const across = blend(givingAid ? -0.065 : 0.25, -0.16, reload);
+  const lower = blend(-0.136, 0.52 + 0.16 * brace - 0.128 * reach, reload);
+  const across = blend(givingAid ? -0.065 : 0.25, -0.16, reload) + 0.91 * fall;
   // Pivot the long barrel across the body before it drops below the wall.
   // Axis compensates for off-angle targets, keeping it parallel to cover.
-  const fold = fade(duck, 0, 0.39);
+  const fold = fade(duck, 0.06, 0.39);
   const side = a.enemy ? 1 : -1;
   if (a.enemy) {
     // Rest the receiver in front of the armoured vest, below the line of
@@ -2565,11 +2756,27 @@ export function pose(a, time, dt, move, duck, aim) {
     .normalize();
   const foldedPitch = Math.asin(direction.y);
   const foldedYaw = Math.atan2(-direction.x, -direction.z);
+  // Staves thrust, a bow tilts out of the arrow path, metal barrels climb.
+  const rise = a.strings ? -0.066 : staff ? -0.152 : cannon ? 0.119 : 0.165;
+  const deflect = (1 - fold) * (shot === 0 ? 0 : 1) * sideHit;
   arms.rotation.set(
     blend(blend(-chestPitch + lower, pitchAim, aim), foldedPitch, fold) +
-      0.117 * kick,
-    blend(blend(-torso.rotation.y + across, yawAim, aim), foldedYaw, fold),
-    -0.012 + 0.66 * reload + 0.135 * duck - 0.26 * lean,
+      rise * kick +
+      0.087 * brace -
+      0.096 * rack,
+    blend(blend(-torso.rotation.y + across, yawAim, aim), foldedYaw, fold) -
+      0.09 * deflect -
+      0.038 * kick,
+    -0.012 +
+      0.66 * reload +
+      0.135 * duck -
+      0.26 * lean +
+      (a.strings ? 0.305 : staff ? -0.184 : 0.102) * shoulder +
+      0.137 * deflect +
+      0.29 * reach -
+      0.313 * rack -
+      0.346 * fall -
+      0.21 * braceShot,
     "YXZ",
   );
   if (a.kit?.active?.shield) {
@@ -2580,29 +2787,27 @@ export function pose(a, time, dt, move, duck, aim) {
   }
   if (a.commander) factions.hold(a, aim, fold, reload, false);
   else if (i >= 7) recruits.pose(a, time, aim, fold, reload, false);
-  loadMagazine(a, load, reload);
-  for (const { s, thigh, shin, foot } of legs) {
+  solveGrip(a, load, reload);
+  for (const { s, foot } of legs) {
     const t = a.phase + (s === 1 ? Math.PI : 0);
-    A.set(s * 0.113, 0, 0).add(pelvis.position);
     const lift = Math.max(0, Math.cos(t)) * active;
-    const toe = (s === 1 ? 1.16 * duck : 0) + 0.18 * lift;
-    foot.rotation.set(-toe, -s * 0.24, 0, "YXZ");
+    const stride = Math.sin(t) * active;
+    const toe =
+      (s === 1 ? 1.16 * duck : 0) + 0.36 * lift + (s === 1 ? 0.37 * fall : 0);
+    foot.rotation.set(-toe, -s * (0.24 + 0.42 * fall), 0, "YXZ");
     foot.position.set(
       s * (0.183 + 0.086 * duck + 0.025 * aim) +
-        0.166 * Math.sin(t) * Math.sign(move) * active,
-      0.1 * Math.cos(toe) + 0.194 * Math.sin(toe) + 0.092 * lift,
-      s * (0.113 + 0.05 * aim) + (s === 1 ? 0.573 : -0.223) * duck,
+        0.156 * stride * stepX +
+        s * 0.078 * fall,
+      0.1 * Math.cos(toe) + 0.194 * Math.sin(toe) + 0.102 * lift,
+      s * (0.113 + 0.05 * aim) +
+        (s === 1 ? 0.573 : -0.223) * duck +
+        0.247 * stride * stepZ +
+        0.123 * fall,
     );
     foot.position.lerp(P.set(s * 0.158, 0.172, 0.278 + s * 0.088), tuck);
-    chain(
-      thigh,
-      shin,
-      A,
-      foot.position,
-      P.set(s * (0.28 + 0.57 * duck), (s === 1 ? -0.395 : 0.45) * duck, -1),
-      0.435,
-    );
   }
+  solveLegs(a, duck);
   rollBody(a, r, tuck);
   // Step away from the parapet as the gun folds. Keep the retreat on world
   // Z even when the shooter is facing the opposite flank.
@@ -2625,7 +2830,7 @@ export function displayPose(a, time = 0) {
   a.arms.rotation.set(0.343 + 0.012 * swell, 1.04, -0.022, "YXZ");
   if (a.commander) factions.hold(a, 0, 0, 0, true, swell);
   else if (!a.enemy && a.i >= 7) recruits.pose(a, time, 0, 0, 0, true);
-  loadMagazine(a, 0, 0);
+  solveGrip(a, 0, 0);
 }
 
 const axial = Math.PI / 2;
@@ -3494,7 +3699,7 @@ export function enemyDisplayPose(rig, role, time = 0) {
     rig.arms.position.set(0.296, 0.171 + 0.008 * swell, -0.104);
     rig.arms.rotation.set(0.913, -0.391, 0.07, "YXZ");
   } else return;
-  loadMagazine(rig, 0, 0);
+  solveGrip(rig, 0, 0);
 }
 
 // Keep the scabbard on Rei's back. The same wrapped hilt sits at the mouth
@@ -3587,7 +3792,7 @@ function makeSword(torso) {
 
 // The combat layer sets the world-space arc. Pose the strike in local space
 // so the blade crosses straight ahead at the exact damage frame (phase .5).
-export function leapPose(a, phase) {
+export function leapPose(a, phase, grounded = false) {
   if (!a.sword || phase <= 0 || phase >= 1) return;
   const lift = fade(phase, 0, 0.2) * (1 - fade(phase, 0.78, 1));
   const swing = fade(phase, 0.32, 0.68) * 2 - 1;
@@ -3598,27 +3803,30 @@ export function leapPose(a, phase) {
   const drawn = phase > 0.055 && phase < 0.936;
   a.arms.visible = a.hilt.visible = !drawn;
   a.sword.visible = a.fist.visible = drawn;
-  for (const { s, thigh, shin, foot } of a.legs) {
-    A.set(s * 0.113, 0, 0).add(a.pelvis.position);
-    foot.position.lerp(
-      P.set(
-        s * 0.2,
-        s === 1 ? 0.473 + 0.09 * draw : 0.327 + 0.071 * reach,
-        s === 1 ? 0.426 - 0.25 * recover : -0.18 + 0.44 * recover,
-      ),
-      lift,
-    );
-    foot.rotation.x -= lift * (s === 1 ? 1.3 : 0.55);
-    chain(thigh, shin, A, foot.position, P.set(s * 0.34, 0.38, -1), 0.435);
-  }
+  if (!grounded)
+    for (const { s, thigh, shin, foot } of a.legs) {
+      A.set(s * 0.113, 0, 0).add(a.pelvis.position);
+      foot.position.lerp(
+        P.set(
+          s * 0.2,
+          s === 1 ? 0.473 + 0.09 * draw : 0.327 + 0.071 * reach,
+          s === 1 ? 0.426 - 0.25 * recover : -0.18 + 0.44 * recover,
+        ),
+        lift,
+      );
+      foot.rotation.x -= lift * (s === 1 ? 1.3 : 0.55);
+      chain(thigh, shin, A, foot.position, P.set(s * 0.34, 0.38, -1), 0.435);
+    }
   if (!drawn) return;
-  a.torso.rotation.set(
-    -0.16 - 0.14 * hold - 0.14 * reach,
-    0.47 * swing * hold,
-    -0.14 * reach,
-    "YXZ",
-  );
-  a.head.rotation.set(0.17 + 0.09 * hold, -0.43 * swing * hold, 0);
+  if (!grounded) {
+    a.torso.rotation.set(
+      -0.16 - 0.14 * hold - 0.14 * reach,
+      0.47 * swing * hold,
+      -0.14 * reach,
+      "YXZ",
+    );
+    a.head.rotation.set(0.17 + 0.09 * hold, -0.43 * swing * hold, 0);
+  }
   a.sword.position.set(
     0.11 - 0.36 * swing,
     0.347 - 0.204 * swing,

@@ -1602,23 +1602,26 @@ export function drawWeapon(a, reload) {
   }
   const { grip, depth, tip } = bowDimensions(a.alt, a.mod);
   const release = 1 - Math.min(1, Math.max(0, a.recoil / 0.14));
-  const draw = a.draw * (1 - Math.min(1, release * 6, (1 - release) * 1.4));
+  // A coordinated volley has its own nock and release, independent of the
+  // basic attack timer. Both Nell and Stag use these same grip constraints.
+  const draw =
+    a.bowDraw ?? a.draw * (1 - Math.min(1, release * 6, (1 - release) * 1.4));
   // Nock the arrow at full reach, release the string and ease it back into place.
   const nock = (depth + 0.031) * (1 - draw) - 0.047 * draw;
   // After the string slips free, the drawing hand stays near the cheek
   // rather than snapping forward with the fast-moving arrow.
-  const follow = (1 - release) * a.draw;
+  const follow = a.bowFollow ?? (1 - release) * a.draw;
   a.muzzle.position.x = 0.041;
   a.muzzle.position.y = 0.006;
   drawHand.position.set(
-    0.028 + 0.048 * follow,
+    0.028 + 0.048 * follow + 0.154 * (a.bowFollow || 0),
     0.003,
-    nock * (1 - follow) + follow * 0.005,
+    nock * (1 - follow) + follow * 0.005 + 0.094 * (a.bowFollow || 0),
   );
   support.position.set(0, -0.058, grip);
   magazine.position.set(0.041, 0.006, nock);
   magazine.rotation.set(0, 0, 0);
-  magazine.visible = reload < 0.22 && a.recoil <= 0.033;
+  magazine.visible = !a.bowLoose && reload < 0.22 && a.recoil <= 0.033;
   for (const [j, s] of sides.entries()) {
     const cord = strings[j],
       d = depth - nock;

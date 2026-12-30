@@ -7,12 +7,37 @@ const begin = /requestAnimationFrame\(loop\);\s*$/;
 if (!begin.test(source))
   throw Error("Game startup changed. Check the replay entry point.");
 const inspection = `
+import {motionPlayer} from "./review/motion.js";
 import {combos as recipes} from "./combos.mjs";
 import {equipCombo as fieldCombo} from "./progress.mjs";
-const state = location.hash.slice(1) || "battle";
+const state = location.hash.slice(1) || "motion";
 const advance = n => {for(let i=0;i<n;i++)tick()}
+function prepareCombo(recipe) {
+     profile.team=[0,1,2]
+     profile.hired=contracts.map(c=>c.kind)
+     if(!fieldCombo(profile,recipe.id))throw Error("Missing combo partners")
+     const arena={"hold-the-line":0,"skyfall":4,"storm-of-wings":9,"overdrive":10,"wild-hunt":7,"crownfire":11,"twin-fangs":6,"crossfire":1}
+     reset(arena[recipe.id]??2)
+     start()
+     for(let i=0;i<720&&!game.comboReady;i++)tick()
+     if(!game.comboReady)throw Error("Combo failed to charge")
+     select(game.heroes[1])
+     game.target(living(game.foes).sort((a,b)=>b.hp-a.hp)[0])
+}
 async function inspect(){
  await document.fonts.ready
+ if(state==="motion"){
+    let showFX = true
+    return motionPlayer({
+      prepare(recipe,effects){
+        prepareCombo(recipe)
+        game.useCombo()
+        showFX=effects
+        if(!effects)comboFX.reset()
+      },
+      advance,render(dt){ if(!showFX)sweep.reset(); draw(dt) },calm:reduced
+    })
+ }
  if (state !== "ready" && state !== "home") {
    const replayMoves={flock:[6,21],tempest:[7,36],rain:[8,42],rampage:[9,52],hack:[10,25],quake:[11,56],"phone-flock":[6,21],welcome:[6,21]}
    const bossIndex=regions.findIndex(r=>r.boss.toLowerCase()===state.replace(/^phone-/,""))
@@ -32,16 +57,8 @@ async function inspect(){
        if(view==="combo-locked")document.querySelector('[data-combo="wild-hunt"]').click()
      }
    }else if(recipe){
-     profile.hired=contracts.map(c=>c.kind)
-     if(!fieldCombo(profile,recipe.id))throw Error("Missing combo partners")
-     const arena={"hold-the-line":0,"skyfall":4,"storm-of-wings":9,"overdrive":10,"wild-hunt":7,"crownfire":11,"twin-fangs":6,"crossfire":1}
-     reset(arena[recipe.id]??2)
-     start()
-     for(let i=0;i<720&&!game.comboReady;i++)tick()
-     if(!game.comboReady)throw Error("Combo failed to charge")
-     select(game.heroes[1])
-     game.target(living(game.foes).sort((a,b)=>b.hp-a.hp)[0])
-     const frame=beats[view]??({"skyfall":40,"crownfire":41,"storm-of-wings":33,"wild-hunt":33,"hold-the-line":31}[view]??32)
+     prepareCombo(recipe)
+     const frame=beats[view]??({"skyfall":30,"crownfire":39,"storm-of-wings":31,"wild-hunt":31,"hold-the-line":31,"twin-fangs":30}[view]??32)
      if(frame){
        game.useCombo()
        advance(frame)
@@ -251,7 +268,7 @@ const html = bundle({
     resolveDir: process.cwd(),
   },
 });
-fs.writeFileSync("review/replay.html", html);
+fs.writeFileSync("review/replay.html", html.replace(/[ \t]+$/gm, ""));
 console.log(
-  "Open review/replay.html. Choose #combos, #duos, #combo-ready, #skyfall, #storm-of-wings, #wild-hunt or a frame listed in review/README.md.",
+  "Open review/replay.html for interactive combat playback. For still frames choose #combos, #duos, #combo-ready, #skyfall, #storm-of-wings, #wild-hunt or a frame listed in review/README.md.",
 );

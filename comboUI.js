@@ -50,8 +50,7 @@ const html = (c, label) =>
   "</b></span>";
 
 export function comboHud(cards, svg) {
-  const button = $("combo"),
-    burst = $("comboBurst");
+  const button = $("combo");
   let battle,
     recipe,
     state,
@@ -59,11 +58,9 @@ export function comboHud(cards, svg) {
     until = 0;
   function cast(game, v) {
     until = game.time + v.duration + 0.68;
-    const c = v.recipe;
-    tint(burst, c);
-    burst.innerHTML = html(c, size(c) + " combo") + "<div></div>";
-    for (const id of c.members)
-      burst.lastElementChild.append(cards[id].querySelector("img").cloneNode());
+  }
+  function active(game) {
+    return battle === game && game.time < until && game.mode === "play";
   }
   function update(game) {
     const c = game.combo,
@@ -74,8 +71,7 @@ export function comboHud(cards, svg) {
       until = 0;
       last = state = null;
     }
-    const firing = !ready && game.time < until && game.mode === "play";
-    if (burst.hidden === firing) burst.hidden = !firing;
+    const firing = active(game);
     const hide = !ready && (game.mode !== "play" || !c);
     if (button.hidden !== hide) button.hidden = hide;
     if (hide) return;
@@ -99,12 +95,21 @@ export function comboHud(cards, svg) {
       button.title = ready ? "Browse team combos (X)" : "Team combo (X)";
       if (c) button.title += " · " + partners(c) + " · " + c.description;
       tint(button, c);
+      // Switch the existing control into a single cast notice. Keep the
+      // centre of the screen free for flight paths and enemy warnings.
+      if (firing) {
+        const team = document.createElement("div");
+        team.setAttribute("aria-hidden", "true");
+        for (const id of c.members)
+          team.append(cards[id].querySelector("img").cloneNode());
+        button.append(team);
+      }
       recipe = c;
       state = status;
     }
     const label = {
       menu: "Combos",
-      firing: "Combo active",
+      firing: firing ? size(c) + " combo" : "",
       spent: "Combo used",
       down: "Partner down",
       ready: "Fire combo",
@@ -121,7 +126,7 @@ export function comboHud(cards, svg) {
     );
     last = pct;
   }
-  return { cast, update };
+  return { cast, update, active };
 }
 
 const attacks = (n) => combos.filter((c) => c.members.length === n);

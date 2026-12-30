@@ -1,4 +1,5 @@
 import { center } from "./battle.mjs";
+import { flight, rainRelease, slam } from "./abilityMotion.js";
 import * as T from "three";
 
 const { sin, cos, PI, abs, min, max, atan2 } = Math;
@@ -553,7 +554,18 @@ export function createRecruitFX(scene) {
     line(d, p, 0.106 * size, 0xfffed3);
     flare(p.x, p.y, p.z, 0.61 * size, gold, 1.86);
   }
-  function rain(hit, t) {
+  function rain(hit, t, rig) {
+    // A single high shot starts the salvo before the shafts rain down.
+    const lift = t - rainRelease;
+    if (rig && !reduced && lift >= 0 && lift < 0.24 && cam.fov >= 30) {
+      if (!hit.axis) {
+        hit.origin = rig.muzzle.getWorldPosition(V());
+        hit.axis = rig.arms.getWorldDirection(V()).negate();
+      }
+      a.copy(hit.origin).addScaledVector(hit.axis, lift * 27);
+      arrow(a, hit.axis, 1.12, red);
+      line(hit.origin, a, 0.028, gold);
+    }
     for (const target of hit.targets)
       for (const time of hit.times) {
         const age = t - time;
@@ -670,8 +682,9 @@ export function createRecruitFX(scene) {
   function quake(hit, t) {
     const { x, z, targets } = hit;
     const age = t - hit.times[0];
+    if (t < slam) return;
     if (age < 0.45) {
-      const u = cap(t / hit.times[0]);
+      const u = cap((t - slam) / (hit.times[0] - slam));
       const power = cap(1 - age / 0.45);
       const n = low ? 8 : 17;
       for (const { x: tx, z: tz } of targets) {
@@ -765,8 +778,8 @@ export function createRecruitFX(scene) {
     edge = V(),
     prev = V(),
     axis = V();
-  function volley(hit, t, heroes) {
-    const { type, times, targets, origin, duration } = hit;
+  function volley(hit, t, heroes, rigs) {
+    const { type, times, targets, origin, duration, launches } = hit;
     const tint = signals[type];
     if (type === "edict" && t < duration + 0.35) {
       for (const h of heroes) {
@@ -798,23 +811,17 @@ export function createRecruitFX(scene) {
       }
     }
     for (const [i, when] of times.entries()) {
-      const journey =
-        type === "hunt"
-          ? 0.45
-          : type === "harpoon"
-            ? 0.29
-            : type === "meltdown"
-              ? 0.41
-              : type === "siphon"
-                ? 0.3
-                : 0.14;
-      const u = 1 - (when - t) / journey;
+      const u = 1 - (when - t) / flight[type];
       if (u < 0 || u > 1) continue;
-      const escort = type === "edict" ? heroes[i] : null;
-      if (escort && !escort.hp) continue;
-      if (escort)
-        muzzle.set(escort.x, 1.32 - 0.62 * escort.duck, escort.z - 0.65);
-      else muzzle.copy(origin);
+      const shooter = type === "edict" ? heroes[i] : hit.source;
+      // Only Edict requires its shooter to survive until that pulse.
+      if (type === "edict" && !shooter?.hp) continue;
+      // Record each shot individually. The harpoon's cable alone remains
+      // attached to the weapon while its head travels toward the target.
+      const rig = shooter.hp ? rigs?.[shooter.i] : null;
+      if (!launches[i])
+        launches[i] = rig ? rig.muzzle.getWorldPosition(V()) : origin;
+      muzzle.copy(launches[i]);
       const target =
         type === "harpoon" || type === "siphon"
           ? targets[i]
@@ -840,6 +847,7 @@ export function createRecruitFX(scene) {
       if (type === "hunt" || type === "harpoon") {
         arrow(point, axis, 1.63, tint);
         if (type === "harpoon") {
+          if (rig) rig.muzzle.getWorldPosition(muzzle);
           line(muzzle, point, 0.028, tint);
           for (const side of [-1, 1]) {
             edge.copy(point).addScaledVector(axis, -0.36);
@@ -1006,7 +1014,12 @@ export function createRecruitFX(scene) {
       });
     } else if (abilities.has(type)) {
       if (type !== "rampage")
-        recent.push({ type, hit: v, time, life: v.duration + 0.88 });
+        recent.push({
+          type,
+          hit: { ...v, origin: v.origin?.clone(), launches: [] },
+          time,
+          life: v.duration + 0.88,
+        });
       audio.play(type);
     } else if (type === "shot") {
       if (v.rampage) recent.push({ type, hit: v, time, life: 0.57 });
@@ -1021,7 +1034,7 @@ export function createRecruitFX(scene) {
       }
     }
   }
-  function update(game, camera, dt, lowQuality, reducedMotion) {
+  function update(game, camera, dt, lowQuality, reducedMotion, rigs) {
     cam = camera;
     clock = game.time;
     low = lowQuality;
@@ -1046,11 +1059,16 @@ export function createRecruitFX(scene) {
         recent.splice(i, 1);
         continue;
       }
-      if (Object.hasOwn(signals, type)) volley(hit, age, game.heroes);
+      const rig = rigs?.[hit.source?.i];
+      if (rig && hit.source.hp && (type === "tempest" || type === "hack")) {
+        const anchor = type === "hack" ? rig.support : rig.muzzle;
+        hit.origin = anchor.getWorldPosition(hit.origin ?? V());
+      }
+      if (Object.hasOwn(signals, type)) volley(hit, age, game.heroes, rigs);
       else if (type === "signatureHit") strike(hit, age);
       else if (type === "flock") flock(hit, age);
       else if (type === "tempest") tempest(hit, age);
-      else if (type === "rain") rain(hit, age);
+      else if (type === "rain") rain(hit, age, rig);
       else if (type === "hack") hack(hit, age);
       else if (type === "quake") quake(hit, age);
       else if (type === "shot") casing(hit, age, time);

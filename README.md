@@ -1,14 +1,20 @@
-# The Quiet Years · Squad HQ · v1.7
+# The Quiet Years · Team Attacks · v1.8
 
-[**Play in your browser**](https://squad-autobattler.aydoon.com/?v=1.7) · [Review the combat and artwork](review/README.md)
+[**Play in your browser**](https://squad-autobattler.aydoon.com/?v=1.8) · [Watch all 24 combos](https://squad-autobattler.aydoon.com/replay.html?v=1.8) · [Review the combat and artwork](review/README.md)
 
 Lead three mercenaries through six regions, twelve missions and twelve recruitment trials. Take control of any fighter while the other two stay on Auto. **Every fighter has two duo attacks and one trio attack.** All six regional bosses can join the squad.
 
-[![Wren, Silas and Nell send Storm of Wings down the enemy line at Drowned Abbey](review/storm-of-wings.jpg)](https://squad-autobattler.aydoon.com/?v=1.7)
+[![Wren, Silas and Nell send Storm of Wings down the enemy line at Drowned Abbey](review/storm-of-wings.jpg)](https://squad-autobattler.aydoon.com/?v=1.8)
+
+## Team attacks
+
+In [Skyfall](review/skyfall.jpg), Priya signals the strike, Malik launches an explosive and Rei draws her blade through the final cut. In [Twin Fangs](review/twin-fangs.jpg), Nell and Stag draw together and loose their arrows five ticks apart. Both attacks land at 0.60 seconds. A third fighter outside a duo keeps fighting.
+
+Open [Combat replay](https://squad-autobattler.aydoon.com/replay.html?v=1.8) to watch any duo or trio without unlocking the squad. Drag the timeline, try quarter speed or turn off the combo effects to follow the weapons. Replays use a separate practice lineup and leave your save alone.
 
 ## Squad HQ
 
-[![Wren, Silas and Nell in the squad room](review/squad-home.jpg)](https://squad-autobattler.aydoon.com/?v=1.7)
+[![Wren, Silas and Nell in the squad room](review/squad-home.jpg)](https://squad-autobattler.aydoon.com/?v=1.8)
 
 Your three fighters are the starting screen. Tap a fighter to select them. The gold pad follows your selection. You can launch straight into **Start battle** on Auto or choose your shooter under **Start on**.
 
@@ -332,10 +338,11 @@ npm run build
 npm run review
 ```
 
-The build writes `docs/index.html`. The separate [replay viewer](review/README.md) freezes individual moments for inspection.
+The build writes `docs/index.html`. The review command writes the separate [replay viewer](review/README.md) to `review/replay.html`.
 
 - `battle.mjs` runs the 60 Hz simulation, enemy lineups, boss phases and AI.
-- `combos.mjs` lists partners, attack values and effects. `comboUI.js` builds the squad preview and charge meter. `combofx.js` draws the six attack styles and synthesizes their sound effects.
+- `combos.mjs` lists partners, attack values and effects. `comboUI.js` builds the squad preview and charge meter.
+- `comboMotion.mjs` times each partner’s release. `comboPose.js` and `abilityMotion.js` pose the mercenaries. `bladeTrail.js` traces Rei’s sword. `combofx.js` renders each payload from its release point and synthesizes combat sounds.
 - `factionModels.js` builds the six factions and playable commanders. `bossfx.js` renders boss attacks, phase changes and the status bar.
 - `realms.js` builds the woodland, marsh and palace battlefields.
 - `contracts.mjs` maps characters to recruitment missions. `progress.mjs` keeps recruits and temporary guest appearances separate.
@@ -354,4 +361,4 @@ The build writes `docs/index.html`. The separate [replay viewer](review/README.m
 
 ## Publish changes
 
-GitHub Pages serves the root of the `gh-pages` branch. After rebuilding, commit the source and `docs/index.html` on `main`. Push `main`, then publish the contents of `docs` to the root of `gh-pages`. Keep `.nojekyll` there. A source-only push to `main` leaves the hosted version unchanged.
+GitHub Pages serves the root of the `gh-pages` branch. After rebuilding, commit the source and `docs/index.html` on `main`. Push `main`, then publish the contents of `docs` to the root of `gh-pages`. Copy `review/replay.html` to `replay.html` at the same root. Keep `.nojekyll` and `CNAME` there. A source-only push to `main` leaves the hosted version unchanged.

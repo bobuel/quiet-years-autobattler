@@ -1,4 +1,5 @@
 import * as T from "three";
+import { toss } from "./abilityMotion.js";
 
 const { sin, cos, PI, exp } = Math,
   tau = PI * 2;
@@ -432,16 +433,25 @@ export function createMercFX(scene) {
       flare(a.x, a.y + 0.2, a.z, 0.66, cyan);
     }
   }
-  function grenade(g) {
-    const { sx, sz } = launches.get(g) ?? { sx: g.source.x, sz: g.source.z };
+  function grenade(g, rig) {
+    // Keep the grenade in the support glove through the backswing. Capture
+    // one release position so recoil or movement cannot bend the flight.
+    const age = g.phase * g.duration;
+    const start = launches.get(g) ?? launch(g);
+    if (!start.released) {
+      if (rig && g.source.hp && age < toss + 0.065)
+        rig.support.getWorldPosition(start.point);
+      start.released = age >= toss;
+    }
+    const { x: sx, y: sy, z: sz } = start.point;
     const pos = (v, q) =>
       v.set(
         sx + (g.x - sx) * q,
-        1.46 + (g.y - 1.46) * q + 9.1 * q * (1 - q),
+        sy + (g.y - sy) * q + 9.1 * q * (1 - q),
         sz + (g.z - sz) * q,
       );
-    const u = g.phase;
-    beacon(g.x, g.z, amber, u, 1.08);
+    const u = sat((age - toss) / (g.duration - toss));
+    beacon(g.x, g.z, amber, g.phase, 1.08);
     pos(a, u);
     const n = low || reduced ? 5 : 13;
     for (let i = 0; i < n; i++) {
@@ -619,8 +629,16 @@ export function createMercFX(scene) {
     flare(b.x, b.y, b.z, 0.81, cyan, fade);
   }
   const launches = new WeakMap();
+  function launch(g) {
+    const start = {
+      point: vec(g.source.x, 1.46, g.source.z),
+      released: false,
+    };
+    launches.set(g, start);
+    return start;
+  }
   function event(type, v, n, time = clock) {
-    if (type === "grenade") launches.set(v, { sx: v.source.x, sz: v.source.z });
+    if (type === "grenade") launch(v);
     if (type === "blast" || type === "slash" || type === "drone") {
       recent.push({ type, hit: v, time });
       if (type === "blast") {
@@ -632,7 +650,7 @@ export function createMercFX(scene) {
     if (["grenade", "airstrike", "blast", "drone", "slash"].includes(type))
       audio.play(type);
   }
-  function update(game, cam, dt, lowQuality, reducedMotion) {
+  function update(game, cam, dt, lowQuality, reducedMotion, rigs) {
     clock = game.time;
     camera = cam;
     low = lowQuality;
@@ -643,7 +661,8 @@ export function createMercFX(scene) {
       if (h.leap) leapTrail(h);
     }
     for (const ability of game.abilities) {
-      if (ability.type === "grenade") grenade(ability);
+      if (ability.type === "grenade")
+        grenade(ability, rigs?.[ability.source.i]);
       else if (ability.type === "airstrike") strike(ability, game);
     }
     for (let i = recent.length - 1; i >= 0; i--) {

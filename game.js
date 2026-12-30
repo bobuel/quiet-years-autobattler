@@ -1,5 +1,9 @@
 import { createSquadHome } from "./squadHome.js";
 import { comboHud } from "./comboUI.js";
+import { comboDirector } from "./comboMotion.mjs";
+import { bladeTrail } from "./bladeTrail.js";
+import { comboPose } from "./comboPose.js";
+import { startAbility, abilityPose } from "./abilityMotion.js";
 import { createComboFX } from "./combofx.js";
 import { buildRealm } from "./realms.js";
 import { createBossFX, drawSpecialRound } from "./bossfx.js";
@@ -47,7 +51,15 @@ import { squadFrame } from "./framing.mjs";
 import * as T from "three";
 import { createGunFX } from "./gunfx.js";
 import { createMercFX, leapPoint } from "./mercfx.js";
-import { actor, survivor, leapPose, pose, dress } from "./actors.js";
+import {
+  actor,
+  survivor,
+  leapPose,
+  pose,
+  dress,
+  solveGrip,
+  solveLegs,
+} from "./actors.js";
 import { buildArena } from "./arena.js";
 import { buildCover } from "./cover.js";
 import {
@@ -115,7 +127,8 @@ const updateCover = buildCover(S, barriers),
   fx = createGunFX(S),
   mercFX = createMercFX(S),
   recruitFX = createRecruitFX(S),
-  comboFX = createComboFX(S);
+  comboFX = createComboFX(S),
+  choreography = comboDirector();
 let game = new Battle(
     event,
     0,
@@ -147,6 +160,11 @@ let notice = "",
   fireQueue = 0;
 // Each mercenary has a persistent rig. Slots 0–2 are the current deployment.
 const party = roster.map((_, kind) => survivor(kind, 0, 0));
+const sweep = bladeTrail(S);
+const blade = party[5];
+blade.edge = new T.Object3D();
+blade.edge.position.set(0, 0.092, -1.024);
+blade.sword.add(blade.edge);
 const rigs = game.all.map((a) =>
   a.i < 3 ? party[a.kind] : actor(3, a.x, a.z),
 );
@@ -728,9 +746,17 @@ function say(text, duration = 1.45) {
 }
 function event(type, v, n) {
   if (type === "combo" || type === "comboHit") {
+    choreography.event(type, v, game.time);
     comboFX.event(type, v, n, game.time);
     if (type === "combo") comboPanel.cast(game, v);
     return;
+  }
+  if (type === "ability") startAbility(v, game.time, game.abilities.at(-1));
+  if (type === "impact") {
+    const rig = rigs[v.target.i];
+    rig.hitSide =
+      Math.sign(v.x - v.target.x) || Math.sign(v.source?.x - v.target.x) || 1;
+    rig.hitScale = v.head ? 1.35 : Math.min(1.26, 0.72 + n / 80);
   }
   mercFX.event(type, v, n, game.time);
   if (type === "ability" && v.leap && v === game.player) {
@@ -1295,11 +1321,16 @@ function reset(index, selected, recruit = null, builds = loadouts(profile)) {
   mercFX.reset();
   recruitFX.reset();
   comboFX.reset();
+  choreography.reset();
+  sweep.reset();
   zoom = false;
   confirmation = headTime = 0;
   bursts = [];
   anim = until = 0;
-  rigs.forEach((r) => (r.phase = 0));
+  rigs.forEach((r) => {
+    r.phase = 0;
+    r.previousX = r.previousZ = r.stepX = r.stepZ = undefined;
+  });
   clear();
   camera(0, true);
   ui();
@@ -1545,6 +1576,15 @@ function position(a, dt) {
     f = a === game.player && !a.roll && aimCursor ? aimPoint() : a.focus,
     foe = a.i >= 3;
   const drop = clamp(a.down * 2.65, 0, 1);
+  const cue = foe ? null : choreography.sample(a, game.time);
+  const mix = cue?.mix || 0;
+  r.down = a.down;
+  r.mark = a.mark;
+  r.weaponKick = a.kit?.kick;
+  r.interval = a.kit?.interval;
+  r.slash = null;
+  r.comboTip = null;
+  r.castWeight = mix;
   r.reloadPhase = a.reload ? 1 - a.reload / a.kit.load : null;
   r.rollPhase = a.roll?.phase ?? null;
   r.rollDir = a.roll?.dir ?? 1;
@@ -1557,7 +1597,7 @@ function position(a, dt) {
   r.enraged = foe ? a.enraged : a.kind >= 12 && a.skill > a.kit.cooldown - 1.86;
   r.aid = a.aid;
   r.hit = a.hit;
-  r.recoil = a.recoil;
+  r.recoil = a.recoil * (1 - mix);
   r.p.set(a.x, 0, a.z);
   const yaw = a.leap
     ? Math.atan2(a.x - a.leap.x, a.z - a.leap.z)
@@ -1568,16 +1608,35 @@ function position(a, dt) {
         : foe
           ? Math.PI
           : 0;
-  r.g.rotation.set(-drop * 1.42, yaw, drop * 0.28, "YXZ");
+  const facing = cue?.target
+    ? Math.atan2(a.x - cue.target.x, a.z - cue.target.z)
+    : yaw;
+  r.g.rotation.set(
+    -drop * 1.42,
+    yaw + (facing - yaw) * mix,
+    drop * 0.28,
+    "YXZ",
+  );
   const size = height(a);
   r.g.scale.setScalar(size);
   r.g.visible = r.shadow.visible = drop < 1;
   r.shadow.position.set(a.x, 0.028, a.z);
-  if (r.g.visible) pose(r, anim, dt, a.speed, a.duck, a.aim);
+  if (!r.g.visible) return;
+  // Let the cast interrupt a visual reload or peek. The underlying timers,
+  // cover state, collision shape, manual input and ammunition keep advancing.
+  const duck = a.duck * (1 - mix);
+  pose(r, anim, dt, a.speed, duck, a.aim + mix * (1 - a.aim));
   if (a.leap) {
     leapPoint(r.p, a);
     r.shadow.position.set(r.p.x, 0.028, r.p.z);
     leapPose(r, a.leap.phase);
+    r.slash = a.leap.phase;
+    if (r.sword.visible) r.comboTip = r.edge;
+  } else if (cue) {
+    comboPose(r, a.kind, cue, duck);
+  } else if (!foe && a.hp && !a.roll && abilityPose(r, a, game.time, reduced)) {
+    solveGrip(r);
+    solveLegs(r, duck);
   }
 }
 const pt = V(),
@@ -1945,7 +2004,7 @@ function markers() {
     label(
       "SHIELD   " + Math.ceil(game.shield) + "s",
       w / 2,
-      h * 0.7,
+      h * (aspect < 1 && p ? 0.651 : 0.7),
       "#9ad9ff",
       size,
       true,
@@ -1959,7 +2018,7 @@ function markers() {
   if (
     text &&
     !pack &&
-    $("comboBurst").hidden &&
+    !comboPanel.active(game) &&
     ($("bossHud").hidden || h > 480)
   )
     label(
@@ -1994,6 +2053,19 @@ function tick() {
     point: aimPoint(),
     zoom,
   });
+  // Sample on simulation ticks so that a low draw rate cannot skip a
+  // release or bridge the whole sword arc with one straight segment.
+  comboFX.capture(game.time, rigs, position);
+  const rei = game.heroes.find((h) => h.kind === 5);
+  if (
+    !reduced &&
+    !zoom &&
+    rei?.hp &&
+    (rei.leap || choreography.sample(rei, game.time))
+  ) {
+    position(rei, 0);
+    sweep.sample(blade);
+  } else sweep.reset();
   if (!fireQueue && hold.scene == null && hold.fire == null) aimCursor = null;
   if (game.mode === "break" && previous !== "break") showSupplies();
   camera(step);
@@ -2014,8 +2086,8 @@ function draw(dt) {
   updateCover(game.walls);
   fx.update(0, cam, low, reduced);
   weather(anim, cam, low || reduced, dt);
-  mercFX.update(game, cam, dt, low, reduced);
-  recruitFX.update(game, cam, dt, low, reduced);
+  mercFX.update(game, cam, dt, low, reduced, rigs);
+  recruitFX.update(game, cam, dt, low, reduced, rigs);
   comboFX.update(game, cam, rigs, low, reduced);
   bossFX.draw(game, rigs, reduced, low);
   R.render(S, cam);

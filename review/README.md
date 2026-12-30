@@ -1,6 +1,17 @@
-# The Quiet Years · v1.7 playtest
+# The Quiet Years · v1.8 playtest
 
 [Play the game](https://squad-autobattler.aydoon.com/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
+
+## Combat replay
+
+[Watch the team attacks](https://squad-autobattler.aydoon.com/replay.html?v=1.8) or run `npm run review` and open `review/replay.html`. Choose any attack in the upper left. The timeline uses 60 ticks per second. Drag to pause, play at ¼, ½ or full speed, and toggle **Combo FX** to check the poses. The squad and camera are the same on each replay. No progress is saved.
+
+- **[Twin Fangs](twin-fangs.jpg)** · At tick 15 both bows are raised. Nell releases at 20 and Stag at 25. Arthur stays independent. Check contact at 36 and the return to ordinary fire by 62.
+- **[Skyfall](skyfall.jpg)** · Look for the signal at 16, the arcing bomb at 20 and the edge of Rei’s sword at 26. Check the cut at quarter speed with effects on and off.
+- **[Storm of Wings](storm-of-wings.jpg)** · Wren sends the flock from her free hand. Nell follows with an arrow and Silas finishes the sequence with lightning.
+- **[Crownfire on a phone](crownfire-phone.jpg)** · Watch the three shields form. The shield timer sits above the Aim and reload controls.
+
+The v1.8 check compared all 24 combos against ordinary combat in Chromium with matching squad, seed and input. Every partner’s pose differed on all 35 ticks between activation and impact. The independent teammate in every duo matched the control. A desktop browser and emulated phone were used. Frame pacing on physical phones remains unmeasured.
 
 ## Squad HQ
 
