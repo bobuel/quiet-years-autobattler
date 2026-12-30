@@ -1,14 +1,14 @@
 # The Quiet Years · Squad HQ · v1.7
 
-[**Play in your browser**](https://bobuel.github.io/quiet-years-autobattler/?v=1.7) · [Review the combat and artwork](review/README.md)
+[**Play in your browser**](https://squad-autobattler.aydoon.com/?v=1.7) · [Review the combat and artwork](review/README.md)
 
 Lead three mercenaries through six regions, twelve missions and twelve recruitment trials. Take control of any fighter while the other two stay on Auto. **Every fighter has two duo attacks and one trio attack.** All six regional bosses can join the squad.
 
-[![Wren, Silas and Nell send Storm of Wings down the enemy line at Drowned Abbey](review/storm-of-wings.jpg)](https://bobuel.github.io/quiet-years-autobattler/?v=1.7)
+[![Wren, Silas and Nell send Storm of Wings down the enemy line at Drowned Abbey](review/storm-of-wings.jpg)](https://squad-autobattler.aydoon.com/?v=1.7)
 
 ## Squad HQ
 
-[![Wren, Silas and Nell in the squad room](review/squad-home.jpg)](https://bobuel.github.io/quiet-years-autobattler/?v=1.7)
+[![Wren, Silas and Nell in the squad room](review/squad-home.jpg)](https://squad-autobattler.aydoon.com/?v=1.7)
 
 Your three fighters are the starting screen. Tap a fighter to select them. The gold pad follows your selection. You can launch straight into **Start battle** on Auto or choose your shooter under **Start on**.
 
@@ -125,7 +125,7 @@ Trials revisit the battlefield with a different enemy lineup, one supply choice 
 
 ## Try the original specialists
 
-[![Priya’s drone firing as a jet crosses Whitecliff Battery](review/airstrike.jpg)](https://bobuel.github.io/quiet-years-autobattler/)
+[![Priya’s drone firing as a jet crosses Whitecliff Battery](review/airstrike.jpg)](https://squad-autobattler.aydoon.com/)
 
 1. Open the combo below your squad and choose **Trios → Skyfall → Equip combo**. The original six mercenaries are available immediately. To try a mixed team, tap an active fighter, choose a reserve and confirm the swap.
 2. Choose **Start on → Rei** before you start the fight. Choose a sniper, wait for an incoming shot and tap **Leap** or press **E**. She dodges during the leap, cuts through armour and returns to her starting position. You can switch to a teammate while she is in the air.

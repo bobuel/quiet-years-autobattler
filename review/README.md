@@ -1,6 +1,6 @@
 # The Quiet Years · v1.7 playtest
 
-[Play the game](https://bobuel.github.io/quiet-years-autobattler/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
+[Play the game](https://squad-autobattler.aydoon.com/) · [Review method](https://github.com/bobuel/game-visuals-skill/tree/221275e/.agents/skills/game-visuals)
 
 ## Squad HQ
 
